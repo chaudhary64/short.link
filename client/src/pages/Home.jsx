@@ -105,12 +105,12 @@ const reasons = [
 
 
 const USE_CASES = [
-  "Newsletters",
-  "Menus",
-  "Campaigns",
-  "Portfolios",
-  "Docs",
-  "Invites",
+  "Newsletter issues",
+  "Printed menus",
+  "Launch campaigns",
+  "Portfolio bios",
+  "Shared docs",
+  "Event invites",
 ];
 
 /**
@@ -118,9 +118,9 @@ const USE_CASES = [
  *
  * The loop travels half the track, so each half must be at least as wide as
  * the strip or its tail runs out before the loop restarts. One pass is about
- * 615px and the strip can reach about 1070px, so the smallest even number of
- * passes that covers it is four. Passes after the first repeat the same six
- * words, so they are hidden from assistive tech.
+ * 1090px and the strip can reach about 1070px, so four passes cover it with
+ * margin to spare. Passes after the first repeat the same six phrases, so they
+ * are hidden from assistive tech.
  */
 const MARQUEE_PASSES = 4;
 
