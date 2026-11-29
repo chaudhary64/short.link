@@ -150,9 +150,10 @@ const Login = () => {
       className="auth-card"
     >
       <header className="auth-head">
+        <p className="auth-kicker">Welcome back</p>
         <h1 className="auth-title">Sign in</h1>
         <p className="auth-sub">
-          Welcome back. Your links, analytics and QR codes are waiting.
+          Your links, analytics and QR codes are waiting.
         </p>
       </header>
 
