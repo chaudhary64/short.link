@@ -78,34 +78,46 @@ body:has(.auth-shell) {
 
 /* ── Top bar ───────────────────────────────────────────────────────────── */
 
+/* The landing bar's 1240px column. This bar has no background or rule of its
+   own, so the container sits on the header rather than an inner row. */
 .auth-top {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  width: 100%;
+  max-width: 1240px;
   height: var(--auth-nav-h);
+  margin: 0 auto;
   padding: 0 clamp(20px, 4vw, 40px);
-  border-bottom: 1px solid var(--line);
 }
 
 .auth-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Same 9px hit-area padding and negative margin as the landing brand, so the
+   two marks start at the same x. */
+.auth-top .auth-brand {
+  padding: 9px;
+  margin: -9px 0 -9px -9px;
 }
 
 .auth-brand-logo {
   display: block;
   flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
 }
 
 .auth-top-link {
@@ -166,15 +178,6 @@ body:has(.auth-shell) {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-ink);
-}
-
-.auth-kicker::before,
-.auth-progress::before {
-  content: "";
-  width: 18px;
-  height: 1px;
-  flex: none;
-  background: var(--accent);
 }
 
 .auth-title {
