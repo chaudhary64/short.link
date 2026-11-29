@@ -37,7 +37,9 @@ const Nav = () => {
       }
     };
     const onKey = (event) => {
-      if (event.key === "Escape") setAccountOpen(false);
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+      }
     };
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
@@ -73,10 +75,11 @@ const Nav = () => {
   return (
     <header className="m-nav" ref={shellRef}>
       <div className="m-wrap m-nav-row">
-        {/* The mark alone: at phone widths the wordmark sat beside the two
-            actions and pushed the bar into an overflow. */}
+        {/* Mark plus wordmark; the name drops only below 380px, where the
+            bar has no room for it beside the actions. */}
         <Link to="/" className="m-brand" aria-label="short.link — home">
           <Logo className="m-brand-logo" />
+          <span className="m-brand-word">short.link</span>
         </Link>
 
         <div className="m-nav-actions">
@@ -133,22 +136,21 @@ const Nav = () => {
               </div>
             </>
           ) : (
-            <div className="m-auth-actions">
+            <>
               {!onLogin && !onSignup && (
                 <Link to="/login" className="m-nav-link">
                   Sign in
                 </Link>
               )}
-              {/* Both auth actions stay in the bar at every width: there is no
-                  drawer left to hold them, so this is the only route to an
-                  account on a phone. */}
+              {/* Both auth actions stay in the bar at every width, so this is
+                  the only route to an account on a phone. */}
               <Link
                 to={onSignup ? "/login" : "/signup"}
                 className="m-btn m-btn-sm"
               >
                 {onSignup ? "Sign in" : "Create account"}
               </Link>
-            </div>
+            </>
           )}
         </div>
       </div>

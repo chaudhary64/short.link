@@ -14,7 +14,7 @@ const ErrorPage = () => {
         short.link
       </Link>
 
-      <div className="err-wrap err-wrap--plain">
+      <div className="err-wrap">
         <p className="m-eyebrow">Unexpected error</p>
         <p className="err-code" aria-hidden>
           !

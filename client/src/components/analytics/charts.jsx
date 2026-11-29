@@ -1,5 +1,4 @@
 import {
-  useId,
   useState,
   useEffect,
   useMemo,
@@ -11,8 +10,6 @@ import { motion } from "motion/react";
 import useDragToDismiss from "../../hooks/useDragToDismiss";
 import { LuChevronDown, LuSearch, LuX } from "react-icons/lu";
 import {
-  Area,
-  AreaChart as RechartsAreaChart,
   Bar,
   BarChart as RechartsBarChart,
   CartesianGrid,
@@ -601,44 +598,5 @@ export function DonutBreakdown({
         />
       )}
     </>
-  );
-}
-
-export function Sparkline({ data, color = ACCENT, height = 32 }) {
-  const gradientId = useId().replace(/[:]/g, "");
-
-  if (!data.length) {
-    return (
-      <div className="flex items-center justify-center" style={{ height }}>
-        <span className="text-[10px] text-[var(--ink-3)]">No data</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full" style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <RechartsAreaChart
-          data={data}
-          margin={{ top: 2, right: 0, bottom: 0, left: 0 }}
-        >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={color} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <Area
-            type="monotone"
-            dataKey="value"
-            stroke={color}
-            strokeWidth={1.5}
-            fill={`url(#${gradientId})`}
-            dot={false}
-            isAnimationActive={false}
-          />
-        </RechartsAreaChart>
-      </ResponsiveContainer>
-    </div>
   );
 }

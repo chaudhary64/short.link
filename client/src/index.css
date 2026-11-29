@@ -1,11 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap");
-
 @import "tailwindcss";
 
 @theme {
   --font-body: var(--font-sans);
   --font-display: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -20,6 +18,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Toast entrance, played by .g-toast in app.css. */
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -31,21 +30,8 @@ body {
   }
 }
 
-@keyframes animate-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-in {
-  animation: animate-in 0.15s ease-out;
-}
-
+/* Sheet entrance, used through inline animation styles by the sheet, modal
+   and analytics panels. */
 @keyframes sheet-in {
   from {
     transform: translateY(100%);
@@ -57,98 +43,10 @@ body {
   }
 }
 
-:root {
-  --status-active-rgb: 217, 119, 6;
-}
-
-@keyframes status-dot-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(var(--status-active-rgb), 0.45);
-  }
-  70% {
-    box-shadow: 0 0 0 5px rgba(var(--status-active-rgb), 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(var(--status-active-rgb), 0);
-  }
-}
-
-.status-dot-pulse {
-  animation: status-dot-pulse 2.2s ease-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .status-dot-pulse {
-    animation: none;
-  }
-
   [role="dialog"],
   [role="alertdialog"] {
     animation: none !important;
     transition: none !important;
-  }
-
-  .animate-in,
-  .g-toast {
-    animation: none;
-  }
-
-  .faq-ripple:active::after {
-    animation: none;
-  }
-
-  .g-feat,
-  .g-step,
-  .g-hero-stats .g-cell,
-  .g-trust-item svg,
-  .g-step-mono .caret {
-    transition: none !important;
-  }
-
-  .g-feat:hover,
-  .g-step:hover,
-  .g-hero-stats .g-cell:hover,
-  .g-trust-item:hover svg,
-  .g-step:hover .g-step-mono .caret {
-    transform: none !important;
-  }
-}
-
-/* ── FAQ Ripple ── */
-.faq-ripple {
-  position: relative;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.faq-ripple::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at center,
-    rgba(16, 185, 129, 0.12) 0%,
-    transparent 70%
-  );
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.faq-ripple:active::after {
-  opacity: 1;
-  animation: faq-ripple-pulse 0.35s ease-out forwards;
-}
-
-@keyframes faq-ripple-pulse {
-  0% {
-    transform: scale(0.6);
-  }
-  50% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
   }
 }

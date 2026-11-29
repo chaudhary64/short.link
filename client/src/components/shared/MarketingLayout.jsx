@@ -9,8 +9,13 @@ const MarketingLayout = () => {
 
   return (
     <div className="m-shell">
+      {/* The bar plus several sections sit between the top of the tab order and
+          the page content; this lets keyboard users skip both. */}
+      <a href="#main" className="m-skip">
+        Skip to content
+      </a>
       <Nav />
-      <main className="m-main">
+      <main id="main" tabIndex={-1} className="m-main">
         <Outlet />
       </main>
       <Footer />

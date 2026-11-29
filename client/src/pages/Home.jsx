@@ -8,7 +8,7 @@ import { createGuestLink } from "../api/links";
 import { useToast } from "../features/toast/useToast.jsx";
 import { shortLinkUrl } from "../config/urls";
 import { motion } from "motion/react";
-import FeatureStill from "../components/marketing/FeatureStill";
+import AddressFold from "../components/marketing/AddressFold";
 import HowItWorks from "../components/marketing/HowItWorks";
 import useLenis from "../components/marketing/useLenis";
 import { group, lift, rise, useReveal } from "../components/marketing/reveal";
@@ -16,8 +16,12 @@ import {
   LuArrowRight,
   LuCheck,
   LuCopy,
+  LuLink,
   LuLoaderCircle,
   LuPlus,
+  LuQrCode,
+  LuShieldCheck,
+  LuZap,
 } from "react-icons/lu";
 
 // Seven questions, in the order the objections arrive: what it is, what it
@@ -32,17 +36,17 @@ const faqData = [
   {
     question: "Is short\u200b.link free to use?",
     answer:
-      "Yes! short\u200b.link is free, not a trial: no card and no monthly link cap. Accounts can create unlimited links.",
+      "Yes! short\u200b.link is free, not a trial: no card and no monthly link cap. An account can hold any number of links, with one link per destination.",
   },
   {
     question: "Can I track clicks and analytics on my links?",
     answer:
-      "Absolutely. Every link you create comes with built-in analytics. Each click is logged with country, city, device, browser, and operating system — and the logging happens quietly in the background, so it never slows down your redirects.",
+      "Absolutely. Every link you create comes with built-in analytics. Each click is logged with country, city, device, browser, and operating system — and the logging happens quietly in the background, without holding up the redirect.",
   },
   {
     question: "How long do my links stay active?",
     answer:
-      "Links on an account stay active indefinitely. There are no expiration dates or inactivity timeouts, and you can enable, disable or delete any link at any time. Without an account you can create one guest link per device, and it expires after exactly 24 hours.",
+      "Links on an account stay active indefinitely. There are no expiration dates or inactivity timeouts, and you can enable, disable or delete any link at any time. Without an account you can keep one guest link at a time, and it expires after exactly 24 hours.",
   },
   {
     question: "Can I change, pause or delete a link?",
@@ -52,42 +56,73 @@ const faqData = [
   {
     question: "Do my links come with QR codes?",
     answer:
-      "Yes. Every link you create gets an instant QR code you can download as a PNG right from your dashboard — print it on posters, menus, or product packaging and scan it anywhere.",
+      "Yes. Every link in your dashboard has an instant QR code you can download as a PNG — print it on posters, menus, or product packaging and scan it anywhere.",
   },
   {
     question: "What happens to my guest link when I sign up?",
     answer:
-      "Your guest link follows you. When you create a free account on the same device — as long as the link hasn't already expired — it's converted into a permanent account link automatically: same short code, same click history, and it no longer expires.",
+      "Your guest link follows you. When you create a free account in the same browser — as long as the link hasn't already expired — it's converted into a permanent account link automatically: same short code, same click history, and it no longer expires.",
   },
 ];
+
+const BARS = [32, 44, 38, 52, 47, 58, 51, 64, 60, 72, 66, 79, 74, 86, 80, 92];
 
 const capabilities = [
   {
-    visual: "redirect",
-    title: "One-hop redirects",
-    body: "A short link resolves in one 302 over HTTPS, with no interstitial. Repeat clicks are served from a fast cache.",
+    icon: LuZap,
+    title: "One hop, not a chain",
+    body: "A live link resolves in a single 302 over HTTPS, with no interstitial. Repeat clicks are served straight from a fast cache.",
     proof: "302 · HTTPS · cached",
   },
   {
-    visual: "analytics",
-    title: "Analytics that answer questions",
-    body: "Clicks, unique visitors, countries, devices, browsers and operating systems, for every link and any date range.",
-    proof: "clicks · visitors · countries",
+    icon: LuLink,
+    title: "A code you keep",
+    body: "Pick a readable code like /spring-drop, then change where it points later. Anything already printed keeps working.",
+    proof: "custom code · editable",
   },
   {
-    visual: "qr",
+    icon: LuQrCode,
     title: "QR codes, included",
-    body: "Every link gets a QR code you can download as a PNG and put on print, packaging or a shop window.",
+    body: "Every link in your account gets a QR code you can download as a PNG and put on print, packaging or a shop window.",
     proof: "PNG · scannable",
-  },
-  {
-    visual: "control",
-    title: "Your code, your destination",
-    body: "Pick a readable short code like /spring-drop. Change where the link points, pause it, or delete it later without changing the code.",
-    proof: "custom code · edit · pause",
   },
 ];
 
+const reasons = [
+  {
+    title: "You keep the code",
+    body: "The short code is not tied to its destination. Repoint a link after the poster, menu or packaging is printed, and scan again.",
+  },
+  {
+    title: "Analytics that answer questions",
+    body: "Clicks, unique visitors, countries, devices, browsers and operating systems — per link, over any date range, never sampled.",
+  },
+  {
+    title: "Automation without another tool",
+    body: "Scoped API keys and an MCP endpoint let a script or an AI assistant create links and read analytics from where the work happens.",
+  },
+];
+
+
+const USE_CASES = [
+  "Newsletters",
+  "Menus",
+  "Campaigns",
+  "Portfolios",
+  "Docs",
+  "Invites",
+];
+
+/**
+ * Passes of the use-case marquee.
+ *
+ * The loop travels half the track, so each half must be at least as wide as
+ * the strip or its tail runs out before the loop restarts. One pass is about
+ * 615px and the strip can reach about 1070px, so the smallest even number of
+ * passes that covers it is four. Passes after the first repeat the same six
+ * words, so they are hidden from assistive tech.
+ */
+const MARQUEE_PASSES = 4;
 
 /**
  * In-page navigation for the landing page.
@@ -188,7 +223,6 @@ const Home = () => {
   const reveal = useReveal();
 
   const location = useLocation();
-  const faqRef = useRef(null);
 
   useEffect(() => {
     const id = location.hash.slice(1);
@@ -236,7 +270,7 @@ const Home = () => {
         if (res.data?.alreadyExists) {
           toast.info(
             "Already have a guest link",
-            "You can only create one. Create a free account for unlimited links.",
+            "You can only create one. Create a free account to keep it and add more.",
           );
         } else {
           toast.success(
@@ -296,92 +330,101 @@ const Home = () => {
   };
 
   return (
-    <div className="m-page">
+    <div>
       <section className="m-hero">
         <div className="m-wrap m-hero-center">
           <div className="m-hero-copy">
             <h1 className="m-h1">
-              Long links are ugly.
-              <br />
-              Make them <em>short.</em>
+              Make every link short, trackable and <em>yours</em>.
             </h1>
             <p className="m-lede">
               {isAuthenticated
                 ? "Create, manage and track your links from your dashboard."
-                : "Paste a URL and get a short, trackable link. No account needed for your first one."}
+                : "short.link gives you one place for short links, per-click analytics, QR codes and an API — without stitching five tools together."}
             </p>
 
             {!isAuthenticated ? (
               <>
-                <form action={handleSubmit} className="m-form">
-                  {/* The placeholder and the button already name the action, so
-                      the label is for screen readers only — the field still
-                      needs an accessible name. */}
-                  <label className="sr-only" htmlFor="land-url">
-                    Long URL to shorten
-                  </label>
-                  <div className="m-form-row">
-                    <input
-                      id="land-url"
-                      ref={urlRef}
-                      className="m-input"
-                      placeholder="example.com/spring"
-                      disabled={mutation.isPending}
-                      name="url"
-                      autoComplete="url"
-                      type="text"
-                      inputMode="url"
-                      autoCapitalize="off"
-                      spellCheck={false}
-                      maxLength={2048}
-                      aria-invalid={formError ? "true" : undefined}
-                      aria-describedby={
-                        formError ? "land-url-error" : undefined
-                      }
-                      onChange={() => formError && setFormError("")}
-                    />
-                    <Button
-                      size="large"
-                      type="submit"
-                      disabled={mutation.isPending}
-                    >
-                      {mutation.isPending ? (
-                        <span className="m-inline">
-                          <LuLoaderCircle className="w-4 h-4 animate-spin" />
-                          Shortening…
-                        </span>
-                      ) : (
-                        <span className="m-inline">
-                          Shorten link
-                          <LuArrowRight className="w-4 h-4" />
-                        </span>
-                      )}
-                    </Button>
-                  </div>
-                  {formError && (
-                    <p className="m-form-error" id="land-url-error" role="alert">
-                      {formError}
+                <div className="m-form-wrap" id="shorten">
+                  <form action={handleSubmit} className="m-form">
+                    {/* The placeholder and the button already name the action,
+                        so the label is for screen readers only — the field
+                        still needs an accessible name. */}
+                    <label className="sr-only" htmlFor="land-url">
+                      Long URL to shorten
+                    </label>
+                    <div className="m-form-card">
+                      <input
+                        id="land-url"
+                        ref={urlRef}
+                        className="m-input"
+                        placeholder="Paste a link — example.com/spring"
+                        disabled={mutation.isPending}
+                        name="url"
+                        autoComplete="url"
+                        type="text"
+                        inputMode="url"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        maxLength={2048}
+                        aria-invalid={formError ? "true" : undefined}
+                        aria-describedby={
+                          formError ? "land-url-error" : undefined
+                        }
+                        onChange={() => formError && setFormError("")}
+                      />
+                      <Button
+                        size="large"
+                        type="submit"
+                        disabled={mutation.isPending}
+                      >
+                        {mutation.isPending ? (
+                          <span className="m-inline">
+                            <LuLoaderCircle className="w-4 h-4 animate-spin" />
+                            Shortening…
+                          </span>
+                        ) : (
+                          <span className="m-inline">
+                            Shorten link
+                            <LuArrowRight className="w-4 h-4" />
+                          </span>
+                        )}
+                      </Button>
+                    </div>
+                    {formError && (
+                      <p
+                        className="m-form-error"
+                        id="land-url-error"
+                        role="alert"
+                      >
+                        {formError}
+                      </p>
+                    )}
+                    <p className="m-muted m-form-note">
+                      No account needed. Guest links last 24 hours; account
+                      links don't expire.
                     </p>
-                  )}
-                  <p className="m-muted m-form-note">
-                    No account needed. Guest links last 24 hours; account links
-                    don't expire.
-                  </p>
-                </form>
+                  </form>
+                </div>
 
                 <div className="m-trust">
                   <span>Free, not a trial</span>
-                  <span>Unlimited links with an account</span>
-                  <span>No card required</span>
+                  <span>No monthly cap</span>
+                  <span>No card</span>
                 </div>
+
+                <Link to="/#how" className="m-hero-link">
+                  See how it works
+                  <LuArrowRight className="w-3.5 h-3.5" aria-hidden />
+                </Link>
 
                 {hasGuestLink && !createdLink && (
                   <p className="m-muted m-form-note">
-                    You already have a guest link on this device.{" "}
+                    You already have a guest link in this browser.{" "}
                     <Link to="/signup" className="m-note">
                       Create an account
                     </Link>{" "}
-                    for unlimited links.
+                    to keep it and add more.
                   </p>
                 )}
 
@@ -393,7 +436,7 @@ const Home = () => {
                         Link ready
                       </span>
                       {createdLinkIsGuest && (
-                        <span className="badge" data-tone="paused">
+                        <span className="m-tag m-tag--soft">
                           Expires in 24 hours
                         </span>
                       )}
@@ -416,18 +459,17 @@ const Home = () => {
                     </div>
 
                     <div className="m-result-foot">
-                      {createdLinkIsGuest && !alreadyHadLink && (
-                        <Link to="/signup" className="m-note">
-                          Create a free account to keep it
-                          <LuArrowRight className="w-3 h-3" />
+                      {createdLinkIsGuest && (
+                        <Link to="/signup" className="m-btn m-btn-sm">
+                          {alreadyHadLink
+                            ? "Create an account for more links"
+                            : "Create a free account to keep it"}
+                          <LuArrowRight className="w-3.5 h-3.5" aria-hidden />
                         </Link>
                       )}
                       {alreadyHadLink && (
                         <span className="m-muted">
-                          One guest link per device.{" "}
-                          <Link to="/signup" className="m-note">
-                            Sign up for unlimited links
-                          </Link>
+                          One guest link at a time.
                         </span>
                       )}
                       <button
@@ -453,150 +495,215 @@ const Home = () => {
                     <LuArrowRight className="w-4 h-4" />
                   </span>
                 </Button>
-                <Button as={Link} to="/analytics" variant="secondary" size="large">
+                <Button
+                  as={Link}
+                  to="/analytics"
+                  variant="secondary"
+                  size="large"
+                >
                   View analytics
                 </Button>
               </div>
             )}
           </div>
+        </div>
 
+        <div className="m-wrap m-strip">
+          <span className="m-strip-label">Made for</span>
+          <div className="m-strip-marquee">
+            <div className="m-strip-track">
+              {Array.from({ length: MARQUEE_PASSES }, (_, pass) => (
+                <ul
+                  className="m-strip-group"
+                  key={pass}
+                  aria-hidden={pass === 0 ? undefined : true}
+                >
+                  {USE_CASES.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
-
-      <section
-        className="m-facts-band"
-        aria-label="What you get with short.link"
-      >
-        <div className="m-wrap">
-          <dl className="m-facts">
-            <div className="m-fact">
-              <dt>Guest link</dt>
-              <dd>
-                Sign up on the same device before it expires and your guest
-                link becomes permanent.
-              </dd>
-            </div>
-            <div className="m-fact">
-              <dt>No expiry</dt>
-              <dd>
-                Account links stay live until you pause or delete them. There
-                is no inactivity timeout.
-              </dd>
-            </div>
-            <div className="m-fact">
-              <dt>Editable</dt>
-              <dd>
-                Change the destination after you share or print it. The short
-                code stays the same.
-              </dd>
-            </div>
-            <div className="m-fact">
-              <dt>Custom code</dt>
-              <dd>
-                Choose a readable short code like /spring-drop instead of a
-                random string.
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <HowItWorks />
 
       <section className="m-section" id="product">
         <div className="m-wrap">
           <motion.div className="m-section-head" variants={group} {...reveal}>
             <div>
               <motion.p className="m-eyebrow" variants={rise}>
-                Features
+                What's included
               </motion.p>
               <motion.h2 className="m-h2" variants={rise}>
-                Change the destination. Keep the code.
+                A link stack that grows with your reach.
               </motion.h2>
             </div>
             <motion.p className="m-sub" variants={rise}>
-              One-hop redirects, per-click analytics, QR codes, a custom short
-              code, and a destination you can point somewhere else tomorrow.
+              One place for redirects, measurement and QR codes — without
+              collecting another login, another bill or another dashboard.
             </motion.p>
           </motion.div>
 
-          <motion.div className="m-grid-4" variants={group} {...reveal}>
-            {capabilities.map((item) => (
-              <motion.article
-                className="m-feature"
-                key={item.title}
-                variants={lift}
-              >
-                <FeatureStill kind={item.visual} />
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <span className="m-feature-proof">{item.proof}</span>
-              </motion.article>
-            ))}
-          </motion.div>
+          <motion.ul className="m-feat-grid" variants={group} {...reveal}>
+            {capabilities.map((item) => {
+              const Icon = item.icon;
+              return (
+                <motion.li className="m-feat" key={item.title} variants={lift}>
+                  <span className="m-feat-ico" aria-hidden>
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <span className="m-feat-proof">{item.proof}</span>
+                </motion.li>
+              );
+            })}
+          </motion.ul>
         </div>
       </section>
 
-      <section
-        className="m-section"
-        id="developers"
-        aria-labelledby="dev-title"
-      >
+      <section className="m-section m-section--tight" aria-labelledby="data-title">
+        <div className="m-wrap">
+          <div className="m-show">
+            <div>
+              <p className="m-eyebrow">Analytics</p>
+              <h2 className="m-h2" id="data-title">
+                See the click, not just the count.
+              </h2>
+              <p className="m-sub">
+                Clicks, unique visitors, countries, devices, browsers and
+                operating systems — for every link in your account, over any
+                date range. Every click is logged in the background, so the
+                redirect is never waiting on a database write.
+              </p>
+              <ul className="m-mini-list">
+                <li>
+                  <LuShieldCheck className="w-4 h-4" aria-hidden />
+                  No sampling and no cookie wall
+                </li>
+                <li>
+                  <LuZap className="w-4 h-4" aria-hidden />
+                  Clicks are recorded off the redirect path
+                </li>
+                <li>
+                  <LuLink className="w-4 h-4" aria-hidden />
+                  Every link has its own history
+                </li>
+              </ul>
+            </div>
+
+            <div className="m-dash">
+              <div className="m-dash-head">
+                <div>
+                  <span className="m-k">Clicks · last 6 months</span>
+                  <p className="m-dash-num">
+                    1,284 <span>+18.4%</span>
+                  </p>
+                </div>
+                <span className="m-tag">spring-drop</span>
+              </div>
+
+              <div className="m-dash-cells">
+                <div>
+                  <span className="m-k">Visitors</span>
+                  <b>892</b>
+                </div>
+                <div>
+                  <span className="m-k">Countries</span>
+                  <b>24</b>
+                </div>
+                <div>
+                  <span className="m-k">Top device</span>
+                  <b>Mobile</b>
+                </div>
+              </div>
+
+              <div className="m-dash-chart" aria-hidden="true">
+                {BARS.map((height, i) => (
+                  <span key={i} style={{ height: `${height}%` }} />
+                ))}
+              </div>
+              <div className="m-dash-axis" aria-hidden="true">
+                <span>Sep</span>
+                <span>Oct</span>
+                <span>Nov</span>
+                <span>Dec</span>
+                <span>Jan</span>
+                <span>Feb</span>
+              </div>
+              <p className="m-dash-note">Analytics preview · sample link</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <HowItWorks />
+
+      <section className="m-section" id="why" aria-labelledby="why-title">
         <div className="m-wrap">
           <div className="m-section-head">
             <div>
-              <h2 className="m-h2" id="dev-title">
-                Your links, from code or an AI assistant.
+              <p className="m-eyebrow">Why short.link</p>
+              <h2 className="m-h2" id="why-title">
+                Why the code is the part worth keeping.
               </h2>
             </div>
             <p className="m-sub">
-              The dashboard is optional. Create a scoped key, then use the same
-              links and analytics from your own code or an MCP client.
+              Shortening is the easy part. Keeping a link useful after it is
+              printed, scanned and reposted is the part that matters.
             </p>
           </div>
 
-          <div className="m-dev-grid">
-            <article className="m-dev-card">
-              <span className="m-dev-kicker">API</span>
-              <h3>
-                Read-only or read-write. Revoke any key without touching the
-                rest.
-              </h3>
-              <p>
-                Call the same links and analytics endpoints the dashboard uses.
-                Give a script exactly the access it needs.
-              </p>
-              <span className="m-feature-proof">scopes: read · write</span>
-            </article>
+          <div className="m-why">
+            <ol className="m-why-list">
+              {reasons.map((reason, i) => (
+                <motion.li
+                  className="m-why-item"
+                  key={reason.title}
+                  variants={lift}
+                  initial="rest"
+                  whileInView="play"
+                  viewport={{ once: true, amount: 0.3 }}
+                >
+                  <span className="m-why-num" aria-hidden>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3>{reason.title}</h3>
+                    <p>{reason.body}</p>
+                  </div>
+                </motion.li>
+              ))}
+            </ol>
 
-            <article className="m-dev-card">
-              <span className="m-dev-kicker">MCP</span>
-              <h3>Shorten from Claude, Cursor, or another MCP client.</h3>
-              <p>
-                Point the client at the <code className="m-dev-path">/mcp</code>{" "}
-                endpoint with an API key. It can create links, list them, read
-                analytics, or repoint a destination without leaving the chat.
+            <aside className="m-quote">
+              <p className="m-quote-label">The short link</p>
+              <AddressFold />
+              <h3 className="m-quote-title">One code. Any destination.</h3>
+              <p className="m-quote-body">
+                Share it, print it, then point it somewhere else tomorrow.
+                Repointing never changes the code, so the thing you already
+                shared keeps working.
               </p>
-              <span className="m-feature-proof">
-                create_short_link · get_analytics · update_destination
-              </span>
-            </article>
+              <dl className="m-quote-spec">
+                <div>
+                  <dt>Code</dt>
+                  <dd>short.link/launch</dd>
+                </div>
+                <div>
+                  <dt>Destination</dt>
+                  <dd>editable, any time</dd>
+                </div>
+              </dl>
+            </aside>
           </div>
-
-          <p className="m-dev-note">
-            API keys and MCP access are included with every account. Keys live
-            in Settings.{" "}
-            <Link to="/signup" className="m-note">
-              Create a free account to get one
-            </Link>
-            .
-          </p>
         </div>
       </section>
 
-      <section className="m-section" id="faq" ref={faqRef}>
+      <section className="m-section m-section--mist" id="faq">
         <div className="m-wrap m-faq">
-          <div>
+          <div className="m-faq-aside">
             <p className="m-eyebrow">FAQ</p>
             <h2 className="m-h2">Questions, answered.</h2>
             <p className="m-sub">
@@ -652,27 +759,33 @@ const Home = () => {
       {!isAuthenticated && (
         <section className="m-cta">
           <div className="m-wrap m-cta-inner">
-            <p className="m-eyebrow">Ready when you are</p>
-            <h2>
-              Short links
-              <br />
-              that keep working.
-            </h2>
-            <p className="m-cta-sub">
-              Keep your links, remove the 24-hour expiry, and get the
-              dashboard: unlimited links, analytics, QR downloads, custom short
-              codes, API keys and MCP. No card.
-            </p>
-            <div className="m-cta-actions">
-              <Button as={Link} to="/signup" size="large">
-                <span className="m-inline">
+            <div>
+              <p className="m-eyebrow">Ready when you are</p>
+              <h2>
+                Start making every link <br />
+                count.
+              </h2>
+            </div>
+            <div>
+              <p className="m-cta-sub">
+                Keep your links, drop the 24-hour expiry, and get the
+                dashboard: no link cap, analytics, QR downloads, custom codes,
+                API keys and MCP. No card.
+              </p>
+              <div className="m-cta-actions">
+                <Link to="/signup" className="m-btn m-btn--cta">
                   Create free account
-                  <LuArrowRight className="w-4 h-4" />
-                </span>
-              </Button>
-              <Link to="/login" className="m-cta-link">
-                Sign in
-              </Link>
+                  <LuArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+                <Link to="/#shorten" className="m-btn m-btn--cta-ghost">
+                  Try a link
+                </Link>
+              </div>
+              <ul className="m-cta-points">
+                <li>Free, not a trial</li>
+                <li>No card</li>
+                <li>No monthly cap</li>
+              </ul>
             </div>
           </div>
         </section>

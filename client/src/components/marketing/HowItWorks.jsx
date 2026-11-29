@@ -1,214 +1,40 @@
-import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import QRCode from "react-qr-code";
+import { motion } from "motion/react";
 import { group, lift, rise, useReveal } from "./reveal";
 
 /**
- * "How it works" — four steps, each with a visual that plays itself once.
- *
- * Nothing cycles and no step is picked: the cards are plain, and each card
- * watches its own crossing into the viewport. When it arrives its visual plays
- * once and stays on the finished frame, so scrolling down walks the reader
- * through paste → shorten → share → measure.
+ * "How it works" — three steps, matching the landing page's paid-template
+ * rhythm: one mist band, three cards, a number big enough to read at a glance.
+ * No cycling and nothing playing on loop; the cards rise once as the band
+ * arrives and stay put.
  */
-
-/**
- * Entering elements: a decelerate curve (Material 3's emphasized decelerate),
- * durations kept short because nothing travels more than a few pixels, and one
- * beat between a piece and whatever follows it. The slowest card — the eight
- * bars — settles in about 0.8s.
- */
-const EASE = [0.05, 0.7, 0.1, 1];
-const ENTER = 0.34;
-const LABEL = 0.24;
-const BEAT = 0.08;
-const SLICE = 0.035;
-
-const BARS = [34, 52, 41, 63, 58, 74, 69, 86];
-
-/**
- * Motion props for an entrance that runs once. Before the trigger nothing is
- * set, so the stylesheet's finished frame is what a card shows.
- */
-const play = (playing, frames, transition) =>
-  playing ? { animate: frames, transition } : {};
-
-/** One piece of a step visual. */
-const Piece = ({
-  playing,
-  className,
-  frames,
-  style,
-  delay = 0,
-  duration = ENTER,
-  children,
-}) => (
-  <motion.span
-    className={className}
-    style={style}
-    {...play(playing, frames, { duration, delay, ease: EASE })}
-  >
-    {children}
-  </motion.span>
-);
-
-const PasteVisual = ({ playing, delay }) => (
-  <span className="m-how-field">
-    <Piece
-      className="m-how-url"
-      playing={playing}
-      delay={delay}
-      frames={{ opacity: [0, 1], x: [-6, 0] }}
-    >
-      https://example.com/page?utm=spring
-    </Piece>
-    <Piece
-      className="m-how-pill"
-      playing={playing}
-      delay={delay + BEAT}
-      duration={LABEL}
-      frames={{ opacity: [0, 1], scale: [0.94, 1] }}
-    >
-      Shorten
-    </Piece>
-  </span>
-);
-
-const ShortenVisual = ({ playing, delay }) => (
-  <>
-    <Piece
-      className="m-how-code"
-      playing={playing}
-      delay={delay}
-      frames={{ opacity: [0, 1], y: [8, 0] }}
-    >
-      short.link/x7k2
-    </Piece>
-    <Piece
-      className="m-how-copied"
-      playing={playing}
-      delay={delay + BEAT}
-      duration={LABEL}
-      frames={{ opacity: [0, 1], y: [4, 0] }}
-    >
-      Copied
-    </Piece>
-  </>
-);
-
-const ShareVisual = ({ playing, delay }) => (
-  <>
-    <Piece
-      className="m-how-qr"
-      playing={playing}
-      delay={delay}
-      frames={{ opacity: [0, 1], scale: [0.94, 1], rotate: [-4, 0] }}
-    >
-      <QRCode
-        value="https://short.link/x7k2"
-        size={56}
-        bgColor="transparent"
-        fgColor="currentColor"
-      />
-    </Piece>
-    <Piece
-      className="m-how-tag"
-      playing={playing}
-      delay={delay + BEAT}
-      duration={LABEL}
-      frames={{ opacity: [0, 1], y: [4, 0] }}
-    >
-      link · QR · PNG
-    </Piece>
-  </>
-);
-
-const MeasureVisual = ({ playing, delay }) => (
-  <>
-    <span className="m-how-chart">
-      {BARS.map((height, i) => (
-        <Piece
-          key={height}
-          playing={playing}
-          style={{ height: `${height}%` }}
-          delay={delay + i * SLICE}
-          frames={{ scaleY: [0.2, 1] }}
-        />
-      ))}
-    </span>
-    <Piece
-      className="m-how-tag"
-      playing={playing}
-      delay={delay + (BARS.length - 1) * SLICE + BEAT}
-      duration={LABEL}
-      frames={{ opacity: [0, 1], y: [4, 0] }}
-    >
-      1.2K clicks this month
-    </Piece>
-  </>
-);
 
 const STEPS = [
   {
-    title: "Paste",
-    body: "Drop any long address into the field at the top. No account needed to try it.",
-    visual: PasteVisual,
+    title: "Paste the long address",
+    body: "Drop any URL into the field at the top of the page. No account, no card, no confirmation email.",
+    note: "https · 2048 characters",
   },
   {
-    title: "Shorten",
-    body: "A unique short.link appears in seconds, ready to copy or scan.",
-    visual: ShortenVisual,
+    title: "Share the short one",
+    body: "You get a short code and a copy button. Its QR code is in the dashboard — put either in a bio, an email, a menu or on a poster.",
+    note: "short.link/x7k2 · QR in dashboard",
   },
   {
-    title: "Share",
-    body: "A bio, an email or a campaign — or print its QR code for the table.",
-    visual: ShareVisual,
-  },
-  {
-    title: "Measure",
-    body: "Clicks, visitors, countries, devices and browsers collect in your dashboard.",
-    visual: MeasureVisual,
+    title: "Read what happened",
+    body: "Clicks, visitors, countries and devices appear in your dashboard within seconds of a visit.",
+    note: "clicks · visitors · countries",
   },
 ];
 
-const pad = (index) => String(index + 1).padStart(2, "0");
-
-/** One card, watching its own entry so its visual plays exactly once. */
-const HowCard = ({ step, index, reduce }) => {
-  const ref = useRef(null);
-
-  /* A little early (the bottom margin) so the reset to the first frame happens
-     before the card is really on screen. */
-  const inView = useInView(ref, {
-    once: true,
-    amount: 0.2,
-    margin: "0px 0px 10% 0px",
-  });
-
-  const Visual = step.visual;
-
-  return (
-    <motion.li className="m-how-item" variants={lift} ref={ref}>
-      <div className="m-how-card">
-        <span className="m-how-visual" aria-hidden="true">
-          <Visual playing={inView && !reduce} delay={index * BEAT} />
-        </span>
-        <span className="m-how-meta" aria-hidden="true">
-          {pad(index)}
-        </span>
-        <span className="m-how-title">{step.title}</span>
-        <span className="m-how-body">{step.body}</span>
-      </div>
-    </motion.li>
-  );
-};
-
 const HowItWorks = () => {
   const reveal = useReveal();
-  const reduce = useReducedMotion();
 
   return (
-    <section className="m-section m-how" id="how" aria-labelledby="how-title">
+    <section
+      className="m-section m-section--mist"
+      id="how"
+      aria-labelledby="how-title"
+    >
       <div className="m-wrap">
         <motion.div className="m-section-head" variants={group} {...reveal}>
           <div>
@@ -220,16 +46,23 @@ const HowItWorks = () => {
             </motion.h2>
           </div>
           <motion.p className="m-sub" variants={rise}>
-            Paste it, shorten it, put it where people look, then read the
-            clicks — four steps, and no account needed to try the first one.
+            Three steps, and no account needed for the first one. The link is
+            live the moment it appears.
           </motion.p>
         </motion.div>
 
-        <motion.ul className="m-how-grid" variants={group} {...reveal}>
+        <motion.ol className="m-steps" variants={group} {...reveal}>
           {STEPS.map((step, i) => (
-            <HowCard key={step.title} step={step} index={i} reduce={reduce} />
+            <motion.li className="m-step" key={step.title} variants={lift}>
+              <span className="m-step-num" aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="m-step-title">{step.title}</h3>
+              <p className="m-step-body">{step.body}</p>
+              <span className="m-step-note">{step.note}</span>
+            </motion.li>
           ))}
-        </motion.ul>
+        </motion.ol>
       </div>
     </section>
   );
