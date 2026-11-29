@@ -839,24 +839,13 @@ body:has(.m-shell) {
   color: var(--ink);
 }
 
-/* Use-case strip under the hero, where the template puts its logos: one fixed
-   label, then an endless single line of what people shorten links for. */
+/* Use-case strip under the hero, where the template puts its logos: one quiet
+   line of what people shorten links for, with no label competing with it. */
 .m-strip {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2.6vw, 32px);
   padding-block: 22px;
   border-top: 1px solid var(--line);
-}
-
-.m-strip-label {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-4);
 }
 
 /* The viewport the track travels through. The gradient mask dissolves both
@@ -895,9 +884,9 @@ body:has(.m-shell) {
   display: flex;
   flex: none;
   align-items: center;
-  gap: clamp(24px, 4vw, 52px);
+  gap: clamp(24px, 5.4vw, 72px);
   margin: 0;
-  padding: 0 clamp(24px, 4vw, 52px) 0 0;
+  padding: 0 clamp(24px, 5.4vw, 72px) 0 0;
   list-style: none;
 }
 

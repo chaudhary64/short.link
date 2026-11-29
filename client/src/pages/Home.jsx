@@ -509,8 +509,7 @@ const Home = () => {
         </div>
 
         <div className="m-wrap m-strip">
-          <span className="m-strip-label">Made for</span>
-          <div className="m-strip-marquee">
+          <div className="m-strip-marquee" role="group" aria-label="Use cases">
             <div className="m-strip-track">
               {Array.from({ length: MARQUEE_PASSES }, (_, pass) => (
                 <ul
