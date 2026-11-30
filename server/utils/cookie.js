@@ -1,12 +1,11 @@
-const isProduction = process.env.NODE_ENV === "production";
-
+// The SPA (Vercel) and the API (VPS) are different sites, so this cookie has
+// to be cross-site capable in every deployment: SameSite=None requires Secure.
+// These must not be gated on NODE_ENV -- production does not set it, and a Lax
+// cookie is never sent on the cross-site /api/auth/refresh call, so every
+// reload would drop the session.
 export const cookieOptions = {
   httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? "none" : "lax",
-  // The SPA is on Vercel and the API on the VPS, so this cookie is third-party
-  // there. Partitioned lets Chrome and Firefox keep it per top-level site;
-  // without it the session is dropped on reload and /api/auth/refresh 401s.
-  partitioned: isProduction,
+  secure: true,
+  sameSite: "none",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
