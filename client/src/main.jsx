@@ -9,7 +9,7 @@ import "./styles/auth.css";
 import { RouterProvider } from "react-router";
 import { MotionConfig } from "motion/react";
 import router from "./router/router.jsx";
-import Loading from "./components/ui/Loading.jsx";
+import DelayedLoading from "./components/ui/DelayedLoading.jsx";
 import { Provider } from "react-redux";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { store } from "./store/store.js";
@@ -33,7 +33,7 @@ try {
             <ThemeProvider>
               <ToastProvider>
                 <MotionConfig reducedMotion="user">
-                  <Suspense fallback={<Loading />}>
+                  <Suspense fallback={<DelayedLoading />}>
                     <RouterProvider router={router} />
                   </Suspense>
                   <Analytics />
