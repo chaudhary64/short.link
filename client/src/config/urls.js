@@ -8,17 +8,14 @@ const clean = (value = "") => value.trim().replace(/\/+$/, "");
  * vite.config.js). The deployed API only advertises CORS for its own app
  * origins, so calling it directly from a different localhost port is blocked.
  *
- * In a production build this must be the absolute API origin.
+ * In a production build this must be the absolute API origin. Short links
+ * resolve on that same origin, so they are built from it too.
  */
 export const API_BASE_URL = clean(import.meta.env.VITE_API_BASE_URL);
 
-/** Public origin where short codes actually resolve. Independent of the API base. */
-export const SHORTLINK_BASE_URL =
-  clean(import.meta.env.VITE_SHORTLINK_BASE_URL) || API_BASE_URL;
-
 /** Hostname shown in front of a code, e.g. `short.link` in `short.link/abc`. */
-export const SHORTLINK_HOST = SHORTLINK_BASE_URL.replace(/^https?:\/\//, "");
+export const SHORTLINK_HOST = API_BASE_URL.replace(/^https?:\/\//, "");
 
 /** Full shareable URL for a short code. */
 export const shortLinkUrl = (code = "") =>
-  `${SHORTLINK_BASE_URL}/${String(code).replace(/^\/+/, "")}`;
+  `${API_BASE_URL}/${String(code).replace(/^\/+/, "")}`;

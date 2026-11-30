@@ -9,7 +9,7 @@ import { isTypingTarget } from "../utils/keyboard";
 import LinkManagement from "../components/dashboard/LinkManagement";
 import CreateLinkSheet from "../components/links/CreateLinkSheet";
 import { POLL_INTERVAL_MS, REFETCH_ON_WINDOW_FOCUS } from "../config/polling";
-import { SHORTLINK_BASE_URL } from "../config/urls";
+import { shortLinkUrl } from "../config/urls";
 
 const csvEscape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
@@ -23,10 +23,9 @@ const exportLinksCsv = (links) => {
     "created_at",
     "last_click_at",
   ];
-  const base = SHORTLINK_BASE_URL;
   const rows = links.map((link) => [
     link.short_code,
-    `${base}/${link.short_code}`,
+    shortLinkUrl(link.short_code),
     link.original_url,
     link.status,
     link.views ?? 0,
