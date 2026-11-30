@@ -1,8 +1,9 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+      "source": "/api/:path*",
+      "destination": "https://raiden-url.duckdns.org/api/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
