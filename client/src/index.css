@@ -1,4 +1,62 @@
+/* ==========================================================================
+   short.link — stylesheet entry
+   The ONLY stylesheet main.jsx imports. Everything else is pulled in here, in
+   one explicit order.
+
+   Order is load-bearing: later files override earlier ones at equal
+   specificity, so this list reproduces the original cascade exactly.
+   Add a new file at the BOTTOM of its group, never the top.
+
+     vendor   tailwind
+     base     tokens (design variables)
+     base     box-sizing, scrollbars, text utilities
+     layout   app shell, page frame, footer
+     primitives  the shared .g-* / .ui-* kit
+     pages    page-specific only
+     tail     responsive, motion
+     auth     the auth screens
+   ========================================================================== */
+
+/* ── Vendor ────────────────────────────────────────────────────────────── */
 @import "tailwindcss";
+
+/* ── Base: design tokens ───────────────────────────────────────────────── */
+@import "./styles/tokens.css";
+
+/* ── App: base → layout → primitives → pages ───────────────────────────── */
+@import "./styles/base.css";
+
+@import "./styles/layout/app-shell.css";
+@import "./styles/layout/page-frame.css";
+@import "./styles/layout/footer.css";
+
+@import "./styles/primitives/surfaces.css";
+@import "./styles/primitives/buttons.css";
+@import "./styles/primitives/forms.css";
+@import "./styles/primitives/badges.css";
+@import "./styles/primitives/row-actions.css";
+@import "./styles/primitives/table.css";
+@import "./styles/primitives/toolbar.css";
+@import "./styles/primitives/feedback.css";
+@import "./styles/primitives/menus.css";
+@import "./styles/primitives/dialogs.css";
+
+@import "./styles/pages/dashboard.css";
+@import "./styles/pages/links.css";
+@import "./styles/pages/analytics.css";
+@import "./styles/pages/settings.css";
+
+/* ── Tail: media queries and motion, so they win ───────────────────────── */
+@import "./styles/responsive.css";
+@import "./styles/motion.css";
+
+/* ── Auth screens ──────────────────────────────────────────────────────── */
+@import "./styles/auth.css";
+
+/* ==========================================================================
+   Global rules. Everything below is intentionally last: these are the only
+   html/body declarations in the app, and nothing overrides them.
+   ========================================================================== */
 
 @theme {
   --font-body: var(--font-sans);
@@ -18,7 +76,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Toast entrance, played by .g-toast in app.css. */
+/* Toast entrance, played by .g-toast. */
 @keyframes toast-in {
   from {
     opacity: 0;

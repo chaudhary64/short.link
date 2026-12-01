@@ -1,5 +1,5 @@
 import { Link, useRouteError } from "react-router";
-import "../styles/marketing.css";
+import "../styles/errors.css";
 import Logo from "../components/ui/Logo";
 
 const ErrorPage = () => {

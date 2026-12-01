@@ -1,0 +1,55 @@
+/* ==========================================================================
+   short.link — analytics
+   Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-break-row * {
+  transition: color 0.1s ease;
+}
+
+.g-break-row {
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.g-break-row:hover, .g-break-row.active {
+  background: var(--ink);
+}
+
+.g-break-row:hover, .g-break-row:hover *, .g-break-row.active, .g-break-row.active * {
+  color: var(--bg);
+}
+
+.g-break-row:hover .g-bar, .g-break-row.active .g-bar {
+  background: var(--bg);
+}
+
+.g-chart-tip {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.g-chart-tip .g-tip-head {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 243, 238, 0.65);
+  margin-bottom: 2px;
+}
+
+.g-chart-tip {
+  padding: var(--space-2) var(--space-2-5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}

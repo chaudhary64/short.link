@@ -1,7 +1,5 @@
 import { createBrowserRouter } from "react-router";
-import Home from "../pages/Home";
 import Layout from "../components/shared/Layout";
-import MarketingLayout from "../components/shared/MarketingLayout";
 import AuthLayout from "../components/shared/AuthLayout";
 import AppShell from "../components/app/AppShell";
 import ProtectedRoute from "../components/shared/ProtectedRoute";
@@ -17,6 +15,8 @@ import {
   Verify,
   ForgotPassword,
   NotFound,
+  MarketingLayout,
+  Home,
 } from "./lazyPages";
 
 const router = createBrowserRouter([
@@ -26,6 +26,8 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       {
+        // Marketing routes are lazy so marketing.css ships in its own chunk
+        // instead of the entry stylesheet.
         Component: MarketingLayout,
         children: [
           {

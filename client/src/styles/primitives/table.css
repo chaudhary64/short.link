@@ -1,0 +1,105 @@
+/* ==========================================================================
+   short.link — table
+   Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-dest a {
+  max-width: 320px;
+  display: block;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.g-dest a:hover {
+  border-bottom: 1px solid var(--info);
+}
+
+.g-table-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.g-idx {
+  width: 44px;
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.g-dest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.g-dest img {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.g-dest a:hover {
+  color: var(--ink-2);
+  text-decoration: underline;
+}
+
+.g-table--links th:nth-child(1),
+.g-table--links td:nth-child(1) {
+  width: 40px;
+}
+
+.g-table--links th:nth-child(2),
+.g-table--links td:nth-child(2) {
+  width: 150px;
+}
+
+.g-table--links th:nth-child(3),
+.g-table--links td:nth-child(3) {
+  width: auto;
+  position: static;
+}
+
+.g-table--links th:nth-child(4),
+.g-table--links td:nth-child(4) {
+  width: 70px;
+}
+
+.g-table--links th:nth-child(5),
+.g-table--links td:nth-child(5) {
+  width: 96px;
+}
+
+.g-table--links th:nth-child(6),
+.g-table--links td:nth-child(6) {
+  width: 92px;
+}
+
+.g-table--links th:nth-child(7),
+.g-table--links td:nth-child(7) {
+  width: 92px;
+}
+
+.g-table--links th:nth-child(8),
+.g-table--links td:nth-child(8) {
+  width: 236px;
+}
+
+.g-table--links td:nth-child(3) .g-dest,
+.g-table--links td:nth-child(3) .g-dest a {
+  position: static;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+}

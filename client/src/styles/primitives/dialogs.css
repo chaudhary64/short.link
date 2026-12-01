@@ -1,0 +1,198 @@
+/* ==========================================================================
+   short.link — dialogs
+   Sliced from the former styles/app.css. Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-modal-title {
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.g-modal-code {
+  font-weight: 600;
+  margin: 0;
+}
+
+.g-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.g-qr-tile {
+  align-self: center;
+}
+
+.g-modal-actions {
+  justify-content: flex-end;
+}
+
+.g-modal-actions .g-btn {
+  flex: 1;
+}
+
+/* ── Sheets & dialogs ──────────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: rgba(17, 16, 10, 0.42);
+  backdrop-filter: blur(2px);
+  animation: fade-in var(--dur-2) var(--ease-out);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sheet {
+  position: fixed;
+  z-index: var(--z-overlay);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-overlay);
+  animation: sheet-in-right var(--dur-3) var(--ease-out);
+}
+
+@keyframes sheet-in-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+}
+
+.sheet-sub {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sheet-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-4);
+  cursor: pointer;
+  flex: none;
+  transition: background var(--dur-1), color var(--dur-1);
+}
+
+.icon-btn:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.g-modal-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+  margin: 0;
+}
+
+.g-modal-sub {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  margin: 2px 0 0;
+}
+
+.g-modal-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-4);
+  cursor: pointer;
+}
+
+.g-modal-close:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.g-modal-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.g-modal-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.g-qr-tile {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: #fff;
+}

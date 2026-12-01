@@ -1,0 +1,56 @@
+/* ==========================================================================
+   short.link — motion
+   Sliced from the former styles/app.css. Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Click-feed scroll area: the legacy global scrollbar is painted with the old
+   paper/ink palette, which reads as a bright slab inside the themed panel. */
+.feed-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.feed-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.feed-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.feed-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: var(--r-full);
+}
+.feed-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--line-strong);
+}
+
+/* The --g-* compatibility shim that used to live here has been retired along
+   with design.css. Every call site now references the semantic token directly,
+   so the old names no longer exist. */
+
+/* Reveal-on-hover affordance: only hidden where hover actually exists */
+.hover-reveal {
+  opacity: 1;
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .hover-reveal {
+    opacity: 0;
+  }
+
+  .group:hover .hover-reveal,
+  .hover-reveal:focus-visible {
+    opacity: 1;
+  }
+}

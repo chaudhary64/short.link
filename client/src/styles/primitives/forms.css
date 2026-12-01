@@ -1,0 +1,227 @@
+/* ==========================================================================
+   short.link — forms
+   Sliced from the former styles/app.css. Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-form {
+  width: 100%;
+}
+
+.g-flabel {
+  margin-top: 6px;
+}
+
+.g-input {
+  border-bottom: 1px solid var(--line-2);
+}
+
+.g-input::placeholder {
+  opacity: 0.75;
+}
+
+.g-field-err {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.g-form-actions {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.g-otp {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.12s ease;
+}
+
+.g-otp:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Form controls ─────────────────────────────────────────────────────── */
+.ui-field,
+.g-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.ui-label,
+.g-flabel {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-2);
+  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  text-transform: none;
+}
+
+.ui-input,
+.g-input,
+.g-select,
+.g-inline {
+  width: 100%;
+  height: 34px;
+  padding: 0 var(--space-2-5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  transition: border-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+
+.ui-input::placeholder,
+.g-input::placeholder,
+.g-inline::placeholder {
+  color: var(--ink-4);
+}
+
+.ui-input:hover,
+.g-input:hover,
+.g-select:hover,
+.g-inline:hover {
+  border-color: var(--line-strong);
+}
+
+.ui-input:focus,
+.g-input:focus,
+.g-select:focus,
+.g-inline:focus {
+  outline: none;
+  border-color: var(--ink-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.ui-input[aria-invalid="true"],
+.g-input-err {
+  border-color: var(--danger);
+}
+
+.g-select {
+  position: static;
+  transform: none;
+  appearance: none;
+  cursor: pointer;
+  padding-right: 34px;
+  text-align: left;
+}
+
+.g-select[aria-expanded="true"] {
+  border-color: var(--ink-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.select-popup {
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+}
+
+.select-popup-search {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.select-popup-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-popup-option:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.select-popup-option.is-selected {
+  background: var(--surface-3);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.select-popup-hint {
+  display: block;
+  font-size: var(--text-2xs);
+  color: var(--ink-4);
+}
+
+.select-popup-empty {
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  color: var(--ink-4);
+  font-size: var(--text-xs);
+}
+
+.g-input-err {
+  border-color: var(--danger);
+}
+
+.g-field-err {
+  font-size: var(--text-xs);
+  color: var(--danger);
+}
+
+.g-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.g-form-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.g-inline {
+  height: 28px;
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+}
+
+.g-otp {
+  width: 42px;
+  height: 46px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.g-otp:focus {
+  outline: none;
+  border-color: var(--ink-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent);
+}

@@ -1,0 +1,144 @@
+/* ==========================================================================
+   short.link — feedback
+   Sliced from the former styles/app.css. Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-empty-glyph {
+  line-height: 1;
+}
+
+.g-empty-title {
+  text-transform: uppercase;
+}
+
+.g-toast-region {
+  pointer-events: none;
+}
+
+.g-toast {
+  pointer-events: auto;
+  border-left: 2px solid var(--danger);
+  min-width: 240px;
+  max-width: 340px;
+}
+
+.g-toast-success {
+  border-left-color: var(--success);
+}
+
+.g-toast-warning {
+  border-left-color: var(--warning);
+}
+
+.g-toast-info {
+  border-left-color: var(--info);
+}
+
+.g-toast-title {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.g-toast-body {
+  opacity: 0.8;
+}
+
+.g-toast-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0.7;
+  transition: opacity 0.12s ease;
+}
+
+.g-toast-close:hover {
+  opacity: 1;
+}
+
+
+/* ── Empty / error / skeleton ──────────────────────────────────────────── */
+.empty,
+.g-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+
+.empty-glyph,
+.g-empty-glyph {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: var(--space-1);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.empty-title,
+.g-empty-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+}
+
+.empty-sub,
+.g-empty-sub {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--text-base);
+  color: var(--ink-3);
+}
+
+.empty-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.skeleton {
+  background-color: var(--surface-3);
+  border-radius: var(--r-xs);
+  animation: skeleton-pulse 1.9s var(--ease-in-out) infinite;
+}
+
+/* A slow breath in one direction only: the block deepens a few steps and
+   settles. It never lightens toward a lighter tint, which would wash it out
+   against the page in the light theme. No travelling highlight, no gradient. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    background-color: var(--surface-3);
+  }
+  50% {
+    background-color: color-mix(
+      in srgb,
+      var(--surface-3) 82%,
+      var(--line-strong)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

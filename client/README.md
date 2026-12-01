@@ -105,12 +105,17 @@ src/
 │
 ├── styles/
 │   ├── tokens.css             # Design tokens: colour, type, space, radius, motion
-│   ├── app.css                # Dashboard & app surfaces
+│   ├── base.css               # Box-sizing, scrollbars, small text utilities
+│   ├── layout/                # app-shell, page-frame, footer
+│   ├── primitives/            # Shared .g-* / .ui-* kit: buttons, forms, tables…
+│   ├── pages/                 # Page-specific rules only
+│   ├── responsive.css         # All @media breakpoints
+│   ├── motion.css             # prefers-reduced-motion opt-outs
 │   ├── auth.css               # Login / signup / verify pages
-│   └── marketing.css          # Landing page + marketing shell
+│   ├── errors.css             # Error surface — static, ships in the entry bundle
+│   └── marketing.css          # Landing page + 404 (lazy, own chunk)
 │
-├── design.css                 # Legacy component styles, loaded before the token styles
-├── index.css                  # Tailwind import, fonts, global keyframes
+├── index.css                  # Single stylesheet entry: the ordered @import list
 ├── loader.css                 # Boot loader shown before React mounts
 └── main.jsx                   # Entry point: providers, router, theme, toasts
 ```
@@ -129,7 +134,13 @@ The UI is driven by CSS custom properties in `src/styles/tokens.css` — one fil
 - **Motion** — `--dur-1`…`--dur-4` and `--ease-out` / `--ease-in-out`. `MotionConfig reducedMotion="user"` plus the `prefers-reduced-motion` block in `index.css` disable animation for users who ask for it.
 - **Elevation** — `--shadow-xs`…`--shadow-overlay`; panels rely on hairlines first, shadows second.
 
-Stylesheet load order lives in `main.jsx`: `index.css` → `styles/tokens.css` → `design.css` → `styles/app.css` → `styles/auth.css`, with `styles/marketing.css` imported by the marketing and auth layouts.
+`src/index.css` is the only stylesheet `main.jsx` imports; it pulls every other
+file in one explicit order, documented in `src/styles/README.md`. Two files are
+deliberately outside that order and imported from JavaScript instead:
+`styles/marketing.css` is reachable only from lazy route components so it never
+ships with the dashboard (~25 kB), and `styles/errors.css` is static so the
+error page renders with no extra request even when something else failed to
+load.
 
 ### UI Components (`src/components/ui/`)
 

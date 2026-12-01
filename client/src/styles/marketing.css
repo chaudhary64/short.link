@@ -244,14 +244,6 @@ body:has(.m-shell) {
   color: var(--ink-2);
 }
 
-.m-dot {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
 .m-inline {
   display: inline-flex;
   align-items: center;
@@ -1752,69 +1744,6 @@ body:has(.m-shell) {
 
 .m-cta :is(a, button):focus-visible {
   outline-color: #ffffff;
-}
-
-/* ── Error pages ─────────────────────────────────────────────────────── */
-
-.err-shell {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--ink);
-}
-
-.err-brand {
-  padding: 20px clamp(20px, 4vw, 40px);
-  align-self: flex-start;
-}
-
-.err-wrap {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: clamp(24px, 6vw, 64px) clamp(20px, 4vw, 40px) 72px;
-}
-
-.err-code {
-  margin: 18px 0 0;
-  font-family: var(--font-mono);
-  font-size: clamp(76px, 16vw, 132px);
-  font-weight: 500;
-  line-height: 0.85;
-  letter-spacing: -0.07em;
-  color: var(--ink);
-}
-
-.err-code span {
-  color: var(--accent);
-}
-
-.err-title {
-  margin: 20px 0 0;
-  font-size: clamp(23px, 3.4vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  color: var(--ink);
-}
-
-.err-body {
-  margin: 10px 0 0;
-  max-width: 46ch;
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: var(--ink-3);
-}
-
-.err-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────── */

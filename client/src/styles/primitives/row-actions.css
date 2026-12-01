@@ -1,0 +1,91 @@
+/* ==========================================================================
+   short.link — row actions
+   Sliced from the former styles/app.css. Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-ops {
+  flex-wrap: wrap;
+}
+
+.g-op {
+  font-weight: 800;
+}
+
+.g-op-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.g-op-solid:hover {
+  border-color: var(--danger);
+}
+
+
+/* ── Row actions ───────────────────────────────────────────────────────── */
+.g-ops,
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.g-op {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 var(--space-1-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-1), background var(--dur-1),
+    border-color var(--dur-1);
+}
+
+.g-op:hover {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.g-op-solid {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ink-inverse);
+}
+
+.g-op:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.g-op:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-4);
+}
+
+.g-op-solid:hover {
+  background: var(--ink);
+  color: var(--ink-inverse);
+}
+
+.g-op-danger:hover {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: var(--danger-soft);
+}

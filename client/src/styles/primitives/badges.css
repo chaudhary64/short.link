@@ -1,0 +1,385 @@
+/* ==========================================================================
+   short.link — badges
+   Sliced from the former styles/app.css. Import order is set in src/index.css.
+   ========================================================================== */
+
+/* ── Migrated from design.css ───────────────────────────────────────────
+   These declarations were the only source of these properties in design.css,
+   so they moved here when design.css was retired.
+   Verified with scripts/css-cascade.cjs.
+   ────────────────────────────────────────────────────────────────────── */
+
+.g-sq {
+  vertical-align: baseline;
+  margin-right: 6px;
+}
+
+.g-sq-yellow {
+  outline: 1px solid var(--line);
+}
+
+.g-status {
+  font-weight: 800;
+  transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+}
+
+.g-status:hover {
+  color: var(--ink);
+}
+
+.g-status:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+.g-status:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.g-chip {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.g-chip .g-sq {
+  margin-right: 0;
+}
+
+/* ── Badges & status ───────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 20px;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--text-2xs);
+  font-family: var(--font-mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: currentColor;
+  opacity: 0.9;
+}
+
+.badge[data-tone="active"] {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 28%, transparent);
+  background: var(--success-soft);
+}
+
+.badge[data-tone="paused"] {
+  color: var(--ink-3);
+  border-color: var(--line-2);
+  background: var(--surface-3);
+}
+
+.badge[data-tone="danger"] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+  background: var(--danger-soft);
+}
+
+.badge[data-tone="info"] {
+  color: var(--info);
+  border-color: color-mix(in srgb, var(--info) 28%, transparent);
+  background: var(--info-soft);
+}
+
+.badge--plain::before {
+  display: none;
+}
+
+.g-table-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.ui-table,
+.g-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--text-base);
+}
+
+.ui-table thead th,
+.g-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ui-table tbody td,
+.g-table tbody td {
+  padding: var(--space-2-5) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink-2);
+  background: transparent;
+  overflow: hidden;
+}
+
+.ui-table tbody tr:last-child td,
+.g-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-table tbody tr:hover td,
+.ui-table tbody tr:focus-within td,
+.g-table tbody tr:hover td,
+.g-table tbody tr:focus-within td {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.ui-table tbody tr[data-editing="true"] td,
+.g-table tbody tr.editing td {
+  background: var(--surface-3);
+}
+
+.ui-table tbody tr:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.ui-table .num,
+.g-table .g-tnum,
+.g-table .g-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-table .center,
+.g-table .g-center {
+  text-align: center;
+}
+
+.g-idx {
+  width: 44px;
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.g-sort {
+  cursor: pointer;
+  user-select: none;
+}
+
+.g-sort:hover {
+  color: var(--ink-2);
+}
+
+.g-tri {
+  margin-left: 4px;
+  font-size: 8px;
+  color: var(--ink-3);
+}
+
+.ui-cell-primary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-code,
+.g-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.ui-cell-sub,
+.g-dest a,
+.g-muted {
+  font-size: var(--text-xs);
+  color: var(--ink-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.g-dest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.g-dest img {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.g-dest a:hover {
+  color: var(--ink-2);
+  text-decoration: underline;
+}
+
+.favicon {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex: none;
+  object-fit: contain;
+}
+
+/* Links table: explicit column widths replace the old nth-child sizing */
+.g-table--links {
+  table-layout: fixed;
+}
+
+.g-table--links th:nth-child(1),
+.g-table--links td:nth-child(1) {
+  width: 40px;
+}
+
+.g-table--links th:nth-child(2),
+.g-table--links td:nth-child(2) {
+  width: 150px;
+}
+
+.g-table--links th:nth-child(3),
+.g-table--links td:nth-child(3) {
+  width: auto;
+  position: static;
+}
+
+.g-table--links th:nth-child(4),
+.g-table--links td:nth-child(4) {
+  width: 70px;
+}
+
+.g-table--links th:nth-child(5),
+.g-table--links td:nth-child(5) {
+  width: 96px;
+}
+
+.g-table--links th:nth-child(6),
+.g-table--links td:nth-child(6) {
+  width: 92px;
+}
+
+.g-table--links th:nth-child(7),
+.g-table--links td:nth-child(7) {
+  width: 92px;
+}
+
+.g-table--links th:nth-child(8),
+.g-table--links td:nth-child(8) {
+  width: 236px;
+}
+
+.g-table--links td:nth-child(3) .g-dest,
+.g-table--links td:nth-child(3) .g-dest a {
+  position: static;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+}
+
+.g-sq {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--ink-4);
+  flex: none;
+}
+
+.g-sq-red {
+  background: var(--accent);
+}
+
+.g-sq-yellow {
+  background: var(--warning);
+}
+
+.g-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 22px;
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--text-2xs);
+  font-family: var(--font-mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.g-status:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+}
+
+/* ── Chips (moved from chips.css) ─────────────────────────────────────── */
+.g-chip,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .g-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}
+
+@media (max-width: 720px) {
+  .page-head .page-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
