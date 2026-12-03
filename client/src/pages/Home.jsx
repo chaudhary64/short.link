@@ -1,32 +1,41 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
-import Button from "../components/ui/Button";
-import Collapse from "../components/ui/Collapse";
-import { useAuthToken } from "../features/auth/useAuthActions";
 import { useMutation } from "@tanstack/react-query";
+import { LuArrowRight, LuCheck, LuCopy, LuLoaderCircle, LuPlus } from "react-icons/lu";
+import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
+import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
-import { shortLinkUrl } from "../config/urls";
-import { motion } from "motion/react";
-import AddressFold from "../components/marketing/AddressFold";
-import HowItWorks from "../components/marketing/HowItWorks";
 import useLenis from "../components/marketing/useLenis";
-import { group, lift, rise, useReveal } from "../components/marketing/reveal";
+import { shortLinkUrl } from "../config/urls";
+import Reveal, { AutoReveal, Marquee } from "../components/landing/Reveal";
 import {
-  LuArrowRight,
-  LuCheck,
-  LuCopy,
-  LuLink,
-  LuLoaderCircle,
-  LuPlus,
-  LuQrCode,
-  LuShieldCheck,
-  LuZap,
-} from "react-icons/lu";
+  AnalyticsDemo,
+  BioVignette,
+  ConvertDemo,
+  CreateDemo,
+  DevDemo,
+  MenuVignette,
+  PosterVignette,
+  QrPrintDemo,
+  ReceiptVignette,
+  RepointDemo,
+  ShareDemo,
+  TraceDemo,
+  TraceSpecs,
+} from "../components/landing/Demos";
 
-// Seven questions, in the order the objections arrive: what it is, what it
-// costs, whether the tracking is real, whether links survive, whether a link
-// can be changed, QR codes, and what happens to a guest link.
+const USE_CASES = [
+  "Printed menus",
+  "Posters & flyers",
+  "Newsletter issues",
+  "Bio links",
+  "Product packaging",
+  "Event invites",
+  "Receipts",
+  "Launch campaigns",
+];
+
 const faqData = [
   {
     question: "What is a URL shortener and how does it work?",
@@ -65,124 +74,24 @@ const faqData = [
   },
 ];
 
-const BARS = [32, 44, 38, 52, 47, 58, 51, 64, 60, 72, 66, 79, 74, 86, 80, 92];
-
-const capabilities = [
+const STEPS = [
   {
-    icon: LuZap,
-    title: "One hop, not a chain",
-    body: "A live link resolves in a single 302 over HTTPS, with no interstitial. Repeat clicks are served straight from a fast cache.",
-    proof: "302 · HTTPS · cached",
+    title: "Create without an account",
+    copy: "Paste a long address and get a live short link in one interaction. One guest link per browser, kept for 24 hours.",
   },
   {
-    icon: LuLink,
-    title: "A code you keep",
-    body: "Pick a readable code like /spring-drop, then change where it points later. Anything already printed keeps working.",
-    proof: "custom code · editable",
+    title: "Share it anywhere",
+    copy: "Put the code in a bio, an email, a menu or on a poster. The QR code downloads as a PNG from your dashboard.",
   },
   {
-    icon: LuQrCode,
-    title: "QR codes, included",
-    body: "Every link in your account gets a QR code you can download as a PNG and put on print, packaging or a shop window.",
-    proof: "PNG · scannable",
+    title: "Sign up and keep it",
+    copy: "Make an account in the same browser and the guest link becomes permanent: same code, same clicks, no expiry.",
   },
 ];
 
-const reasons = [
-  {
-    title: "You keep the code",
-    body: "The short code is not tied to its destination. Repoint a link after the poster, menu or packaging is printed, and scan again.",
-  },
-  {
-    title: "Analytics that answer questions",
-    body: "Clicks, unique visitors, countries, devices, browsers and operating systems — per link, over any date range, never sampled.",
-  },
-  {
-    title: "Automation without another tool",
-    body: "Scoped API keys and an MCP endpoint let a script or an AI assistant create links and read analytics from where the work happens.",
-  },
-];
+const GUEST_LINK_KEY = "guest_link";
+const GUEST_LINK_TTL_MS = 24 * 60 * 60 * 1000;
 
-
-const USE_CASES = [
-  "Newsletter issues",
-  "Printed menus",
-  "Launch campaigns",
-  "Portfolio bios",
-  "Shared docs",
-  "Event invites",
-];
-
-/**
- * Passes of the use-case marquee.
- *
- * The loop travels half the track, so each half must be at least as wide as
- * the strip or its tail runs out before the loop restarts. One pass is about
- * 1090px and the strip can reach about 1070px, so four passes cover it with
- * margin to spare. Passes after the first repeat the same six phrases, so they
- * are hidden from assistive tech.
- */
-const MARQUEE_PASSES = 4;
-
-/**
- * In-page navigation for the landing page.
- *
- * Native scrolling only: the previous Lenis instance never moved the page when
- * asked to scroll (anchor links and the logo-to-`/` reset both did nothing),
- * and native `scrollIntoView` is both smaller and correct.
- */
-const scrollToSection = (target, { immediate = false, lenis = null } = {}) => {
-  if (typeof target === "number") {
-    if (lenis) {
-      lenis.scrollTo(target, { immediate });
-      return;
-    }
-    window.scrollTo({ top: target, behavior: immediate ? "auto" : "smooth" });
-    return;
-  }
-  const el = typeof target === "string" ? document.querySelector(target) : target;
-  if (!el) return;
-
-  // Honour the section's scroll-margin (it clears the sticky nav) and scroll the
-  // window directly, so the target is a number we can verify afterwards.
-  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-
-  const top = Math.max(
-    0,
-    el.getBoundingClientRect().top + window.scrollY - margin,
-  );
-
-  // While Lenis runs it owns the scroll position, so it does the travelling.
-  // A computed number, not the element: offsets and scroll margins are this
-  // helper's job, and Lenis would apply its own on top.
-  if (lenis) {
-    lenis.scrollTo(top, { immediate });
-    return;
-  }
-
-  const from = window.scrollY;
-  if (immediate) {
-    window.scrollTo({ top, behavior: "auto" });
-    return;
-  }
-  window.scrollTo({ top, behavior: "smooth" });
-
-  // Browsers drop smooth scrolling in background tabs and when the animation is
-  // otherwise unavailable, which silently left the page where it was. If the
-  // position never moved, land immediately instead of doing nothing.
-  if (Math.abs(from - top) < 2) return;
-  window.setTimeout(() => {
-    if (Math.abs(window.scrollY - from) < 2) {
-      window.scrollTo({ top, behavior: "auto" });
-    }
-  }, 200);
-};
-
-/**
- * Accept a bare host ("example.com/spring") as well as a full URL, and return
- * null when the result isn't a usable web address. Anything with another
- * scheme fails the host check or the parse, so no protocol case is needed.
- */
 const normalizeUrl = (value) => {
   const raw = String(value ?? "").trim();
   if (!raw) return null;
@@ -194,49 +103,119 @@ const normalizeUrl = (value) => {
   }
 };
 
-const GUEST_LINK_KEY = "guest_link";
-const GUEST_LINK_TTL_MS = 24 * 60 * 60 * 1000;
-
-/** A stored guest link is only worth mentioning while it is still alive. */
 const readLiveGuestLink = () => {
   try {
-    const { expires_at: expiresAt } =
-      JSON.parse(localStorage.getItem(GUEST_LINK_KEY)) ?? {};
+    const { expires_at: expiresAt } = JSON.parse(localStorage.getItem(GUEST_LINK_KEY)) ?? {};
     return expiresAt > Date.now();
   } catch {
     return false;
   }
 };
 
+/** Shared section header: mono label, headline, one sentence. */
+const SectionHead = ({ label, title, lead, id, wide = false }) => (
+  <div className="l-head">
+    <div className="l-head-main">
+      <p className="l-eyebrow">{label}</p>
+      <Reveal as="h2" id={id} className={`l-h2 ${wide ? "l-h2--wide" : ""}`} text={title} />
+    </div>
+    {lead ? (
+      <AutoReveal className="l-head-side">
+        <p className="l-fade">{lead}</p>
+      </AutoReveal>
+    ) : null}
+  </div>
+);
+
 const Home = () => {
   const isAuthenticated = Boolean(useAuthToken());
   const toast = useToast();
+  const location = useLocation();
+
   const [createdLink, setCreatedLink] = useState(null);
   const [createdLinkIsGuest, setCreatedLinkIsGuest] = useState(false);
   const [alreadyHadLink, setAlreadyHadLink] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formError, setFormError] = useState("");
+  const lenis = useLenis();
   const [hasGuestLink, setHasGuestLink] = useState(readLiveGuestLink);
   const [openFaq, setOpenFaq] = useState(null);
+  const [gapStep, setGapStep] = useState(0);
+  const [step, setStep] = useState(0);
+  const [stepProgress, setStepProgress] = useState(0);
   const urlRef = useRef(null);
-  const lenis = useLenis();
-  const reveal = useReveal();
+  const gapRef = useRef(null);
+  const stepsRef = useRef(null);
 
-  const location = useLocation();
+  /* The landing page owns its own nav behaviour: a class on the body for the
+     fixed bar, a 2px scroll progress bar, and hide-on-scroll-down. */
+  useEffect(() => {
+    document.body.classList.add("l-home");
+    const nav = document.querySelector(".m-nav");
+    const root = document.documentElement;
+    let last = window.scrollY;
 
+    const onScroll = () => {
+      const y = window.scrollY;
+      const max = root.scrollHeight - window.innerHeight;
+      root.style.setProperty("--p", max > 0 ? String(Math.min(1, y / max)) : "0");
+      if (nav) {
+        nav.dataset.scrolled = y > 12 ? "true" : "false";
+        nav.dataset.hidden = y > 160 && y > last ? "true" : "false";
+      }
+      last = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      document.body.classList.remove("l-home");
+      root.style.removeProperty("--p");
+      window.removeEventListener("scroll", onScroll);
+      if (nav) {
+        delete nav.dataset.scrolled;
+        delete nav.dataset.hidden;
+      }
+    };
+  }, []);
+
+  /* Pinned sections report their own progress. */
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const progressOf = (el) => {
+        if (!el) return 0;
+        const rect = el.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        return total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+      };
+      setGapStep(window.innerWidth < 1024 ? 1 : progressOf(gapRef.current));
+      const p = progressOf(stepsRef.current);
+      setStepProgress(p);
+      setStep(Math.min(2, Math.floor(p * 3 + 0.0001)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  /* Anchor links from the nav and the footer. */
   useEffect(() => {
     const id = location.hash.slice(1);
-    const el = id ? document.getElementById(id) : null;
-
-    if (!el) {
-      // Landing on the home page without a (valid) hash — including clicking a
-      // link to "/" while already here at /#faq — must return to the top.
-      // ScrollToTop only watches pathname, which does not change in that case.
-      scrollToSection(0, { immediate: true, lenis: lenis.current });
-      return;
-    }
-
-    scrollToSection(el, { lenis: lenis.current });
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72);
+    if (lenis.current) lenis.current.scrollTo(top);
+    else window.scrollTo({ top, behavior: "smooth" });
   }, [location.key, location.hash, lenis]);
 
   useEffect(() => {
@@ -266,38 +245,32 @@ const Home = () => {
         } catch {
           void 0;
         }
-
         if (res.data?.alreadyExists) {
           toast.info(
             "Already have a guest link",
             "You can only create one. Create a free account to keep it and add more.",
           );
         } else {
-          toast.success(
-            "Link shortened!",
-            "Your link is ready — it expires in 24 hours.",
-          );
+          toast.success("Link shortened!", "Your link is ready — it expires in 24 hours.");
         }
       } else {
         toast.success("Link shortened!", "Your short link is ready to use.");
       }
     },
-    // The field carries the failure: an inline message next to the input the
-    // visitor just typed in, rather than a toast in the corner while the input
-    // keeps looking valid. Focus is returned in the effect below, because the
-    // input is still disabled while the mutation settles.
     onError: (err) => {
       setFormError(
         err.response
           ? err.response.data?.message ||
-            "That link couldn't be shortened. Check the address and try again."
+              "That link couldn't be shortened. Check the address and try again."
           : "We couldn't reach the server. Check your connection and try again.",
       );
     },
   });
 
-  const handleSubmit = (formData) => {
-    const raw = String(formData.get("url") ?? "").trim();
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const raw = String(data.get("url") ?? "").trim();
     const url = normalizeUrl(raw);
 
     if (!url) {
@@ -308,7 +281,6 @@ const Home = () => {
       );
       return;
     }
-
     setFormError("");
     setCreatedLink(null);
     setCreatedLinkIsGuest(false);
@@ -319,9 +291,7 @@ const Home = () => {
   const handleCopy = async () => {
     if (!createdLink?.short_code) return;
     try {
-      await navigator.clipboard.writeText(
-        shortLinkUrl(createdLink.short_code),
-      );
+      await navigator.clipboard.writeText(shortLinkUrl(createdLink.short_code));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -329,423 +299,435 @@ const Home = () => {
     }
   };
 
+  const gapShown = (threshold) => gapStep >= threshold;
+
+  const code = createdLink?.short_code || "x7k2";
+  const Demos = [CreateDemo, ShareDemo, ConvertDemo];
+  const StepDemo = Demos[step];
+
   return (
-    <div>
-      <section className="m-hero">
-        <div className="m-wrap m-hero-center">
-          <div className="m-hero-copy">
-            <h1 className="m-h1">
-              Make every link short, trackable and <em>yours</em>.
-            </h1>
-            <p className="m-lede">
+    <div className="l-page">
+      <div className="l-progress" aria-hidden="true" />
+
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
+      <section className="l-hero" id="shorten">
+        <div className="l-hero-grid" aria-hidden="true" />
+        <div className="l-wrap l-hero-center">
+          <Reveal as="div" mount delay={80} className="l-fade-slot">
+            <a className="l-pill" href="#steps" data-revealed="true">
+              <b>Guest</b>
+              Shorten a link before you have an account
+              <LuArrowRight size={13} aria-hidden />
+            </a>
+          </Reveal>
+
+          <Reveal
+            as="h1"
+            mount
+            id="hero-title"
+            delay={140}
+            className="l-h1"
+            text={"A short link that\noutlives what it's printed on."}
+          />
+
+          <AutoReveal mount delay={420}>
+            <p className="l-lead l-fade">
               {isAuthenticated
                 ? "Create, manage and track your links from your dashboard."
-                : "short.link gives you one place for short links, per-click analytics, QR codes and an API — without stitching five tools together."}
+                : "Change where a link points after it has been printed, posted or scanned. The code stays the same, so everything already out there keeps working."}
             </p>
+          </AutoReveal>
 
-            {!isAuthenticated ? (
-              <>
-                <div className="m-form-wrap" id="shorten">
-                  <form action={handleSubmit} className="m-form">
-                    {/* The placeholder and the button already name the action,
-                        so the label is for screen readers only — the field
-                        still needs an accessible name. */}
-                    <label className="sr-only" htmlFor="land-url">
-                      Long URL to shorten
-                    </label>
-                    <div className="m-form-card">
-                      <input
-                        id="land-url"
-                        ref={urlRef}
-                        className="m-input"
-                        placeholder="Paste a link — example.com/spring"
-                        disabled={mutation.isPending}
-                        name="url"
-                        autoComplete="url"
-                        type="text"
-                        inputMode="url"
-                        autoCapitalize="off"
-                        spellCheck={false}
-                        maxLength={2048}
-                        aria-invalid={formError ? "true" : undefined}
-                        aria-describedby={
-                          formError ? "land-url-error" : undefined
-                        }
-                        onChange={() => formError && setFormError("")}
-                      />
-                      <Button
-                        size="large"
-                        type="submit"
-                        disabled={mutation.isPending}
-                      >
-                        {mutation.isPending ? (
-                          <span className="m-inline">
-                            <LuLoaderCircle className="w-4 h-4 animate-spin" />
-                            Shortening…
-                          </span>
-                        ) : (
-                          <span className="m-inline">
-                            Shorten link
-                            <LuArrowRight className="w-4 h-4" />
-                          </span>
-                        )}
-                      </Button>
-                    </div>
-                    {formError && (
-                      <p
-                        className="m-form-error"
-                        id="land-url-error"
-                        role="alert"
-                      >
-                        {formError}
-                      </p>
+          {!isAuthenticated ? (
+            <Reveal as="div" mount delay={520} className="l-shorten">
+              <form onSubmit={handleSubmit}>
+                <label className="sr-only" htmlFor="land-url">
+                  Long URL to shorten
+                </label>
+                <div className="l-shorten-card">
+                  <span className="l-shorten-prefix">short.link</span>
+                  <input
+                    id="land-url"
+                    ref={urlRef}
+                    name="url"
+                    type="text"
+                    inputMode="url"
+                    autoComplete="url"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    maxLength={2048}
+                    placeholder="Paste a link — example.com/spring"
+                    disabled={mutation.isPending}
+                    aria-invalid={formError ? "true" : undefined}
+                    aria-describedby={formError ? "land-url-error" : undefined}
+                    onChange={() => formError && setFormError("")}
+                  />
+                  <button type="submit" className="l-btn" disabled={mutation.isPending}>
+                    {mutation.isPending ? (
+                      <>
+                        <LuLoaderCircle size={15} className="animate-spin" aria-hidden />
+                        Shortening…
+                      </>
+                    ) : (
+                      <>
+                        Shorten
+                        <LuArrowRight size={15} aria-hidden />
+                      </>
                     )}
-                    <p className="m-muted m-form-note">
-                      No account needed. Guest links last 24 hours; account
-                      links don't expire.
-                    </p>
-                  </form>
+                  </button>
                 </div>
 
-                <div className="m-trust">
-                  <span>Free, not a trial</span>
-                  <span>No monthly cap</span>
-                  <span>No card</span>
-                </div>
-
-                <Link to="/#how" className="m-hero-link">
-                  See how it works
-                  <LuArrowRight className="w-3.5 h-3.5" aria-hidden />
-                </Link>
-
-                {hasGuestLink && !createdLink && (
-                  <p className="m-muted m-form-note">
-                    You already have a guest link in this browser.{" "}
-                    <Link to="/signup" className="m-note">
-                      Create an account
-                    </Link>{" "}
-                    to keep it and add more.
+                {formError ? (
+                  <p className="l-shorten-error" id="land-url-error" role="alert">
+                    {formError}
+                  </p>
+                ) : (
+                  <p className="l-shorten-note">
+                    <span>No account needed</span>
+                    <span>Guest links last 24 hours</span>
+                    <span>Account links don&apos;t expire</span>
                   </p>
                 )}
+              </form>
 
-                {createdLink && (
-                  <div className="m-result" role="status">
-                    <div className="m-result-head">
-                      <span className="m-result-title">
-                        <span className="m-pip" aria-hidden />
-                        Link ready
-                      </span>
-                      {createdLinkIsGuest && (
-                        <span className="m-tag m-tag--soft">
-                          Expires in 24 hours
-                        </span>
-                      )}
-                    </div>
+              {hasGuestLink && !createdLink ? (
+                <p className="l-shorten-note">
+                  You already have a guest link in this browser.{" "}
+                  <Link to="/signup" style={{ color: "var(--ink)" }}>
+                    Create an account
+                  </Link>{" "}
+                  to keep it and add more.
+                </p>
+              ) : null}
 
-                    <div className="m-result-code">
-                      <code>{shortLinkUrl(createdLink.short_code)}</code>
-                      <button
-                        type="button"
-                        onClick={handleCopy}
-                        className="m-icon-btn"
-                        aria-label="Copy short link"
-                      >
-                        {copied ? (
-                          <LuCheck className="w-4 h-4" />
-                        ) : (
-                          <LuCopy className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="m-result-foot">
-                      {createdLinkIsGuest && (
-                        <Link to="/signup" className="m-btn m-btn-sm">
-                          {alreadyHadLink
-                            ? "Create an account for more links"
-                            : "Create a free account to keep it"}
-                          <LuArrowRight className="w-3.5 h-3.5" aria-hidden />
-                        </Link>
-                      )}
-                      {alreadyHadLink && (
-                        <span className="m-muted">
-                          One guest link at a time.
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        className="m-text-btn"
-                        onClick={() => {
-                          setCreatedLink(null);
-                          setCreatedLinkIsGuest(false);
-                          setAlreadyHadLink(false);
-                        }}
-                      >
-                        Shorten another URL
-                      </button>
-                    </div>
+              {createdLink ? (
+                <div className="l-result" role="status">
+                  <div className="l-result-head">
+                    <span className="l-result-title">Link ready</span>
+                    {createdLinkIsGuest ? <span className="l-tag l-tag--warn">Expires in 24 hours</span> : null}
                   </div>
-                )}
-              </>
-            ) : (
-              <div className="m-actions">
-                <Button as={Link} to="/dashboard" size="large">
-                  <span className="m-inline">
-                    Open dashboard
-                    <LuArrowRight className="w-4 h-4" />
-                  </span>
-                </Button>
-                <Button
-                  as={Link}
-                  to="/analytics"
-                  variant="secondary"
-                  size="large"
-                >
-                  View analytics
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
+                  <div className="l-result-code">
+                    <code>{shortLinkUrl(createdLink.short_code)}</code>
+                    <button type="button" onClick={handleCopy} className="l-icon-btn" aria-label="Copy short link">
+                      {copied ? <LuCheck size={15} /> : <LuCopy size={15} />}
+                    </button>
+                  </div>
+                  <div className="l-result-foot">
+                    {createdLinkIsGuest ? (
+                      <Link to="/signup" className="l-text-link" style={{ borderBottom: 0 }}>
+                        {alreadyHadLink ? "Create an account for more links" : "Create a free account to keep it"}
+                        <LuArrowRight size={13} aria-hidden />
+                      </Link>
+                    ) : null}
+                    {alreadyHadLink ? <span>One guest link at a time.</span> : null}
+                    <button
+                      type="button"
+                      className="l-text-btn"
+                      onClick={() => {
+                        setCreatedLink(null);
+                        setCreatedLinkIsGuest(false);
+                        setAlreadyHadLink(false);
+                      }}
+                    >
+                      Shorten another URL
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </Reveal>
+          ) : (
+            <AutoReveal mount delay={520} className="l-hero-actions">
+              <Link to="/dashboard" className="l-btn">
+                Open dashboard
+                <LuArrowRight size={15} aria-hidden />
+              </Link>
+              <Link to="/analytics" className="l-btn l-btn--ghost">
+                View analytics
+              </Link>
+            </AutoReveal>
+          )}
 
-        <div className="m-wrap m-strip">
-          <div className="m-strip-marquee" role="group" aria-label="Use cases">
-            <div className="m-strip-track">
-              {Array.from({ length: MARQUEE_PASSES }, (_, pass) => (
-                <ul
-                  className="m-strip-group"
-                  key={pass}
-                  aria-hidden={pass === 0 ? undefined : true}
-                >
-                  {USE_CASES.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ))}
-            </div>
+          <ul className="l-trust" aria-label="What the free account includes">
+            <li>Free, not a trial</li>
+            <li>No card</li>
+            <li>No monthly cap</li>
+          </ul>
+
+          <div className="l-strip">
+            <p className="l-strip-label">Codes that end up on</p>
+            <Marquee items={USE_CASES} label="Where short links are used" />
           </div>
         </div>
       </section>
 
-      <section className="m-section" id="product">
-        <div className="m-wrap">
-          <motion.div className="m-section-head" variants={group} {...reveal}>
-            <div>
-              <motion.p className="m-eyebrow" variants={rise}>
-                What's included
-              </motion.p>
-              <motion.h2 className="m-h2" variants={rise}>
-                A link stack that grows with your reach.
-              </motion.h2>
-            </div>
-            <motion.p className="m-sub" variants={rise}>
-              One place for redirects, measurement and QR codes — without
-              collecting another login, another bill or another dashboard.
-            </motion.p>
-          </motion.div>
-
-          <motion.ul className="m-feat-grid" variants={group} {...reveal}>
-            {capabilities.map((item) => {
-              const Icon = item.icon;
-              return (
-                <motion.li className="m-feat" key={item.title} variants={lift}>
-                  <span className="m-feat-ico" aria-hidden>
-                    <Icon className="w-5 h-5" />
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                  <span className="m-feat-proof">{item.proof}</span>
-                </motion.li>
-              );
-            })}
-          </motion.ul>
-        </div>
-      </section>
-
-      <section className="m-section m-section--tight" aria-labelledby="data-title">
-        <div className="m-wrap">
-          <div className="m-show">
-            <div>
-              <p className="m-eyebrow">Analytics</p>
-              <h2 className="m-h2" id="data-title">
-                See the click, not just the count.
-              </h2>
-              <p className="m-sub">
-                Clicks, unique visitors, countries, devices, browsers and
-                operating systems — for every link in your account, over any
-                date range. Every click is logged in the background, so the
-                redirect is never waiting on a database write.
-              </p>
-              <ul className="m-mini-list">
-                <li>
-                  <LuShieldCheck className="w-4 h-4" aria-hidden />
-                  No sampling and no cookie wall
-                </li>
-                <li>
-                  <LuZap className="w-4 h-4" aria-hidden />
-                  Clicks are recorded off the redirect path
-                </li>
-                <li>
-                  <LuLink className="w-4 h-4" aria-hidden />
-                  Every link has its own history
-                </li>
-              </ul>
-            </div>
-
-            <div className="m-dash">
-              <div className="m-dash-head">
-                <div>
-                  <span className="m-k">Clicks · last 6 months</span>
-                  <p className="m-dash-num">
-                    1,284 <span>+18.4%</span>
-                  </p>
+      {/* ── Pinned: the gap ──────────────────────────────────────────── */}
+      <section className="l-gap" id="gap" ref={gapRef} aria-labelledby="gap-title">
+        <div className="l-gap-stage">
+          <div className="l-wrap">
+            <div className="l-gap-grid">
+              <div className="l-gap-copy">
+                <p className="l-eyebrow">The gap</p>
+                <Reveal
+                  as="h2"
+                  id="gap-title"
+                  className="l-h2"
+                  text={"You print it once.\nThen the page moves."}
+                />
+                <p className="l-lead" style={{ marginTop: 18, fontSize: 17 }}>
+                  A reprint costs more than the fix. A short code costs nothing to keep.
+                </p>
+                <div className="l-gap-counter">
+                  <span>Code</span>
+                  <b>short.link/launch</b>
+                  <span>·</span>
+                  <span>destinations</span>
+                  <b>{["1", "2", "3", "4"][Math.min(3, Math.floor(gapStep * 4.2))]}</b>
                 </div>
-                <span className="m-tag">spring-drop</span>
+                <p className="l-small" style={{ marginTop: 14, maxWidth: "30ch" }}>
+                  Four places the same code has lived. The destination changed each time; nothing was reprinted.
+                </p>
               </div>
 
-              <div className="m-dash-cells">
-                <div>
-                  <span className="m-k">Visitors</span>
-                  <b>892</b>
-                </div>
-                <div>
-                  <span className="m-k">Countries</span>
-                  <b>24</b>
-                </div>
-                <div>
-                  <span className="m-k">Top device</span>
-                  <b>Mobile</b>
-                </div>
-              </div>
-
-              <div className="m-dash-chart" aria-hidden="true">
-                {BARS.map((height, i) => (
-                  <span key={i} style={{ height: `${height}%` }} />
+              <div className="l-gap-cards">
+                {[
+                  { shown: gapShown(0.02), node: <MenuVignette /> },
+                  { shown: gapShown(0.08), node: <PosterVignette /> },
+                  { shown: gapShown(0.14), node: <ReceiptVignette /> },
+                  { shown: gapShown(0.2), node: <BioVignette /> },
+                ].map((item, i) => (
+                  <div
+                    className="l-gap-vignette"
+                    key={i}
+                    style={{
+                      opacity: item.shown ? 1 : 0,
+                      transform: item.shown ? "none" : "translateY(22px) scale(0.98)",
+                      transitionDelay: `${item.shown ? (i % 2) * 90 : 0}ms`,
+                    }}
+                  >
+                    {item.node}
+                  </div>
                 ))}
               </div>
-              <div className="m-dash-axis" aria-hidden="true">
-                <span>Sep</span>
-                <span>Oct</span>
-                <span>Nov</span>
-                <span>Dec</span>
-                <span>Jan</span>
-                <span>Feb</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Pinned: try, then keep ───────────────────────────────────── */}
+      <section className="l-steps" id="steps" ref={stepsRef} aria-labelledby="steps-title">
+        <div className="l-steps-stage">
+          <div className="l-wrap">
+            <div className="l-steps-grid">
+              <div className="l-steps-rail">
+                <p className="l-eyebrow">Try, then keep</p>
+                <Reveal
+                  as="h2"
+                  id="steps-title"
+                  className="l-h2"
+                  text={"Try it as a guest.\nKeep it as yours."}
+                  style={{ maxWidth: "16ch" }}
+                />
+                <div className="l-tablist" role="tablist" aria-label="Three steps" aria-orientation="vertical">
+                  {STEPS.map((item, i) => {
+                    const ring = i < step ? 1 : i === step ? Math.min(1, (stepProgress * 3) % 1) : 0;
+                    return (
+                      <button
+                        key={item.title}
+                        type="button"
+                        role="tab"
+                        aria-selected={i === step}
+                        className="l-tab"
+                        onClick={() => {
+                          const el = stepsRef.current;
+                          if (!el) return;
+                          const total = el.offsetHeight - window.innerHeight;
+                          const top = el.offsetTop + (total * (i * 3 + 1)) / 9;
+                          if (lenis.current) lenis.current.scrollTo(top);
+                          else window.scrollTo({ top, behavior: "smooth" });
+                        }}
+                      >
+                        <span className="l-tab-row">
+                          <span className="l-tab-num" aria-hidden="true">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span className="l-tab-ring" aria-hidden="true">
+                            {i !== step ? <i /> : null}
+                            <svg viewBox="0 0 20 20">
+                              <circle className="track" cx="10" cy="10" r="8" />
+                              <circle
+                                className="arc"
+                                cx="10"
+                                cy="10"
+                                r="8"
+                                strokeDasharray="50.265"
+                                strokeDashoffset={50.265 - ring * 50.265}
+                              />
+                            </svg>
+                          </span>
+                          <span className="l-tab-title">{item.title}</span>
+                        </span>
+                        {i === step ? <span className="l-tab-copy">{item.copy}</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <p className="m-dash-note">Analytics preview · sample link</p>
+
+              <div className="l-steps-demo">
+                <div className="l-panel l-step-panel" key={step}>
+                  <StepDemo code={code} />
+                </div>
+                <p className="l-small" style={{ marginTop: 12 }}>
+                  Guest links live in this browser for 24 hours. Everything else needs an account — free, with no
+                  monthly cap.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <HowItWorks />
-
-      <section className="m-section" id="why" aria-labelledby="why-title">
-        <div className="m-wrap">
-          <div className="m-section-head">
-            <div>
-              <p className="m-eyebrow">Why short.link</p>
-              <h2 className="m-h2" id="why-title">
-                Why the code is the part worth keeping.
-              </h2>
+      {/* ── One hop ──────────────────────────────────────────────────── */}
+      <section className="l-section l-section--hair" id="hop" aria-labelledby="hop-title">
+        <div className="l-wrap">
+          <SectionHead
+            id="hop-title"
+            label="One hop"
+            title="A redirect, not a detour."
+            lead="A live link answers with a single 302 over HTTPS and nothing in between. Repeat clicks come from cache; the click is recorded after the visitor has already moved on."
+          />
+          <div className="l-grid12" style={{ marginTop: 40 }}>
+            <div className="l-span-7" style={{ gridColumn: "span 12" }}>
+              <div style={{ display: "grid", gap: 14 }}>
+                <TraceDemo />
+                <TraceSpecs />
+              </div>
             </div>
-            <p className="m-sub">
-              Shortening is the easy part. Keeping a link useful after it is
-              printed, scanned and reposted is the part that matters.
-            </p>
-          </div>
-
-          <div className="m-why">
-            <ol className="m-why-list">
-              {reasons.map((reason, i) => (
-                <motion.li
-                  className="m-why-item"
-                  key={reason.title}
-                  variants={lift}
-                  initial="rest"
-                  whileInView="play"
-                  viewport={{ once: true, amount: 0.3 }}
-                >
-                  <span className="m-why-num" aria-hidden>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3>{reason.title}</h3>
-                    <p>{reason.body}</p>
-                  </div>
-                </motion.li>
-              ))}
-            </ol>
-
-            <aside className="m-quote">
-              <p className="m-quote-label">The short link</p>
-              <AddressFold />
-              <h3 className="m-quote-title">One code. Any destination.</h3>
-              <p className="m-quote-body">
-                Share it, print it, then point it somewhere else tomorrow.
-                Repointing never changes the code, so the thing you already
-                shared keeps working.
-              </p>
-              <dl className="m-quote-spec">
-                <div>
-                  <dt>Code</dt>
-                  <dd>short.link/launch</dd>
-                </div>
-                <div>
-                  <dt>Destination</dt>
-                  <dd>editable, any time</dd>
-                </div>
-              </dl>
-            </aside>
           </div>
         </div>
       </section>
 
-      <section className="m-section m-section--mist" id="faq">
-        <div className="m-wrap m-faq">
-          <div className="m-faq-aside">
-            <p className="m-eyebrow">FAQ</p>
-            <h2 className="m-h2">Questions, answered.</h2>
-            <p className="m-sub">
-              Everything you need to know about short.link and how links,
-              analytics and accounts work.
+      {/* ── Analytics ────────────────────────────────────────────────── */}
+      <section className="l-section l-section--hair" id="analytics" aria-labelledby="data-title">
+        <div className="l-wrap">
+          <SectionHead
+            id="data-title"
+            label="Analytics"
+            title="See the click, not just the count."
+            lead="Clicks, unique visitors, countries, cities, devices, browsers and operating systems — per link, over any date range, never sampled."
+          />
+          <div style={{ marginTop: 40 }}>
+            <AnalyticsDemo />
+          </div>
+          <div className="l-spec-grid" style={{ marginTop: 14 }}>
+            {[
+              ["No sampling", "Every click is counted, not a percentage of them."],
+              ["Off the request path", "Logging never holds up the redirect."],
+              ["Any date range", "From and to, per link, down to the day."],
+            ].map(([title, body]) => (
+              <div className="l-spec" key={title}>
+                <b style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, letterSpacing: "-0.01em" }}>{title}</b>
+                <span>{body}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Repoint ──────────────────────────────────────────────────── */}
+      <section className="l-section l-section--hair" id="repoint" aria-labelledby="repoint-title">
+        <div className="l-wrap">
+          <SectionHead
+            id="repoint-title"
+            label="Editable destination"
+            title="The code is the part worth keeping."
+            lead="Shortening is the easy part. Keeping a link useful after it is printed, scanned and reposted is the part that matters — so the destination is editable and the code never changes."
+            wide
+          />
+          <div style={{ marginTop: 40 }}>
+            <RepointDemo />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Print / QR ───────────────────────────────────────────────── */}
+      <section className="l-section l-section--hair" id="print" aria-labelledby="print-title">
+        <div className="l-wrap">
+          <SectionHead
+            id="print-title"
+            label="Print & screen"
+            title="Short enough to print. Durable enough to keep."
+            lead="A code you can read aloud, set in 10-point type or scan from a table card — and repoint later without touching the artwork."
+          />
+          <div style={{ marginTop: 40 }}>
+            <QrPrintDemo />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Developers ───────────────────────────────────────────────── */}
+      <section className="l-section l-section--hair" id="developers" aria-labelledby="dev-title">
+        <div className="l-wrap">
+          <div className="l-grid12">
+            <div style={{ gridColumn: "span 12", display: "grid", gap: 28, alignItems: "center" }} className="l-dev-cols">
+              <div>
+                <p className="l-eyebrow">For scripts</p>
+                <Reveal as="h2" id="dev-title" className="l-h2" text={"Create links from a script\nor an assistant."} />
+                <p className="l-lead" style={{ marginTop: 18 }}>
+                  Scoped read and write keys, plus an MCP endpoint that exposes the same four commands an assistant
+                  needs. The redirect doesn&apos;t care where the link came from.
+                </p>
+                <ul className="l-dev-points">
+                  <li>Create, scope and revoke keys from settings.</li>
+                  <li>One MCP endpoint with four tools.</li>
+                  <li>One link per destination, no cap per account.</li>
+                </ul>
+              </div>
+              <DevDemo />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────────────────────── */}
+      <section className="l-section l-section--hair" id="faq" aria-labelledby="faq-title">
+        <div className="l-wrap l-faq">
+          <div className="l-faq-aside">
+            <p className="l-eyebrow">FAQ</p>
+            <Reveal as="h2" id="faq-title" className="l-h2" text="Questions, answered." />
+            <p className="l-lead" style={{ fontSize: 16, marginTop: 16 }}>
+              Everything about links, analytics and accounts. If something is missing, the product is the answer sheet.
             </p>
+            <Link to="/signup" className="l-text-link" style={{ marginTop: 20 }}>
+              Create a free account
+              <LuArrowRight size={13} aria-hidden />
+            </Link>
           </div>
 
-          <div className="m-faq-list">
+          <div className="l-faq-list">
             {faqData.map((item, index) => {
               const isOpen = openFaq === index;
               const faqId = `faq-${index}`;
               const contentId = `faq-content-${index}`;
-
               return (
-                <div
-                  key={item.question}
-                  className={`m-faq-item ${isOpen ? "open" : ""}`}
-                >
+                <div key={item.question} className={`l-faq-item ${isOpen ? "open" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
                     id={faqId}
                     aria-expanded={isOpen}
                     aria-controls={contentId}
-                    className="m-faq-q"
+                    className="l-faq-q"
                   >
-                    <span className="m-faq-num">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    <span className="l-faq-num">{String(index + 1).padStart(2, "0")}</span>
                     <span>{item.question}</span>
-                    <span className="m-faq-toggle" aria-hidden>
-                      <LuPlus className="w-4 h-4" />
+                    <span className="l-faq-toggle" aria-hidden>
+                      <LuPlus size={15} />
                     </span>
                   </button>
-                  <Collapse
-                    open={isOpen}
-                    id={contentId}
-                    role="region"
-                    aria-labelledby={faqId}
-                  >
-                    <div className="m-faq-a">
-                      <p>{item.answer}</p>
+                  <Collapse open={isOpen} id={contentId} role="region" aria-labelledby={faqId}>
+                    <div className="l-faq-a">
+                      <p style={{ margin: 0 }}>{item.answer}</p>
                     </div>
                   </Collapse>
                 </div>
@@ -755,40 +737,37 @@ const Home = () => {
         </div>
       </section>
 
-      {!isAuthenticated && (
-        <section className="m-cta">
-          <div className="m-wrap m-cta-inner">
-            <div>
-              <p className="m-eyebrow">Ready when you are</p>
-              <h2>
-                Start making every link <br />
-                count.
-              </h2>
-            </div>
-            <div>
-              <p className="m-cta-sub">
-                Keep your links, drop the 24-hour expiry, and get the
-                dashboard: no link cap, analytics, QR downloads, custom codes,
-                API keys and MCP. No card.
+      {/* ── Closing ──────────────────────────────────────────────────── */}
+      {!isAuthenticated ? (
+        <section className="l-close" id="start" aria-labelledby="close-title">
+          <div className="l-close-grid" aria-hidden="true" />
+          <div className="l-wrap l-close-inner">
+            <p className="l-eyebrow l-eyebrow--dark">Ready when you are</p>
+            <Reveal
+              as="h2"
+              id="close-title"
+              text={"Keep the code.\nChange everything else."}
+              className="l-close-title"
+            />
+            <div className="l-close-actions">
+              <Link to="/signup" className="l-btn l-btn--light">
+                Create free account
+                <LuArrowRight size={15} aria-hidden />
+              </Link>
+              <p>
+                Keep your links, drop the 24-hour expiry, and get the dashboard.
               </p>
-              <div className="m-cta-actions">
-                <Link to="/signup" className="m-btn m-btn--cta">
-                  Create free account
-                  <LuArrowRight className="w-4 h-4" aria-hidden />
-                </Link>
-                <Link to="/#shorten" className="m-btn m-btn--cta-ghost">
-                  Try a link
-                </Link>
-              </div>
-              <ul className="m-cta-points">
-                <li>Free, not a trial</li>
-                <li>No card</li>
-                <li>No monthly cap</li>
-              </ul>
             </div>
+            <ul className="l-close-points">
+              <li>Free, not a trial</li>
+              <li>No card</li>
+              <li>No monthly cap</li>
+              <li>Guest work carries over</li>
+            </ul>
           </div>
         </section>
-      )}
+      ) : null}
+
     </div>
   );
 };

@@ -9,11 +9,12 @@ const columns = [
       { label: "Home", to: "/" },
       { label: "Dashboard", to: "/dashboard" },
       { label: "Analytics", to: "/analytics" },
-      // The section links mirror the navbar, which mirrors the order of the
-      // sections on the page — including FAQ last in both.
-      { label: "How it works", to: "/#how" },
-      { label: "Features", to: "/#product" },
-      { label: "Why short.link", to: "/#why" },
+      // These mirror the landing page order: hero, pinned steps, redirect,
+      // analytics, print, developers, FAQ.
+      { label: "Try it", to: "/#shorten" },
+      { label: "How it works", to: "/#steps" },
+      { label: "Analytics", to: "/#analytics" },
+      { label: "Print & QR", to: "/#print" },
       { label: "FAQ", to: "/#faq" },
     ],
   },

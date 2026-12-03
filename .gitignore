@@ -49,3 +49,5 @@ temp/
 
 # Impeccable design critique artifacts
 **/.impeccable/
+# Local visual reports (free-pi artifacts)
+/artifacts/
