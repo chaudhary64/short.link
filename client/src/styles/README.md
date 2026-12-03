@@ -59,6 +59,24 @@ the bottom of its group, never in the middle.** `responsive.css` and
 `motion.css` are last on purpose: media queries and reduced-motion overrides
 must win.
 
+## Breakpoints
+
+Two things, and they do not meet:
+
+- **`responsive.css`** holds the layout queries, written as plain
+  `@media (max-width: 860px)`. Literal widths, because a theme token cannot be
+  read inside a media prelude — `@media (width >= var(--breakpoint-xs))` is
+  invalid and never matches, and `@variant` only applies inside a rule, so
+  wrapping these blocks would move them in the cascade.
+- **`index.css`** declares the two stops that could plausibly back a utility
+  (`--breakpoint-xs` 380px, `--breakpoint-2xl` 1200px) in an `@theme` block at
+  the tail. Component widths (520 footer, 560 signup split, 860 nav, 980 auth)
+  are one component each; naming them would add an indirection and no reuse.
+
+Adjacent pairs are 1px apart on purpose — 639/640, 960/961, 1023/1024 — so a
+two-way split has no gap and no overlap. Do not "tidy" them into a single
+number: at the shared boundary both blocks would apply.
+
 ## Verify CSS changes by computed style, not by eye
 
 `design.css` was a 1094-line legacy dump that ran parallel to the token system

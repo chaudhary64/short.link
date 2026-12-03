@@ -112,3 +112,21 @@ body {
     transition: none !important;
   }
 }
+
+/* ── Tail: breakpoints ──────────────────────────────────────────────
+   The layout stops, declared the Tailwind way so future `xs:` / `2xl:`
+   variants share them. Rem, like the defaults: Tailwind sorts breakpoints by
+   value, so a mixed unit lands a stop in the wrong place.
+
+   These do not reach the hand-written `@media` rules in styles/. A theme token
+   cannot be read inside a media prelude (`@media (width >=
+   var(--breakpoint-xs))` is invalid and never matches), and `@variant` only
+   applies inside a rule, so wrapping the existing blocks would move them in the
+   cascade. The 38 queries there keep literal widths; adjacent pairs are 1px
+   apart on purpose. See styles/README.md.
+
+   Must sit after every @import: @import has to precede all other rules. */
+@theme {
+  --breakpoint-xs: 23.75rem; /* 380px */
+  --breakpoint-2xl: 75rem; /* 1200px */
+}
