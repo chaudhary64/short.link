@@ -65,8 +65,6 @@
    ========================================================================== */
 
 @theme {
-  --font-body: var(--font-sans);
-  --font-display: var(--font-sans);
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

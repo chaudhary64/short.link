@@ -1,4 +1,4 @@
-export function exportCsv(rows, filename = "analytics.csv") {
+function exportCsv(rows, filename = "analytics.csv") {
   if (!rows.length) return;
   const headers = Object.keys(rows[0]);
   const escape = (val) => {

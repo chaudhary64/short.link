@@ -24,7 +24,7 @@ const BARS = [32, 44, 38, 52, 47, 58, 51, 64, 60, 72, 66, 79, 74, 86, 80, 92];
 
 /* ── Shared shells ─────────────────────────────────────────────────────── */
 
-export function Chrome({ url, tag }) {
+function Chrome({ url, tag }) {
   return (
     <div className="l-chrome">
       <span className="l-chrome-dots" aria-hidden="true">

@@ -62,7 +62,6 @@
 
   /* ── Surfaces ─────────────────────────────────────────────────────────── */
   --bg: #f6f5f1;
-  --bg-deep: #efede7;
   --surface: #ffffff;
   --surface-2: #faf9f5;
   --surface-3: #f2f0e9;
@@ -82,7 +81,6 @@
 
   /* ── Brand / status ───────────────────────────────────────────────────── */
   --accent: #d63a25;
-  --accent-hover: #bf301d;
   --accent-soft: #fbeae6;
   --accent-ink: #8f2314;
 
@@ -143,7 +141,6 @@
   color-scheme: dark;
 
   --bg: #0e0e0c;
-  --bg-deep: #0a0a08;
   --surface: #151513;
   --surface-2: #1a1a17;
   --surface-3: #201f1b;
@@ -160,7 +157,6 @@
   --line-strong: #4a483d;
 
   --accent: #f2705a;
-  --accent-hover: #ff8570;
   --accent-soft: #2a1712;
   --accent-ink: #ffb3a4;
 

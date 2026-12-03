@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import "../styles/errors.css";
-import "../styles/marketing.css";
 
 const NotFound = () => {
   const isAuthenticated = Boolean(useAuthToken());

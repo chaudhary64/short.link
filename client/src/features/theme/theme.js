@@ -10,7 +10,7 @@ import { isAppPath } from "./routes";
 
 export const STORAGE_KEY = "shortlink-theme";
 
-export const systemPrefersDark = () =>
+const systemPrefersDark = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-color-scheme: dark)").matches;
 

@@ -74,14 +74,6 @@
 .l-section--hair {
   border-top: 1px solid var(--line);
 }
-.l-section--tight {
-  padding-block: 72px;
-}
-@media (min-width: 768px) {
-  .l-section--tight {
-    padding-block: 96px;
-  }
-}
 
 .l-grid12 {
   display: grid;
@@ -149,13 +141,6 @@
 .l-h2--wide {
   max-width: 30ch;
 }
-.l-h3 {
-  margin: 0;
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
 .l-lead {
   margin: 22px 0 0;
   max-width: 44rem;
@@ -167,12 +152,6 @@
   .l-lead {
     font-size: 19px;
   }
-}
-.l-body {
-  margin: 12px 0 0;
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--ink-2);
 }
 .l-small {
   font-size: 13px;
@@ -320,31 +299,8 @@
   opacity: 0.6;
   cursor: progress;
 }
-.l-arrow {
-  display: inline-flex;
-  width: 1em;
-  height: 1em;
-  position: relative;
-  overflow: hidden;
-}
-.l-arrow svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.45s var(--l-ease);
-}
-.l-arrow svg:last-child {
-  transform: translate(-130%, 130%);
-}
 .l-btn:hover .l-arrow svg:first-child,
-a:hover > .l-arrow svg:first-child {
-  transform: translate(130%, -130%);
-}
 .l-btn:hover .l-arrow svg:last-child,
-a:hover > .l-arrow svg:last-child {
-  transform: none;
-}
 .l-text-link {
   display: inline-flex;
   align-items: center;
@@ -406,24 +362,12 @@ a:hover > .l-arrow svg:last-child {
   text-transform: uppercase;
   color: var(--ink-4);
 }
-.l-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--l-shadow-row);
-}
 .l-kicker {
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-4);
-}
-.l-hair {
-  height: 1px;
-  background: var(--line);
-  border: 0;
-  margin: 0;
 }
 .l-tag {
   display: inline-flex;
@@ -448,21 +392,6 @@ a:hover > .l-arrow svg:last-child {
 .l-tag--warn {
   background: var(--warning-soft);
   color: var(--warning);
-}
-.l-tag--alert {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.l-tag--accent {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-.l-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  flex: none;
 }
 
 /* ── Hero ───────────────────────────────────────────────────────────────── */
