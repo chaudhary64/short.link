@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -91,26 +92,26 @@ const OverviewSkeleton = () => (
   <div className="page" aria-busy="true">
     <div className="page-head">
       <div style={{ display: "grid", gap: 8 }}>
-        <div className="skeleton" style={{ width: 90, height: 10 }} />
-        <div className="skeleton" style={{ width: 190, height: 26 }} />
+        <Skeleton width={90} height={10} />
+        <Skeleton width={190} height={26} />
       </div>
-      <div className="skeleton" style={{ width: 160, height: 30 }} />
+      <Skeleton width={160} height={30} />
     </div>
     <div className="metric-grid">
       {[0, 1, 2, 3].map((i) => (
         <div className="metric" key={i}>
-          <div className="skeleton" style={{ width: 72, height: 10 }} />
-          <div className="skeleton" style={{ width: 110, height: 26 }} />
-          <div className="skeleton" style={{ width: 130, height: 10 }} />
+          <Skeleton width={72} height={10} />
+          <Skeleton width={110} height={26} />
+          <Skeleton width={130} height={10} />
         </div>
       ))}
     </div>
     <div className="panel">
       <div className="panel-head">
-        <div className="skeleton" style={{ width: 120, height: 12 }} />
+        <Skeleton width={120} height={12} />
       </div>
       <div className="panel-body">
-        <div className="skeleton" style={{ width: "100%", height: 220 }} />
+        <Skeleton width={"100%"} height={220} />
       </div>
     </div>
   </div>

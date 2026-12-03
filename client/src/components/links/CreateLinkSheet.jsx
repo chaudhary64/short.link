@@ -1,5 +1,6 @@
+import Spinner from "../ui/Spinner.jsx";
 import { useEffect, useMemo, useState } from "react";
-import { LuCheck, LuLink2, LuLoaderCircle, LuTriangleAlert } from "react-icons/lu";
+import { LuCheck, LuLink2, LuTriangleAlert } from "react-icons/lu";
 import Sheet from "../ui/Sheet";
 import useAliasAvailability from "../../hooks/useAliasAvailability";
 import { sanitizeShortCode } from "../../utils/format";
@@ -71,7 +72,7 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
           >
             {isCreating ? (
               <>
-                <LuLoaderCircle className="w-3.5 h-3.5 animate-spin" aria-hidden />
+                <Spinner size={14} />
                 Creating…
               </>
             ) : (

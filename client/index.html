@@ -8,6 +8,26 @@
   <title>short.link</title>
   <meta name="description" content="Short links with honest, per-click analytics." />
   <meta name="theme-color" content="#ffffff" />
+  <!-- Critical paint colour. Inline and first in the head so the canvas is the
+       page colour from the very first frame: the CSS bundle arrives after the
+       HTML, and until it does the browser paints its own canvas — white, or
+       black when color-scheme resolves to dark. Values mirror tokens.css. -->
+  <style>
+    html {
+      background-color: #f6f5f1;
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      background-color: #0e0e0c;
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      background-color: inherit;
+    }
+  </style>
   <script>
     (function () {
       try {

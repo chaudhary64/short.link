@@ -116,7 +116,6 @@ src/
 │   └── marketing.css          # Landing page + 404 (lazy, own chunk)
 │
 ├── index.css                  # Single stylesheet entry: the ordered @import list
-├── loader.css                 # Boot loader shown before React mounts
 └── main.jsx                   # Entry point: providers, router, theme, toasts
 ```
 

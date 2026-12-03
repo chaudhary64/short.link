@@ -1,3 +1,5 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
+import Spinner from "../components/ui/Spinner.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
@@ -36,7 +38,6 @@ import {
   LuEyeOff,
   LuInfo,
   LuKeyRound,
-  LuLoaderCircle,
   LuLockKeyhole,
   LuLogOut,
   LuMail,
@@ -241,7 +242,6 @@ function SuccessAnimation({ show }) {
     </motion.div>
   );
 }
-
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -1238,10 +1238,10 @@ const Settings = () => {
             {sessionsLoading &&
               [0, 1].map((i) => (
                 <div key={i} className="settings-row">
-                  <div className="skeleton" style={{ width: 34, height: 34 }} />
+                  <Skeleton width={34} height={34} />
                   <div style={{ flex: 1, display: "grid", gap: 6 }}>
-                    <div className="skeleton" style={{ width: "35%", height: 11 }} />
-                    <div className="skeleton" style={{ width: "55%", height: 10 }} />
+                    <Skeleton width={"35%"} height={11} />
+                    <Skeleton width={"55%"} height={10} />
                   </div>
                 </div>
               ))}
@@ -1313,7 +1313,7 @@ const Settings = () => {
                   >
                     {revokeSessionMutation.isPending &&
                     revokingId === s.session_id ? (
-                      <LuLoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                      <Spinner size={14} />
                     ) : (
                       <LuLogOut className="w-3.5 h-3.5" />
                     )}

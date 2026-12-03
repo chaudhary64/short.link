@@ -1,8 +1,9 @@
+import Spinner from "../components/ui/Spinner.jsx";
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { useMutation } from "@tanstack/react-query";
-import { LuEye, LuEyeOff, LuLoaderCircle } from "react-icons/lu";
+import { LuEye, LuEyeOff } from "react-icons/lu";
 import Button from "../components/ui/Button";
 import GoogleIcon from "../components/ui/GoogleIcon";
 import { LoginUser, GoogleLoginUser } from "../api/auth";
@@ -165,7 +166,7 @@ const Login = () => {
           className="auth-social"
         >
           {googleLoginMutation.isPending ? (
-            <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+            <Spinner size={16} />
           ) : (
             <GoogleIcon />
           )}
@@ -277,7 +278,7 @@ const Login = () => {
             disabled={pending}
           >
             {loginMutation.isPending && (
-              <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+              <Spinner size={16} />
             )}
             {loginMutation.isPending ? "Signing in…" : "Sign in"}
           </Button>

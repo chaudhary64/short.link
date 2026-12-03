@@ -1,7 +1,8 @@
+import Spinner from "../components/ui/Spinner.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
-import { LuArrowRight, LuCheck, LuCopy, LuLoaderCircle, LuPlus } from "react-icons/lu";
+import { LuArrowRight, LuCheck, LuCopy, LuPlus } from "react-icons/lu";
 import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
@@ -147,10 +148,10 @@ const Home = () => {
   const gapRef = useRef(null);
   const stepsRef = useRef(null);
 
-  /* The landing page owns its own nav behaviour: a class on the body for the
-     fixed bar, a 2px scroll progress bar, and hide-on-scroll-down. */
+  /* The landing page owns its own nav behaviour: the fixed-bar class comes from
+     MarketingLayout, this effect drives the 2px scroll progress bar and
+     hide-on-scroll-down. */
   useEffect(() => {
-    document.body.classList.add("l-home");
     const nav = document.querySelector(".m-nav");
     const root = document.documentElement;
     let last = window.scrollY;
@@ -168,7 +169,6 @@ const Home = () => {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      document.body.classList.remove("l-home");
       root.style.removeProperty("--p");
       window.removeEventListener("scroll", onScroll);
       if (nav) {
@@ -365,7 +365,7 @@ const Home = () => {
                   <button type="submit" className="l-btn" disabled={mutation.isPending}>
                     {mutation.isPending ? (
                       <>
-                        <LuLoaderCircle size={15} className="animate-spin" aria-hidden />
+                        <Spinner size={15} />
                         Shortening…
                       </>
                     ) : (

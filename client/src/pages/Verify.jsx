@@ -1,7 +1,8 @@
+import Spinner from "../components/ui/Spinner.jsx";
 import { Link, useNavigate, useSearchParams, Navigate } from "react-router";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
-import { LuLoaderCircle, LuRotateCw } from "react-icons/lu";
+import { LuRotateCw } from "react-icons/lu";
 import Button from "../components/ui/Button";
 import { VerifyOtp, resendVerificationCode } from "../api/auth";
 import { convertGuestLink } from "../api/links";
@@ -216,7 +217,7 @@ const Verify = () => {
           disabled={busy}
         >
           {verifyOtpMutation.isPending && (
-            <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+            <Spinner size={16} />
           )}
           {verifyOtpMutation.isPending ? "Verifying…" : "Verify account"}
         </Button>
@@ -231,7 +232,7 @@ const Verify = () => {
         className="auth-social"
       >
         {resendMutation.isPending ? (
-          <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+          <Spinner size={16} />
         ) : (
           <LuRotateCw className="w-4 h-4" aria-hidden />
         )}

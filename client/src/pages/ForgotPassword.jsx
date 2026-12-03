@@ -1,7 +1,8 @@
+import Spinner from "../components/ui/Spinner.jsx";
 import { Link } from "react-router";
 import { motion } from "motion/react";
 import { useMutation } from "@tanstack/react-query";
-import { LuCheck, LuLoaderCircle } from "react-icons/lu";
+import { LuCheck } from "react-icons/lu";
 import Button from "../components/ui/Button";
 import { ForgotPasswordUser } from "../api/auth";
 import { useToast } from "../features/toast/useToast.jsx";
@@ -85,7 +86,7 @@ const ForgotPassword = () => {
             disabled={forgotPasswordMutation.isPending}
           >
             {forgotPasswordMutation.isPending && (
-              <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+              <Spinner size={16} />
             )}
             {forgotPasswordMutation.isPending
               ? "Sending…"

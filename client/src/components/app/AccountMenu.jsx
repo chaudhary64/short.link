@@ -1,9 +1,9 @@
+import Spinner from "../ui/Spinner.jsx";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   LuCheck,
-  LuLoaderCircle,
   LuLogOut,
   LuMonitor,
   LuMoon,
@@ -130,7 +130,7 @@ const AccountMenu = () => {
           }}
         >
           {mutation.isPending ? (
-            <LuLoaderCircle className="w-3.5 h-3.5 shrink-0 animate-spin" />
+            <Spinner size={14} />
           ) : (
             <LuLogOut className="w-3.5 h-3.5 shrink-0" aria-hidden />
           )}

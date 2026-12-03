@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -192,10 +193,10 @@ const LinksPage = () => {
               }}
             >
               {[0, 1, 2, 3].map((cell) => (
-                <div
+                <Skeleton
                   key={cell}
-                  className="skeleton"
-                  style={{ height: 12, width: cell === 1 ? "70%" : "55%" }}
+                  height={12}
+                  width={cell === 1 ? "70%" : "55%"}
                 />
               ))}
             </div>

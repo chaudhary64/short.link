@@ -26,6 +26,17 @@ const readStored = () => {
   }
 };
 
+/* Public routes are light-only. The inline script in index.html already
+   resolved this before first paint; reading the same rule here keeps the
+   provider's first applied theme identical to what is on screen, so a dark
+   system preference can no longer paint a black frame before the marketing
+   layout forces light. */
+const isPublicRoute = () =>
+  typeof window !== "undefined" &&
+  !/^\/(dashboard|links|analytics|settings)(\/|$)/.test(
+    window.location.pathname,
+  );
+
 const resolve = (preference) =>
   preference === "system"
     ? systemPrefersDark()
@@ -42,7 +53,7 @@ const apply = (resolved) => {
 export const ThemeProvider = ({ children }) => {
   const [preference, setPreference] = useState(readStored);
   const [resolved, setResolved] = useState(() => resolve(readStored()));
-  const [forceLight, setForceLightState] = useState(false);
+  const [forceLight, setForceLightState] = useState(isPublicRoute);
   const applied = forceLight ? "light" : resolved;
 
   useLayoutEffect(() => {

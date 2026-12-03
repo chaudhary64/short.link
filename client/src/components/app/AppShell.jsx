@@ -1,3 +1,4 @@
+import Spinner from "../ui/Spinner.jsx";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -5,7 +6,6 @@ import {
   LuChartLine,
   LuLayoutGrid,
   LuLink2,
-  LuLoaderCircle,
   LuLogOut,
   LuMenu,
   LuMoon,
@@ -138,10 +138,7 @@ const AppShell = () => {
             onClick={() => signOut.mutate()}
           >
             {signOut.isPending ? (
-              <LuLoaderCircle
-                className="icon w-4 h-4 animate-spin"
-                aria-hidden
-              />
+              <Spinner size={16} className="icon" />
             ) : (
               <LuLogOut className="icon w-4 h-4" aria-hidden />
             )}

@@ -1,7 +1,8 @@
+import Spinner from "../components/ui/Spinner.jsx";
 import { Link, useNavigate } from "react-router";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
-import { LuEye, LuEyeOff, LuLoaderCircle } from "react-icons/lu";
+import { LuEye, LuEyeOff } from "react-icons/lu";
 import PasswordStrength from "../components/ui/PasswordStrength";
 import { SignUpUser, GoogleLoginUser } from "../api/auth";
 import { convertGuestLink } from "../api/links";
@@ -188,7 +189,7 @@ const Signup = () => {
             className="auth-social"
           >
             {googleSignupMutation.isPending ? (
-              <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+              <Spinner size={16} />
             ) : (
               <GoogleIcon />
             )}
@@ -357,7 +358,7 @@ const Signup = () => {
               disabled={pending}
             >
               {signupMutation.isPending && (
-                <LuLoaderCircle className="animate-spin w-4 h-4" aria-hidden />
+                <Spinner size={16} />
               )}
               {signupMutation.isPending ? "Sending code…" : "Create account"}
             </Button>

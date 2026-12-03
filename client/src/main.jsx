@@ -1,11 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Suspense } from "react";
 import "./index.css";
-/* Marketing styles ship in the entry bundle, not a lazy route chunk: when they
-   arrived after the landing page's first paint the hero reflowed once CSS
-   landed (measured CLS 0.312). The splash used to hide that race. */
-import "./styles/marketing.css";
-import "./styles/landing.css";
 import { RouterProvider } from "react-router";
 import { MotionConfig } from "motion/react";
 import router from "./router/router.jsx";

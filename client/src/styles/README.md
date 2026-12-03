@@ -7,7 +7,6 @@ JavaScript.
 ```
 src/
   index.css              ENTRY — the ordered @import list + global html/body
-  loader.css             pre-hydration shell, <link>ed from index.html
   styles/
     tokens.css           design tokens (single palette, light + dark)
     base.css             box-sizing, scrollbars, text utilities (.g-tnum/.g-right)

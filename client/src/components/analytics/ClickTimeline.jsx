@@ -1,10 +1,10 @@
+import Spinner from "../ui/Spinner.jsx";
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
   LuArrowRight,
   LuChevronRight,
   LuClock,
   LuCrosshair,
-  LuLoader,
   LuSearch,
   LuX,
 } from "react-icons/lu";
@@ -222,7 +222,7 @@ const ClickTimeline = ({
         <p className="min-w-0 text-[11px] text-[var(--ink-3)]" aria-live="polite">
           {isDayLoading ? (
             <span className="inline-flex items-center gap-1.5">
-              <LuLoader className="w-3 h-3 animate-spin" aria-hidden="true" />
+              <Spinner size={12} />
               Loading…
             </span>
           ) : searching ? (
@@ -426,10 +426,7 @@ const ClickTimeline = ({
           >
             {isLoadingMore ? (
               <>
-                <LuLoader
-                  className="w-3.5 h-3.5 animate-spin"
-                  aria-hidden="true"
-                />
+                <Spinner size={14} />
                 Loading…
               </>
             ) : (

@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -141,18 +142,18 @@ const AnalyticsSkeleton = () => (
     <div className="metric-grid">
       {[0, 1, 2, 3].map((i) => (
         <div className="metric" key={i}>
-          <div className="skeleton" style={{ width: 70, height: 10 }} />
-          <div className="skeleton" style={{ width: 100, height: 24 }} />
-          <div className="skeleton" style={{ width: 120, height: 10 }} />
+          <Skeleton width={70} height={10} />
+          <Skeleton width={100} height={24} />
+          <Skeleton width={120} height={10} />
         </div>
       ))}
     </div>
     <div className="panel">
       <div className="panel-head">
-        <div className="skeleton" style={{ width: 130, height: 12 }} />
+        <Skeleton width={130} height={12} />
       </div>
       <div className="panel-body">
-        <div className="skeleton" style={{ height: 240, width: "100%" }} />
+        <Skeleton width={"100%"} height={240} />
       </div>
     </div>
   </div>

@@ -1,4 +1,5 @@
-import { LuLoaderCircle, LuTrash2 } from "react-icons/lu";
+import Spinner from "./Spinner.jsx";
+import { LuTrash2 } from "react-icons/lu";
 import ModalSheet from "./ModalSheet";
 
 const DeleteLinkModal = ({ open, onClose, link, isDeleting, onConfirm }) => {
@@ -35,7 +36,7 @@ const DeleteLinkModal = ({ open, onClose, link, isDeleting, onConfirm }) => {
           >
             {isDeleting ? (
               <span className="flex items-center gap-2">
-                <LuLoaderCircle className="w-4 h-4 animate-spin" />
+                <Spinner size={16} />
                 Deleting…
               </span>
             ) : (
