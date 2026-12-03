@@ -45,7 +45,7 @@
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.style.colorScheme = theme;
       } catch (e) {
-        /* first visit: the provider resolves the theme */
+        /* storage unavailable: leave the attribute to useRouteTheme */
       }
     })();
   </script>

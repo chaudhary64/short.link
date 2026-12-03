@@ -1,4 +1,3 @@
-import { isAppPath } from "./routes";
 import {
   createContext,
   useCallback,
@@ -8,55 +7,31 @@ import {
   useMemo,
   useState,
 } from "react";
+import {
+  applyTheme,
+  readPreference,
+  resolvePreference,
+  STORAGE_KEY,
+} from "./theme";
 
-const STORAGE_KEY = "shortlink-theme";
 const ThemeContext = createContext(null);
 
-const systemPrefersDark = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-color-scheme: dark)").matches;
+/* Scoped to the app (see components/app/AppTheme.jsx), because the app is the
+   only surface that offers a theme switch — the account menu and Settings. The
+   public pages never mount this: they are light-only, and the pre-paint script
+   in index.html has already set the palette before React runs.
 
-const readStored = () => {
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "dark" || value === "system"
-      ? value
-      : "system";
-  } catch {
-    return "system";
-  }
-};
-
-/* Public routes are light-only. The inline script in index.html already
-   resolved this before first paint; reading the same rule here keeps the
-   provider's first applied theme identical to what is on screen, so a dark
-   system preference can no longer paint a black frame before the route's
-   layout forces light. */
-const startsInApp = () =>
-  typeof window !== "undefined" && isAppPath(window.location.pathname);
-
-const resolve = (preference) =>
-  preference === "system"
-    ? systemPrefersDark()
-      ? "dark"
-      : "light"
-    : preference;
-
-const apply = (resolved) => {
-  const root = document.documentElement;
-  root.setAttribute("data-theme", resolved);
-  root.style.colorScheme = resolved;
-};
-
+   There is no forceLight here any more. It existed to fight this provider on
+   public routes, and the fight produced a dark frame on every navigation. */
 export const ThemeProvider = ({ children }) => {
-  const [preference, setPreference] = useState(readStored);
-  const [resolved, setResolved] = useState(() => resolve(readStored()));
-  const [forceLight, setForceLightState] = useState(() => !startsInApp());
-  const applied = forceLight ? "light" : resolved;
+  const [preference, setPreference] = useState(readPreference);
+  const [resolved, setResolved] = useState(() =>
+    resolvePreference(readPreference()),
+  );
 
   useLayoutEffect(() => {
-    apply(applied);
-  }, [applied]);
+    applyTheme(resolved);
+  }, [resolved]);
 
   useEffect(() => {
     if (preference !== "system") return;
@@ -72,7 +47,7 @@ export const ThemeProvider = ({ children }) => {
         ? next
         : "system";
     setPreference(value);
-    setResolved(resolve(value));
+    setResolved(resolvePreference(value));
     try {
       window.localStorage.setItem(STORAGE_KEY, value);
     } catch {
@@ -84,13 +59,9 @@ export const ThemeProvider = ({ children }) => {
     setTheme(resolved === "dark" ? "light" : "dark");
   }, [resolved, setTheme]);
 
-  const setForceLight = useCallback((next) => {
-    setForceLightState(Boolean(next));
-  }, []);
-
   const value = useMemo(
-    () => ({ preference, resolved: applied, setTheme, toggle, setForceLight }),
-    [preference, applied, setTheme, toggle, setForceLight],
+    () => ({ preference, resolved, setTheme, toggle }),
+    [preference, resolved, setTheme, toggle],
   );
 
   return (

@@ -84,7 +84,8 @@ src/
 ├── features/                  # Domain slices (Redux + hooks)
 │   ├── auth/                  # authSlice.js + useAuthActions.js
 │   ├── user/                  # userSlice.js + useUserActions.js
-│   ├── theme/                 # ThemeProvider.jsx — light / dark / system
+│   ├── theme/                 # theme.js (read/resolve/apply) + ThemeProvider.jsx
+│   │                          # (app-only switch) + useRouteTheme.js
 │   └── toast/                 # ToastProvider + useToast() hook
 │
 ├── pages/
@@ -125,7 +126,7 @@ src/
 
 The UI is driven by CSS custom properties in `src/styles/tokens.css` — one file defines colour, type, space, radius, elevation and motion for both themes. Components reference tokens (`var(--r-lg)`, `var(--ink-3)`) instead of hard-coded values.
 
-- **Two themes, one token set** — light is the default; `[data-theme="dark"]` redefines the same variables. `features/theme/ThemeProvider.jsx` applies the attribute and persists `light` / `dark` / `system` in `localStorage` under `shortlink-theme`.
+- **Two themes, one token set** — light is the default; `[data-theme="dark"]` redefines the same variables. The attribute on `<html>` is owned by the route, not by a component tree: the pre-paint script in `index.html` sets it before React runs, `features/theme/useRouteTheme.js` keeps it in step on every navigation (`Layout`), and only the app wraps itself in `ThemeProvider` — the one place that offers the switch. Public routes (landing, 404, auth, error surface) never mount a provider and are always light. Preference (`light` / `dark` / `system`) persists in `localStorage` under `shortlink-theme`.
 - **Rounded surfaces** — the radius scale runs `--r-xs` 3px → `--r-sm` 5px → `--r-md` 7px → `--r-lg` 10px → `--r-xl` 14px → `--r-full` 999px. Panels and feature cards use `--r-lg`, controls use `--r-sm`, chips and toggles use `--r-full`.
 - **Warm paper palette** — `--bg` `#f6f5f1`, white surfaces, ink `#191810`, hairline `--line` / `--line-2`. A single accent red (`--accent` `#d63a25`; `#f2705a` in dark) carries emphasis, while `--success`, `--warning`, `--danger` and `--info` are reserved for status.
 - **Type** — Geist, with Geist Mono for numerals and code-ish labels. The scale spans `--text-2xs` 10.5px to `--text-3xl` 32px, with tracked uppercase labels via `--tracking-label`.
@@ -269,7 +270,7 @@ Used only for in-memory session data that doesn't need to be fetched.
 | ------- | ----------------------------- | ------------------------------------ |
 | `auth`  | `accessToken`                 | `useAuthToken()`, `useAuthActions()` |
 | `user`  | `name`, `email`, `created_at` | `useUserInfo()`, `useUserActions()`  |
-| `theme` | light / dark / system         | via `ThemeProvider` (React context)  |
+| `theme` | light / dark / system         | `ThemeProvider`, app routes only     |
 
 > **Note:** The access token is stored in memory (Redux), not `localStorage`, for security. A silent refresh runs on every page load via `Layout.jsx`.
 

@@ -1,13 +1,17 @@
 import { Link, useRouteError } from "react-router";
-import { useForceLightTheme } from "../features/theme/useForceLightTheme";
+import { useLayoutEffect } from "react";
+import { applyTheme } from "../features/theme/theme";
 import "../styles/errors.css";
 import Logo from "../components/ui/Logo";
 
 const ErrorPage = () => {
   /* An errorElement replaces the route subtree, so Layout — the usual owner of
-     the theme — is gone. The error surface is public and light-only, so it
-     claims the theme itself. */
-  useForceLightTheme(true);
+     the theme — is gone, and the crashing route may have been the app (dark).
+     The error surface is public and light-only, so it claims the palette
+     itself, with the plain module and no provider to mount. */
+  useLayoutEffect(() => {
+    applyTheme("light");
+  }, []);
 
   const error = useRouteError();
   const message =

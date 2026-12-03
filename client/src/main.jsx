@@ -8,7 +8,6 @@ import { Provider } from "react-redux";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { store } from "./store/store.js";
 import { ToastProvider } from "./features/toast/useToast.jsx";
-import { ThemeProvider } from "./features/theme/ThemeProvider.jsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -22,18 +21,16 @@ root.render(
   <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <ToastProvider>
-            <MotionConfig reducedMotion="user">
-              {/* Route chunks are small; an empty frame for the frame or two it
+        <ToastProvider>
+          <MotionConfig reducedMotion="user">
+            {/* Route chunks are small; an empty frame for the frame or two it
                   takes to resolve is quieter than a boot screen. */}
-              <Suspense fallback={null}>
-                <RouterProvider router={router} />
-              </Suspense>
-              <Analytics />
-            </MotionConfig>
-          </ToastProvider>
-        </ThemeProvider>
+            <Suspense fallback={null}>
+              <RouterProvider router={router} />
+            </Suspense>
+            <Analytics />
+          </MotionConfig>
+        </ToastProvider>
       </QueryClientProvider>
     </Provider>
   </GoogleOAuthProvider>,

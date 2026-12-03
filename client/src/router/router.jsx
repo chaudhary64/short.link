@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import Layout from "../components/shared/Layout";
 import AuthLayout from "../components/shared/AuthLayout";
 import AppShell from "../components/app/AppShell";
+import AppTheme from "../components/app/AppTheme";
 import AuthGate from "../components/shared/AuthGate";
 import ProtectedRoute from "../components/shared/ProtectedRoute";
 import GuestRoute from "../components/shared/GuestRoute";
@@ -79,23 +80,30 @@ const router = createBrowserRouter([
             Component: ProtectedRoute,
             children: [
               {
-                Component: AppShell,
+                // ThemeProvider lives here, not at the root: the switch exists
+                // only in the app, and a guest never pays for it.
+                Component: AppTheme,
                 children: [
                   {
-                    path: "dashboard",
-                    Component: Dashboard,
-                  },
-                  {
-                    path: "links",
-                    Component: Links,
-                  },
-                  {
-                    path: "analytics",
-                    Component: Analytics,
-                  },
-                  {
-                    path: "settings",
-                    Component: Settings,
+                    Component: AppShell,
+                    children: [
+                      {
+                        path: "dashboard",
+                        Component: Dashboard,
+                      },
+                      {
+                        path: "links",
+                        Component: Links,
+                      },
+                      {
+                        path: "analytics",
+                        Component: Analytics,
+                      },
+                      {
+                        path: "settings",
+                        Component: Settings,
+                      },
+                    ],
                   },
                 ],
               },
