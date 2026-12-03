@@ -1618,8 +1618,14 @@
   mask-image: radial-gradient(70% 60% at 50% 30%, #000 15%, transparent 100%);
   -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000 15%, transparent 100%);
 }
+/* Heading on the left, the reasons bottom-aligned on the right: the band's top
+   row now reaches the same right edge as the rule and the CTA row under it. */
 .l-close-inner {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: clamp(32px, 4vw, 64px);
   padding-block: 112px 88px;
 }
 @media (min-width: 768px) {
@@ -1627,14 +1633,17 @@
     padding-block: 152px 96px;
   }
 }
-/* One ruled row carrying the way out and the reasons: the band ends on a line
-   that spans the column instead of trailing off under the headline. */
+.l-close-copy {
+  min-width: 0;
+}
+/* One row across both tracks, carrying the way out and its caveat. */
 .l-close-foot {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 24px 40px;
+  gap: 16px 40px;
   margin-top: clamp(40px, 5vw, 64px);
   padding-top: clamp(28px, 3.5vw, 40px);
   border-top: 1px solid color-mix(in srgb, var(--bg) 16%, transparent);
@@ -1655,26 +1664,45 @@
   gap: 16px 28px;
   margin-top: 0;
 }
-.l-close-actions p {
-  max-width: 34ch;
+.l-close-note {
+  /* 54ch keeps the sentence on one line beside the button at desktop widths,
+     so a right-aligned note doesn't leave "dashboard." alone on line two. */
+  max-width: 54ch;
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--surface-3);
   opacity: 0.8;
+  text-align: right;
+  text-wrap: pretty;
 }
 .l-close-points {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-  justify-content: flex-end;
 }
-@media (max-width: 899px) {
+/* Below 1200px the heading column would be narrower than the headline needs
+   (835px + 207px of chips + gap), so the band stacks and the heading takes the
+   full measure instead of breaking into three lines. */
+@media (max-width: 1200px) {
+  .l-close-inner {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+  }
+
   .l-close-points {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-start;
+  }
+
+  .l-close-note {
+    text-align: left;
   }
 }
 .l-close-points li {

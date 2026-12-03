@@ -742,34 +742,36 @@ const Home = () => {
         <section className="l-close" id="start" aria-labelledby="close-title">
           <div className="l-close-grid" aria-hidden="true" />
           <div className="l-wrap l-close-inner">
-            <p className="l-eyebrow l-eyebrow--dark">Ready when you are</p>
-            <Reveal
-              as="h2"
-              id="close-title"
-              text={"Keep the code.\nChange everything else."}
-              className="l-close-title"
-            />
+            <div className="l-close-copy">
+              <p className="l-eyebrow l-eyebrow--dark">Ready when you are</p>
+              <Reveal
+                as="h2"
+                id="close-title"
+                text={"Keep the code.\nChange everything else."}
+                className="l-close-title"
+              />
+            </div>
 
-            {/* The way out and the reasons sit on one ruled row, so the band
-                closes across its full width instead of trailing off under the
-                headline. */}
+            {/* The reasons sit beside the headline, bottom-aligned, so the
+                heading row reaches the right edge the way the rule below it
+                does instead of trailing off at 935px. */}
+            <ul className="l-close-points">
+              <li>Free, not a trial</li>
+              <li>No card</li>
+              <li>No monthly cap</li>
+              <li>Guest work carries over</li>
+            </ul>
+
             <div className="l-close-foot">
               <div className="l-close-actions">
                 <Link to="/signup" className="l-btn l-btn--light">
                   Create free account
                   <LuArrowRight size={15} aria-hidden />
                 </Link>
-                <p>
-                  Keep your links, drop the 24-hour expiry, and get the
-                  dashboard.
-                </p>
               </div>
-              <ul className="l-close-points">
-                <li>Free, not a trial</li>
-                <li>No card</li>
-                <li>No monthly cap</li>
-                <li>Guest work carries over</li>
-              </ul>
+              <p className="l-close-note">
+                Keep your links, drop the 24-hour expiry, and get the dashboard.
+              </p>
             </div>
           </div>
         </section>
