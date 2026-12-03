@@ -12,6 +12,11 @@
     sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Marketing navy. Raised out of .m-shell because the same two values paint
+     .m-btn, which now ships in the entry stylesheet for the error surface. */
+  --m-navy: #0b3647;
+  --m-navy-2: #0f4357;
+
   --text-2xs: 10.5px;
   --text-xs: 11.5px;
   --text-sm: 12.5px;

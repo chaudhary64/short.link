@@ -16,6 +16,8 @@ src/
       footer.css         .g-foot* and .g-top-btn
     primitives/          the shared kit — reused by every page
       surfaces.css       panels, cards, bars
+      marketing-core.css .m-eyebrow / .m-brand / .m-btn — shipped in the entry
+                         so the error surface can use them (see below)
       buttons.css        .btn / .ui-btn / .g-btn
       forms.css          inputs, selects, fields, OTP
       badges.css         badges, status pills, squares, chips
@@ -111,38 +113,46 @@ effective value first; the declared one may already be dead.
 
 ## The error surface is static on purpose
 
-`errors.css` (`.err-*` plus the marketing primitives the error page reuses) is
-imported by `pages/ErrorPage.jsx`, which is a **static** import in `router.jsx`.
-So it lands in the entry stylesheet and the error page needs **zero additional
-network requests** — it renders styled even if the app is broken because a
-chunk failed to load.
+`errors.css` (`.err-*`) is imported by `pages/ErrorPage.jsx`, which is a
+**static** import in `router.jsx`. So it lands in the entry stylesheet and the
+error page needs **zero additional network requests** — it renders styled even
+if the app is broken because a chunk failed to load.
 
 A lazily-loaded `errorElement` is the wrong trade-off here: it would mean the
 page you show when loading fails is itself waiting on a download.
 
-Because marketing.css is code-split and will not have loaded, the `.m-*`
-primitives the error page reuses (`.m-eyebrow`, `.m-brand`, `.m-brand-logo`,
-`.m-btn`, `.m-btn-ghost` and their states) are **copied into `errors.css`**,
-scoped to `.err-shell` so they cannot affect anything else. Declarations are
-verbatim; only the selector prefix differs.
+### The shared .m-* primitives ship early, once
 
-⚠️ This is a deliberate, contained duplication. If you change one of those
-primitives in `marketing.css`, change it in `errors.css` too — `errors.css`
-says so at the top. They are cheap to keep in sync (about 40 lines) and the
-alternative is the error page depending on the marketing chunk.
+An `errorElement` replaces the whole route subtree, so `marketing.css` — a lazy
+chunk — may never load on the error page. The four primitives the error page
+reuses (`.m-eyebrow`, `.m-brand`, `.m-brand-logo`, `.m-btn` with its states)
+therefore live in `styles/primitives/marketing-core.css`, which `index.css`
+imports into the **entry** bundle. They are plain, unscoped marketing classes,
+so they work under `.err-shell` as well as under `.m-shell`.
+
+This replaced a verbatim copy of those blocks that used to sit inside
+`errors.css`, scoped to `.err-shell`. One definition now, nothing to keep in
+sync, and the entry carried the copy before, so the cost is a wash (~1.7 kB raw
+in the entry, ~1.3 kB out of the lazy chunk).
+
+Sizes that only landing pages use stay in `marketing.css`. `.m-btn-sm` overrides
+`.m-btn` at **equal specificity**, so it must come after it — which the lazy
+chunk guarantees, since it always loads after the entry stylesheet.
+
+⚠️ Anything new in `marketing-core.css` also ships to the app routes. Only put
+a primitive there when the error surface genuinely needs it.
+
+### The navy tokens are global
+
+`.m-btn` is painted with `--m-navy`. It used to come from `.m-shell`, and an
+`errorElement` has no `.m-shell` ancestor, so the variable was undefined and the
+primary button resolved to a transparent background with `#fff` text — it
+disappeared. `--m-navy` and `--m-navy-2` now live in `tokens.css` on `:root`, so
+every surface that uses them paints identically.
 
 `pages/NotFound.jsx`, by contrast, renders **inside** `MarketingLayout` and so
 inside `.m-shell`. It imports both `errors.css` (for `.err-*`) and
 `marketing.css`, and it is lazy because it is a marketing route.
-
-One gotcha worth knowing: `.m-btn` is painted with `var(--m-navy)`, which
-normally comes from `.m-shell`. An `errorElement` replaces the whole route
-subtree, so `ErrorPage` never has a `.m-shell` ancestor and `--m-navy` was
-simply undefined — the primary button resolved to a transparent background with
-`#fff` text and disappeared. `errors.css` therefore declares `--m-navy` and
-`--m-navy-2` on `.err-shell` itself, with the same values as `.m-shell`, so both
-error pages paint identically. Any new `.m-*` rule you copy in must have its
-variables checked the same way.
 
 ## marketing.css is code-split — keep it that way
 

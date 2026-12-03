@@ -1,0 +1,93 @@
+/* ==========================================================================
+   short.link — marketing core, shipped early
+
+   The four marketing primitives that are shared with the error surface:
+   .m-eyebrow, .m-brand, .m-brand-logo and .m-btn with its states.
+
+   They live in the entry stylesheet, not in marketing.css, because
+   pages/ErrorPage.jsx is a STATIC import in router.jsx: an errorElement
+   replaces the whole route subtree, so the lazy marketing chunk may never
+   load. The error page has to paint styled even when that chunk failed.
+
+   This file replaces the verbatim copy that used to sit, scoped to
+   .err-shell, inside styles/errors.css. One definition now, no drift, and
+   no byte growth — the entry already carried the copy.
+
+   Everything else marketing stays in marketing.css. Sizes that only landing
+   pages use (.m-btn-sm) stay there too: they override .m-btn at equal
+   specificity, so they must come after it, which the lazy chunk guarantees.
+   ========================================================================== */
+
+.m-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.m-eyebrow::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+}
+.m-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.m-brand-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  flex: none;
+  display: block;
+}
+.m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--m-navy);
+  border-radius: var(--r-md);
+  background: var(--m-navy);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+.m-btn:hover {
+  background: var(--m-navy-2);
+  border-color: var(--m-navy-2);
+}
+.m-btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+.m-btn-ghost:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}

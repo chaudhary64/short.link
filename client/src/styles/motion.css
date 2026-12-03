@@ -15,6 +15,16 @@
   }
 }
 
+/* .m-btn ships in the entry bundle (marketing-core.css) so the error surface can
+   use it. That makes it reachable on every route, including the marketing
+   pages, which previously had no reduced-motion opt-out for their transitions
+   at all — only .err-shell .m-btn did. */
+@media (prefers-reduced-motion: reduce) {
+  .m-btn {
+    transition: none;
+  }
+}
+
 /* Click-feed scroll area: the legacy global scrollbar is painted with the old
    paper/ink palette, which reads as a bright slab inside the themed panel. */
 .feed-scroll {

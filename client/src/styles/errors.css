@@ -1,24 +1,17 @@
 /* ==========================================================================
    short.link — error surface (.err-shell)
-   Standalone and static on purpose: these rules ship in the entry stylesheet,
-   not the lazy marketing chunk, so a route crash can render a styled error page
-   with zero additional network requests.
 
-   The .m-* pieces the error page reuses (.m-eyebrow, .m-brand, .m-btn, ...) are
-   copied here, scoped to .err-shell, because marketing.css is code-split and
-   will not have loaded. Declarations are verbatim from marketing.css — if you
-   change one there, change it here too. See styles/README.md.
+   Standalone and static on purpose: pages/ErrorPage.jsx is imported statically
+   by router.jsx, so this file ships in the entry stylesheet and a route crash
+   still renders a styled page with zero additional network requests.
+
+   The marketing primitives the error page reuses (.m-eyebrow, .m-brand,
+   .m-brand-logo, .m-btn and its states) are NOT copied here any more. They live
+   in styles/primitives/marketing-core.css, which index.css imports into the
+   entry bundle — same bytes as the old copy, one definition, no drift.
    ========================================================================== */
 
 .err-shell {
-  /* .m-btn below is painted with the marketing navy, which normally comes from
-     .m-shell — an ancestor the error page does not have, because an errorElement
-     replaces the whole route subtree. Without these two the button resolved to a
-     transparent background with white text and vanished into the page.
-     Values are copied from .m-shell in marketing.css. */
-  --m-navy: #0b3647;
-  --m-navy-2: #0f4357;
-
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -77,93 +70,4 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 24px;
-}
-
-/* Reused marketing primitives, scoped to the error shell */
-
-.err-shell .m-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-}
-
-.err-shell .m-eyebrow::before {
-  content: "";
-  width: 14px;
-  height: 1px;
-  background: currentColor;
-}
-
-.err-shell .m-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: var(--text-md);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.err-shell .m-brand-logo {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  flex: none;
-  display: block;
-}
-
-.err-shell .m-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 18px;
-  border: 1px solid var(--m-navy);
-  border-radius: var(--r-md);
-  background: var(--m-navy);
-  color: #ffffff;
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    transform var(--dur-2) var(--ease-out);
-}
-
-.err-shell .m-btn:hover {
-  background: var(--m-navy-2);
-  border-color: var(--m-navy-2);
-}
-
-.err-shell .m-btn-ghost {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line-2);
-}
-
-.err-shell .m-btn-ghost:hover {
-  background: var(--surface-3);
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .err-shell .m-btn {
-    transition: none;
-  }
 }

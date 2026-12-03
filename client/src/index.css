@@ -34,6 +34,9 @@
 @import "./styles/layout/footer.css";
 
 @import "./styles/primitives/surfaces.css";
+/* Marketing primitives that must exist before marketing.css: the error surface
+   reuses .m-btn / .m-brand / .m-eyebrow and cannot depend on a lazy chunk. */
+@import "./styles/primitives/marketing-core.css";
 @import "./styles/primitives/buttons.css";
 @import "./styles/primitives/forms.css";
 @import "./styles/primitives/badges.css";
