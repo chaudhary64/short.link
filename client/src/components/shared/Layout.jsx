@@ -1,61 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { Outlet } from "react-router";
-import refreshToken from "../../api/refresh";
-import { useLayoutEffect, useState } from "react";
-import { useAuthActions } from "../../features/auth/useAuthActions";
-import { store } from "../../store/store";
-import { useUserActions } from "../../features/user/useUserActions";
-import Loading from "../ui/Loading";
 import KeyboardShortcuts from "./KeyboardShortcuts";
 import ScrollToTop from "./ScrollToTop";
 
+/* The one place every route is mounted. It holds no gate of its own: the
+   session check lives in AuthGate, which only wraps the routes that need it,
+   so the marketing page paints without waiting on an auth round-trip. */
 const Layout = () => {
-  const { setAccessToken, logout } = useAuthActions();
-  const { setUserInfo, removeUserInfo } = useUserActions();
-  const [authReady, setAuthReady] = useState(false);
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["REFRESH_TOKEN"],
-    queryFn: refreshToken,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 14 * 60 * 1000,
-  });
-
-  useLayoutEffect(() => {
-    if (data?.status === 200) {
-      setAccessToken(data.data.accessToken);
-
-      const userInfo = {
-        name: data.data.user.name,
-        email: data.data.user.email,
-        created_at: data.data.user.created_at,
-        gender: data.data.user.gender,
-        password_changed_at: data.data.user.password_changed_at,
-        has_password: data.data.user.has_password,
-        has_google: data.data.user.has_google ?? false,
-      };
-
-      setUserInfo(userInfo);
-      /* eslint-disable react-hooks/set-state-in-effect */
-      setAuthReady(true);
-      /* eslint-enable react-hooks/set-state-in-effect */
-      return;
-    }
-
-    if (isError) {
-      if (!store.getState().auth.accessToken) {
-        logout();
-        removeUserInfo();
-      }
-      setAuthReady(true);
-    }
-  }, [data, isError, setAccessToken, setUserInfo, logout, removeUserInfo]);
-
-  if (isLoading || !authReady) {
-    return <Loading message="Initializing" />;
-  }
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-[var(--bg)]">
       <ScrollToTop />

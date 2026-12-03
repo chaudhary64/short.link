@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import Layout from "../components/shared/Layout";
 import AuthLayout from "../components/shared/AuthLayout";
 import AppShell from "../components/app/AppShell";
+import AuthGate from "../components/shared/AuthGate";
 import ProtectedRoute from "../components/shared/ProtectedRoute";
 import GuestRoute from "../components/shared/GuestRoute";
 import ErrorPage from "../pages/ErrorPage";
@@ -27,7 +28,9 @@ const router = createBrowserRouter([
     children: [
       {
         // Marketing routes are lazy so marketing.css ships in its own chunk
-        // instead of the entry stylesheet.
+        // instead of the entry stylesheet. They also sit outside AuthGate: a
+        // public visitor has no session to restore, so the landing page paints
+        // without waiting on an auth round-trip.
         Component: MarketingLayout,
         children: [
           {
@@ -41,52 +44,60 @@ const router = createBrowserRouter([
         ],
       },
       {
-        Component: AuthLayout,
+        // Everything below needs to know whether a session already exists:
+        // auth screens to redirect signed-in visitors away, the app to decide
+        // between rendering and the sign-in redirect.
+        Component: AuthGate,
         children: [
           {
-            Component: GuestRoute,
+            Component: AuthLayout,
             children: [
               {
-                path: "login",
-                Component: Login,
+                Component: GuestRoute,
+                children: [
+                  {
+                    path: "login",
+                    Component: Login,
+                  },
+                  {
+                    path: "signup",
+                    Component: Signup,
+                  },
+                  {
+                    path: "verify",
+                    Component: Verify,
+                  },
+                ],
               },
               {
-                path: "signup",
-                Component: Signup,
-              },
-              {
-                path: "verify",
-                Component: Verify,
+                path: "forgot-password",
+                Component: ForgotPassword,
               },
             ],
           },
           {
-            path: "forgot-password",
-            Component: ForgotPassword,
-          },
-        ],
-      },
-      {
-        Component: ProtectedRoute,
-        children: [
-          {
-            Component: AppShell,
+            Component: ProtectedRoute,
             children: [
               {
-                path: "dashboard",
-                Component: Dashboard,
-              },
-              {
-                path: "links",
-                Component: Links,
-              },
-              {
-                path: "analytics",
-                Component: Analytics,
-              },
-              {
-                path: "settings",
-                Component: Settings,
+                Component: AppShell,
+                children: [
+                  {
+                    path: "dashboard",
+                    Component: Dashboard,
+                  },
+                  {
+                    path: "links",
+                    Component: Links,
+                  },
+                  {
+                    path: "analytics",
+                    Component: Analytics,
+                  },
+                  {
+                    path: "settings",
+                    Component: Settings,
+                  },
+                ],
               },
             ],
           },

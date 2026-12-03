@@ -20,6 +20,9 @@
 /* ── Vendor ────────────────────────────────────────────────────────────── */
 @import "tailwindcss";
 
+/* ── Base: self-hosted type ─────────────────────────────────────────────── */
+@import "./styles/fonts.css";
+
 /* ── Base: design tokens ───────────────────────────────────────────────── */
 @import "./styles/tokens.css";
 

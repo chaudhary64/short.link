@@ -2,8 +2,6 @@ import { Outlet } from "react-router";
 import Nav from "../layout/Nav";
 import Footer from "../layout/Footer";
 import { useForceLightTheme } from "../../features/theme/useForceLightTheme";
-import "../../styles/marketing.css";
-import "../../styles/landing.css";
 
 const MarketingLayout = () => {
   useForceLightTheme();

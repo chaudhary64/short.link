@@ -29,35 +29,14 @@
       }
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
-  <link rel="stylesheet" href="/src/loader.css" />
+  <!-- Same-origin faces (see src/styles/fonts.css). Preloaded so the hero does
+       not re-wrap when the face arrives. -->
+  <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 
 <body>
   <div id="root" class="w-full"></div>
-  <div id="boot-loader" class="g-load" role="status" aria-live="polite" aria-label="Loading short.link">
-    <span class="g-load-msg">short.link</span>
-  </div>
-  <template id="loader-template">
-    <span class="g-load-rail" aria-hidden="true">
-      <span class="g-load-packet"></span>
-    </span>
-  </template>
-  <script>
-    (function () {
-      var template = document.getElementById("loader-template");
-      var loader = document.getElementById("boot-loader");
-      if (template && loader) {
-        loader.insertBefore(
-          template.content.cloneNode(true),
-          loader.querySelector(".g-load-msg"),
-        );
-      }
-    })();
-  </script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 
