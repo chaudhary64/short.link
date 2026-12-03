@@ -1,4 +1,5 @@
 import Skeleton from "../components/ui/Skeleton.jsx";
+import LoadingLabel from "../components/ui/LoadingLabel.jsx";
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -788,17 +789,9 @@ const Analytics = () => {
                 <div className="panel-body">
                   <Suspense
                     fallback={
-                      <div
-                        style={{
-                          height: 320,
-                          display: "grid",
-                          placeItems: "center",
-                          color: "var(--ink-4)",
-                          fontSize: "var(--text-sm)",
-                        }}
-                      >
+                      <LoadingLabel centered height={320}>
                         Loading map…
-                      </div>
+                      </LoadingLabel>
                     }
                   >
                     <WorldMapChart countries={topCountries} />

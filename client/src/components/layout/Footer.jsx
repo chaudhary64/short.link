@@ -13,7 +13,7 @@ const columns = [
       // analytics, print, developers, FAQ.
       { label: "Try it", to: "/#shorten" },
       { label: "How it works", to: "/#steps" },
-      { label: "Analytics", to: "/#analytics" },
+      { label: "Analytics preview", to: "/#analytics" },
       { label: "Print & QR", to: "/#print" },
       { label: "FAQ", to: "/#faq" },
     ],

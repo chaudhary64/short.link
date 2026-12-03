@@ -1,4 +1,5 @@
 import Skeleton from "../components/ui/Skeleton.jsx";
+import LoadingLabel from "../components/ui/LoadingLabel.jsx";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -129,11 +130,13 @@ const LinksPage = () => {
           <div className="page-eyebrow">Inventory</div>
           <h1 className="page-title">Links</h1>
           <p className="page-desc">
-            {isLoading
-              ? "Loading your links…"
-              : `${links.length} ${
-                  links.length === 1 ? "link" : "links"
-                } · ${activeCount} live · ${pausedCount} paused`}
+            {isLoading ? (
+              <LoadingLabel size={12}>Loading your links…</LoadingLabel>
+            ) : (
+              `${links.length} ${
+                links.length === 1 ? "link" : "links"
+              } · ${activeCount} live · ${pausedCount} paused`
+            )}
           </p>
         </div>
         <div className="page-actions">

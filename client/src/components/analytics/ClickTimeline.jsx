@@ -1,4 +1,4 @@
-import Spinner from "../ui/Spinner.jsx";
+import LoadingLabel from "../ui/LoadingLabel.jsx";
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
   LuArrowRight,
@@ -221,10 +221,7 @@ const ClickTimeline = ({
       <div className="flex items-center justify-between mb-2 min-h-4">
         <p className="min-w-0 text-[11px] text-[var(--ink-3)]" aria-live="polite">
           {isDayLoading ? (
-            <span className="inline-flex items-center gap-1.5">
-              <Spinner size={12} />
-              Loading…
-            </span>
+            <LoadingLabel size={12}>Loading…</LoadingLabel>
           ) : searching ? (
             <>
               {itemCount.toLocaleString()}{" "}
@@ -425,10 +422,7 @@ const ClickTimeline = ({
             className="g-btn g-btn-line g-btn-sm"
           >
             {isLoadingMore ? (
-              <>
-                <Spinner size={14} />
-                Loading…
-              </>
+              <LoadingLabel size={14}>Loading…</LoadingLabel>
             ) : (
               "Load more"
             )}

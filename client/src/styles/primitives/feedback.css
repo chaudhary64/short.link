@@ -142,3 +142,23 @@
     animation: none;
   }
 }
+
+/* ── Pending label ───────────────────────────────────────────────────────
+   The shared way a surface says "waiting" in words: a spinner and a short
+   label, inline by default or centred in a box that reserves the height the
+   real content will take. */
+.ui-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  color: var(--ink-3);
+}
+
+.ui-loading--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-size: var(--text-sm);
+  color: var(--ink-4);
+}
