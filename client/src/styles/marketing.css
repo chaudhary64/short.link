@@ -244,101 +244,6 @@ body:has(.m-shell) {
 .m-danger {
   color: var(--danger);
 }
-/* ── Buttons (primitives used on the page) ───────────────────────────── */
-/* The app's Button primitive is an uppercase, square, editorial control. The
-   marketing shell dresses it as the template's rounded teal action, scoped so
-   the dashboard's buttons keep their own look. */
-/* ── Hero ────────────────────────────────────────────────────────────── */
-/* One centred column, the way the published hero reads: the promise and the
-   form hold the page on their own, with no product shot beside them. */
-/* The placeholder must not inherit the centred alignment. */
-/* The result panel is a block of data: left-aligned inside a centred column. */
-/* The one route out of the hero for someone not ready to paste a link yet. */
-/* Use-case strip under the hero, where the template puts its logos: one quiet
-   line of what people shorten links for, with no label competing with it. */
-/* The viewport the track travels through. The gradient mask dissolves both
-   ends into the hero, so items enter and leave rather than being cut off. */
-/* Reading pace wins over motion: holding the pointer over the strip holds
-   the words still, and so does focusing anything inside it. */
-/* Four identical groups; the track travels by half its width, i.e. two whole
-   groups, so the two halves always match at the loop point. The trailing
-   padding is the same as the gap, so the join between the last item of one
-   group and the first of the next reads exactly like every other gap. */
-
-/* No travel: the strip becomes a plain wrapping list (the duplicate group and
-   the edge masks would only make that harder to read). */
-/* ── Sections ────────────────────────────────────────────────────────── */
-/* ── Feature cards ───────────────────────────────────────────────────── */
-/* A wash of the accent in the card's top corner, so the hover reads before
-   the pointer reaches the copy. */
-/* ── Analytics showcase ──────────────────────────────────────────────── */
-/* ── How it works ────────────────────────────────────────────────────── */
-/* ── Why + quote ─────────────────────────────────────────────────────── */
-/* The fold, on the navy card: paper becomes white, the long line recedes. */
-/* ── FAQ ─────────────────────────────────────────────────────────────── */
-/* The intro holds while the answers scroll past it. */
-/* 52px = 20px button padding + 18px index column + 14px gap, so answers line
-   up with the question text at every width. */
-/* ── CTA ─────────────────────────────────────────────────────────────── */
-/* ── Footer ──────────────────────────────────────────────────────────── */
-/* The footer markup is shared with the older app shell, whose own styles set an
-   800-weight uppercase display face. Inside the marketing shell it takes the
-   template's quiet treatment: a plain wordmark, normal-case mono labels and one
-   hairline rule. */
-.m-shell .g-foot {
-  border-top: 1px solid var(--line-2);
-  background: #ffffff;
-  margin-top: 0;
-}
-.m-shell .g-foot-wordmark {
-  font-family: var(--font-sans);
-  font-size: clamp(22px, 2.4vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-.m-shell .g-foot-brand {
-  gap: 10px;
-}
-.m-shell .g-foot-tag {
-  max-width: 34ch;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  line-height: 1.7;
-  text-transform: uppercase;
-  color: var(--ink-4);
-}
-.m-shell .g-foot-col-head {
-  margin: 0 0 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.m-shell .g-foot-link {
-  padding: 4px 0;
-  font-size: var(--text-base);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--ink-3);
-  border-bottom: 0;
-}
-.m-shell .g-foot-link:hover {
-  color: var(--accent-ink);
-}
-.m-shell .g-foot-bar {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-  border-top-color: var(--line);
-}
 /* ── Focus ───────────────────────────────────────────────────────────── */
 .m-shell :is(a, button):focus-visible {
   outline: 2px solid var(--accent);
@@ -347,14 +252,10 @@ body:has(.m-shell) {
 }
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 860px) {
-.m-nav-row {
+  .m-nav-row {
     height: 60px;
   }
-#shorten {
+  #shorten {
     scroll-margin-top: calc(60px + 1px + var(--space-6));
   }
-}
-@media (max-width: 680px) {
-/* The card stacks here, so `flex: 1` would become a zero basis in the
-     column and collapse the field to its text height. */
 }

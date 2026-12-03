@@ -13,7 +13,7 @@ src/
     layout/
       app-shell.css      sidebar, nav, top bar, account menu
       page-frame.css     page header + content column
-      footer.css         .g-foot* and .g-top-btn
+      footer.css         .g-foot* — brand, link columns, bar, back-to-top
     primitives/          the shared kit — reused by every page
       surfaces.css       panels, cards, bars
       marketing-core.css .m-eyebrow / .m-brand / .m-btn — shipped in the entry

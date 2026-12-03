@@ -1,16 +1,17 @@
 import { Link } from "react-router";
 import { LuArrowUp } from "react-icons/lu";
 import { currentYear } from "../../utils/format";
+import { scrollToTop } from "../marketing/scroll";
+import Logo from "../ui/Logo";
 
+/* Five, four and three links: grouped by what the reader is trying to do,
+   not by which route happens to exist. */
 const columns = [
   {
-    heading: "App",
+    heading: "Product",
     links: [
-      { label: "Home", to: "/" },
-      { label: "Dashboard", to: "/dashboard" },
-      { label: "Analytics", to: "/analytics" },
-      // These mirror the landing page order: hero, pinned steps, redirect,
-      // analytics, print, developers, FAQ.
+      // These mirror the landing page order: hero, pinned steps, analytics,
+      // print, FAQ.
       { label: "Try it", to: "/#shorten" },
       { label: "How it works", to: "/#steps" },
       { label: "Analytics preview", to: "/#analytics" },
@@ -27,53 +28,60 @@ const columns = [
       { label: "Settings", to: "/settings" },
     ],
   },
+  {
+    heading: "App",
+    links: [
+      { label: "Home", to: "/" },
+      { label: "Dashboard", to: "/dashboard" },
+      { label: "Analytics", to: "/analytics" },
+    ],
+  },
 ];
 
 const Footer = () => {
   return (
     <footer className="g-foot">
-      {/* The pushed app inherited a max-width container from its layout; the
-          footer rule spans that column, not the viewport. */}
-      <div className="m-wrap">
-        <div className="flex w-full flex-col gap-10 pt-16 pb-12">
-          <div className="g-foot-main">
-            <div className="g-foot-brand">
-              <Link
-                to="/"
-                className="g-foot-wordmark"
-                aria-label="short.link — home"
-              >
-                short.link
-              </Link>
-              <p className="g-foot-tag">
-                FAST · TRACKABLE · FREE — ALL MEASUREMENTS IN LINKS
-              </p>
-            </div>
-
-            <div className="g-foot-cols">
-              {columns.map((col) => (
-                <div key={col.heading} className="g-foot-col">
-                  <p className="g-foot-col-head">{col.heading.toUpperCase()}</p>
-                  {col.links.map((link) => (
-                    <Link key={link.to} to={link.to} className="g-foot-link">
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="g-foot-bar">
-            <span>© {currentYear()} short.link · ALL RIGHTS RESERVED</span>
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              aria-label="Back to top"
-              className="g-top-btn"
+      {/* The page's own 1240px column, so the wordmark starts on the same x as
+          every heading above it. */}
+      <div className="l-wrap">
+        <div className="g-foot-main">
+          <div className="g-foot-brand">
+            <Link
+              to="/"
+              className="g-foot-wordmark"
+              aria-label="short.link — home"
             >
-              <LuArrowUp className="w-4 h-4" />
-            </button>
+              <Logo className="g-foot-logo" />
+              <span>short.link</span>
+            </Link>
+            <p className="g-foot-tag">
+              <span>Fast, trackable, free.</span>
+              <span>Every link keeps its own numbers.</span>
+            </p>
           </div>
+
+          <nav className="g-foot-cols" aria-label="Footer">
+            {columns.map((col) => (
+              <div key={col.heading} className="g-foot-col">
+                <p className="g-foot-col-head">{col.heading.toUpperCase()}</p>
+                {col.links.map((link) => (
+                  <Link key={link.to} to={link.to} className="g-foot-link">
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="g-foot-bar">
+          <p className="g-foot-copy">
+            © {currentYear()} short.link · All rights reserved
+          </p>
+          <button type="button" onClick={scrollToTop} className="g-foot-top">
+            Back to top
+            <LuArrowUp className="w-3.5 h-3.5" aria-hidden />
+          </button>
         </div>
       </div>
     </footer>

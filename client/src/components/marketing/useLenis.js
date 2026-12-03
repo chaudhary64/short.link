@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { registerLenis } from "./scroll";
 
 /**
  * Lenis on the marketing page, and only there: the instance is created when
@@ -28,8 +29,12 @@ export default function useLenis() {
       syncTouch: false,
     });
     lenisRef.current = lenis;
+    /* The footer's back-to-top button lives outside this page, so the live
+       instance is published rather than kept in the ref alone. */
+    registerLenis(lenis);
 
     return () => {
+      registerLenis(null);
       lenis.destroy();
       lenisRef.current = null;
     };
