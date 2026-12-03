@@ -1,12 +1,10 @@
 import { Outlet, useLocation } from "react-router";
 import Nav from "../layout/Nav";
 import Footer from "../layout/Footer";
-import { useForceLightTheme } from "../../features/theme/useForceLightTheme";
 import "../../styles/marketing.css";
 import "../../styles/landing.css";
 
 const MarketingLayout = () => {
-  useForceLightTheme();
   const { pathname } = useLocation();
   /* The landing page restyles the shared nav (fixed, glass, hide-on-scroll).
      The class is rendered here rather than added to <body> from an effect:

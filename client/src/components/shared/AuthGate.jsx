@@ -1,35 +1,47 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet } from "react-router";
 import refreshToken from "../../api/refresh";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect } from "react";
 import { useAuthActions } from "../../features/auth/useAuthActions";
 import { store } from "../../store/store";
 import { useUserActions } from "../../features/user/useUserActions";
 
-/* Resolves the cookie session before any route that depends on knowing
-   whether you are signed in renders.
+/* Every outcome resolves. A 401 is a normal answer here ("no session"), not an
+   error: letting it throw would send the guest to the error boundary instead of
+   the sign-in form. */
+const readSession = async () => {
+  try {
+    return await refreshToken();
+  } catch (error) {
+    return { status: error?.response?.status ?? 0, data: null };
+  }
+};
 
-   It renders nothing while the check is in flight — no splash, no spinner.
-   The wait is a short round-trip and the page background is already painted,
-   so an empty frame reads as the page settling rather than as an app booting.
+/* Resolves the cookie session before any route that depends on knowing whether
+   you are signed in renders.
+
+   It SUSPENDS — it does not render nothing. The router runs navigations in a
+   transition, so a suspended read keeps the previous screen on screen until the
+   answer arrives. Returning null here is what made landing -> /login blink to an
+   empty page for the length of the round-trip (~350ms measured): the old tree
+   was already unmounted and the new one had nothing to paint.
 
    Only the app and the auth screens sit behind this gate. Marketing routes
    deliberately sit outside it: a public visitor has no session to restore. */
 const AuthGate = () => {
   const { setAccessToken, logout } = useAuthActions();
   const { setUserInfo, removeUserInfo } = useUserActions();
-  const [authReady, setAuthReady] = useState(false);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data } = useSuspenseQuery({
     queryKey: ["REFRESH_TOKEN"],
-    queryFn: refreshToken,
+    queryFn: readSession,
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 14 * 60 * 1000,
   });
 
   useLayoutEffect(() => {
-    if (data?.status === 200) {
+    if (data?.status === 200 && data.data) {
       setAccessToken(data.data.accessToken);
 
       const userInfo = {
@@ -43,24 +55,14 @@ const AuthGate = () => {
       };
 
       setUserInfo(userInfo);
-      /* eslint-disable react-hooks/set-state-in-effect */
-      setAuthReady(true);
-      /* eslint-enable react-hooks/set-state-in-effect */
       return;
     }
 
-    if (isError) {
-      if (!store.getState().auth.accessToken) {
-        logout();
-        removeUserInfo();
-      }
-      setAuthReady(true);
+    if (!store.getState().auth.accessToken) {
+      logout();
+      removeUserInfo();
     }
-  }, [data, isError, setAccessToken, setUserInfo, logout, removeUserInfo]);
-
-  if (isLoading || !authReady) {
-    return null;
-  }
+  }, [data, setAccessToken, setUserInfo, logout, removeUserInfo]);
 
   return <Outlet />;
 };

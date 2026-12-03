@@ -1,10 +1,7 @@
 import { Link, Outlet } from "react-router";
 import Logo from "../ui/Logo";
-import { useForceLightTheme } from "../../features/theme/useForceLightTheme";
 
 const AuthLayout = () => {
-  useForceLightTheme();
-
   return (
     <div className="auth-shell">
       <header className="auth-top">

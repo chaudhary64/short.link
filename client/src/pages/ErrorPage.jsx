@@ -1,11 +1,19 @@
 import { Link, useRouteError } from "react-router";
+import { useForceLightTheme } from "../features/theme/useForceLightTheme";
 import "../styles/errors.css";
 import Logo from "../components/ui/Logo";
 
 const ErrorPage = () => {
+  /* An errorElement replaces the route subtree, so Layout — the usual owner of
+     the theme — is gone. The error surface is public and light-only, so it
+     claims the theme itself. */
+  useForceLightTheme(true);
+
   const error = useRouteError();
   const message =
-    error instanceof Error ? error.message : "Something went wrong on this page.";
+    error instanceof Error
+      ? error.message
+      : "Something went wrong on this page.";
 
   return (
     <div className="err-shell">
