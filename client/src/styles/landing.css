@@ -1620,12 +1620,24 @@
 }
 .l-close-inner {
   position: relative;
-  padding-block: 112px;
+  padding-block: 112px 88px;
 }
 @media (min-width: 768px) {
   .l-close-inner {
-    padding-block: 152px;
+    padding-block: 152px 96px;
   }
+}
+/* One ruled row carrying the way out and the reasons: the band ends on a line
+   that spans the column instead of trailing off under the headline. */
+.l-close-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: clamp(28px, 3.5vw, 40px);
+  border-top: 1px solid color-mix(in srgb, var(--bg) 16%, transparent);
 }
 .l-close h2 {
   margin: 26px 0 0;
@@ -1641,9 +1653,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 28px;
-  margin-top: 38px;
+  margin-top: 0;
 }
 .l-close-actions p {
+  max-width: 34ch;
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
@@ -1654,9 +1667,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 46px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
+  justify-content: flex-end;
+}
+@media (max-width: 899px) {
+  .l-close-points {
+    justify-content: flex-start;
+  }
 }
 .l-close-points li {
   display: inline-flex;

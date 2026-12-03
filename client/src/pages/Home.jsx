@@ -749,21 +749,28 @@ const Home = () => {
               text={"Keep the code.\nChange everything else."}
               className="l-close-title"
             />
-            <div className="l-close-actions">
-              <Link to="/signup" className="l-btn l-btn--light">
-                Create free account
-                <LuArrowRight size={15} aria-hidden />
-              </Link>
-              <p>
-                Keep your links, drop the 24-hour expiry, and get the dashboard.
-              </p>
+
+            {/* The way out and the reasons sit on one ruled row, so the band
+                closes across its full width instead of trailing off under the
+                headline. */}
+            <div className="l-close-foot">
+              <div className="l-close-actions">
+                <Link to="/signup" className="l-btn l-btn--light">
+                  Create free account
+                  <LuArrowRight size={15} aria-hidden />
+                </Link>
+                <p>
+                  Keep your links, drop the 24-hour expiry, and get the
+                  dashboard.
+                </p>
+              </div>
+              <ul className="l-close-points">
+                <li>Free, not a trial</li>
+                <li>No card</li>
+                <li>No monthly cap</li>
+                <li>Guest work carries over</li>
+              </ul>
             </div>
-            <ul className="l-close-points">
-              <li>Free, not a trial</li>
-              <li>No card</li>
-              <li>No monthly cap</li>
-              <li>Guest work carries over</li>
-            </ul>
           </div>
         </section>
       ) : null}
