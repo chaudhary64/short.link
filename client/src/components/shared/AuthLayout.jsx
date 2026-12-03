@@ -9,9 +9,6 @@ const AuthLayout = () => {
           <Logo className="auth-brand-logo" />
           <span>short.link</span>
         </Link>
-        <Link to="/" className="auth-top-link">
-          Back to home
-        </Link>
       </header>
 
       <main className="auth-main">

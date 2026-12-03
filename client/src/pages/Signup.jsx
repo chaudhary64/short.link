@@ -21,7 +21,6 @@ const Signup = () => {
   const { setUserInfo } = useUserActions();
   const toast = useToast();
 
-  const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -34,12 +33,8 @@ const Signup = () => {
   const nameRef = useRef(null);
 
   useEffect(() => {
-    if (step === 1) {
-      emailRef.current?.focus();
-    } else {
-      nameRef.current?.focus();
-    }
-  }, [step]);
+    emailRef.current?.focus();
+  }, []);
 
   const tryConvertGuestLink = async () => {
     try {
@@ -123,10 +118,11 @@ const Signup = () => {
     },
   });
 
-  const handleNextStep = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast.warning("Invalid email", "Please enter a valid email address.");
+      emailRef.current?.focus();
       return;
     }
     if (password !== confirmPassword) {
@@ -143,13 +139,11 @@ const Signup = () => {
       );
       return;
     }
-    setStep(2);
-  };
-
-  const handleBack = () => setStep(1);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
+    if (!name.trim()) {
+      toast.warning("Name required", "Please enter your full name.");
+      nameRef.current?.focus();
+      return;
+    }
     signupMutation.mutate({
       name,
       email,
@@ -169,161 +163,139 @@ const Signup = () => {
       className="auth-card"
     >
       <header className="auth-head">
-        <p className="auth-progress">Step {step} of 2</p>
-        <h1 className="auth-title">
-          {step === 1 ? "Create your account" : "What should we call you?"}
-        </h1>
-        <p className="auth-sub">
-          {step === 1
-            ? "Free to use. Your links, analytics and QR codes in one place."
-            : "This name appears on the links and reports you create."}
-        </p>
+        <p className="auth-kicker">Get started</p>
+        <h1 className="auth-title">Create your account</h1>
+        <p className="auth-sub">Free to use. No card.</p>
       </header>
 
-      {step === 1 && (
-        <div className="auth-methods">
-          <button
-            type="button"
-            onClick={() => loginWithGoogle()}
-            disabled={pending}
-            className="auth-social"
-          >
-            {googleSignupMutation.isPending ? (
-              <Spinner size={16} />
-            ) : (
-              <GoogleIcon />
-            )}
-            {googleSignupMutation.isPending
-              ? "Connecting…"
-              : "Continue with Google"}
-          </button>
+      <div className="auth-methods">
+        <button
+          type="button"
+          onClick={() => loginWithGoogle()}
+          disabled={pending}
+          className="auth-social"
+        >
+          {googleSignupMutation.isPending ? (
+            <Spinner size={16} />
+          ) : (
+            <GoogleIcon />
+          )}
+          {googleSignupMutation.isPending
+            ? "Connecting…"
+            : "Continue with Google"}
+        </button>
 
-          <div className="auth-or">or</div>
+        <div className="auth-or">or</div>
 
-          <form onSubmit={handleNextStep} className="auth-form" noValidate>
-            <div className="g-field">
-              <label htmlFor="signup-email" className="g-flabel">
-                Email
-              </label>
-              <input
-                id="signup-email"
-                ref={emailRef}
-                type="email"
-                required
-                name="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={pending}
-                placeholder="you@example.com"
-                className="g-input"
-              />
-            </div>
-
-            <div className="g-field">
-              <label htmlFor="signup-password" className="g-flabel">
-                Password
-              </label>
-              <div className="auth-control">
-                <input
-                  id="signup-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  name="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={pending}
-                  placeholder="At least 8 characters"
-                  className="g-input"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  className="auth-eye"
-                >
-                  {showPassword ? (
-                    <LuEyeOff className="w-4 h-4" aria-hidden />
-                  ) : (
-                    <LuEye className="w-4 h-4" aria-hidden />
-                  )}
-                </button>
-              </div>
-              <PasswordStrength password={password} />
-            </div>
-
-            <div className="g-field">
-              <label htmlFor="signup-confirm" className="g-flabel">
-                Confirm password
-              </label>
-              <div className="auth-control">
-                <input
-                  id="signup-confirm"
-                  type={showConfirmPassword ? "text" : "password"}
-                  required
-                  name="confirmPassword"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={pending}
-                  placeholder="Repeat your password"
-                  className="g-input"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  aria-label={
-                    showConfirmPassword ? "Hide password" : "Show password"
-                  }
-                  aria-pressed={showConfirmPassword}
-                  className="auth-eye"
-                >
-                  {showConfirmPassword ? (
-                    <LuEyeOff className="w-4 h-4" aria-hidden />
-                  ) : (
-                    <LuEye className="w-4 h-4" aria-hidden />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="large"
-              className="auth-submit"
-              disabled={pending}
-            >
-              Continue
-            </Button>
-          </form>
-        </div>
-      )}
-
-      {step === 2 && (
-        <form onSubmit={handleSubmit} className="auth-form">
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
           <div className="g-field">
-            <label htmlFor="signup-name" className="g-flabel">
-              Full name
+            <label htmlFor="signup-email" className="g-flabel">
+              Email
             </label>
             <input
-              id="signup-name"
-              ref={nameRef}
-              type="text"
+              id="signup-email"
+              ref={emailRef}
+              type="email"
               required
-              name="name"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               disabled={pending}
-              placeholder="Alex Doe"
+              placeholder="you@example.com"
               className="g-input"
             />
           </div>
 
           <div className="g-field">
+            <label htmlFor="signup-password" className="g-flabel">
+              Password
+            </label>
+            <div className="auth-control">
+              <input
+                id="signup-password"
+                type={showPassword ? "text" : "password"}
+                required
+                name="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={pending}
+                placeholder="At least 8 characters"
+                className="g-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="auth-eye"
+              >
+                {showPassword ? (
+                  <LuEyeOff className="w-4 h-4" aria-hidden />
+                ) : (
+                  <LuEye className="w-4 h-4" aria-hidden />
+                )}
+              </button>
+            </div>
+            <PasswordStrength password={password} />
+          </div>
+
+          <div className="g-field">
+            <label htmlFor="signup-confirm" className="g-flabel">
+              Confirm password
+            </label>
+            <div className="auth-control">
+              <input
+                id="signup-confirm"
+                type={showConfirmPassword ? "text" : "password"}
+                required
+                name="confirmPassword"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={pending}
+                placeholder="Repeat your password"
+                className="g-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+                aria-pressed={showConfirmPassword}
+                className="auth-eye"
+              >
+                {showConfirmPassword ? (
+                  <LuEyeOff className="w-4 h-4" aria-hidden />
+                ) : (
+                  <LuEye className="w-4 h-4" aria-hidden />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="auth-split">
+            <div className="g-field">
+              <label htmlFor="signup-name" className="g-flabel">
+                Full name
+              </label>
+              <input
+                id="signup-name"
+                ref={nameRef}
+                type="text"
+                required
+                name="name"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={pending}
+                placeholder="Alex Doe"
+                className="g-input"
+              />
+            </div>
+
             <SearchableSelect
               label="Gender (optional)"
               value={gender}
@@ -335,36 +307,24 @@ const Signup = () => {
                 { value: "non-binary", label: "Non-binary" },
                 { value: "unknown", label: "Prefer not to say" },
               ]}
-              placeholder="Select your gender"
+              placeholder="Select"
               searchPlaceholder="Search gender…"
               emptyText="No gender matches"
             />
           </div>
 
-          <div className="auth-actions">
-            <Button
-              type="button"
-              variant="secondary"
-              size="large"
-              onClick={handleBack}
-              disabled={pending}
-            >
-              Back
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              size="large"
-              disabled={pending}
-            >
-              {signupMutation.isPending && (
-                <Spinner size={16} />
-              )}
-              {signupMutation.isPending ? "Sending code…" : "Create account"}
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            variant="primary"
+            size="large"
+            className="auth-submit"
+            disabled={pending}
+          >
+            {signupMutation.isPending && <Spinner size={16} />}
+            {signupMutation.isPending ? "Creating account…" : "Create account"}
+          </Button>
         </form>
-      )}
+      </div>
 
       <p className="auth-switch">
         Already have an account?

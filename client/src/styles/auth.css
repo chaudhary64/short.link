@@ -2,22 +2,18 @@
    Same art direction as the landing page: white and mist grounds, deep-navy
    ink, one teal accent, soft 18–32px surfaces, mono labels and hairline rules.
 
-   The page is one decision: the brand bar, then the form in a single centred
-   column. No marketing panel competes with it.
+   The page is one decision: the brand, then the form in a single centred
+   column. No marketing panel competes with it, and no step counter stands
+   between the person and the second field.
    ------------------------------------------------------------------------ */
 
 .auth-shell {
   /* The landing palette, redeclared because marketing.css only ships with the
-     marketing routes. Values are taken from .m-shell, not guessed. */
+     marketing routes and tokens.css carries the app's red accent. Values are
+     taken from .m-shell, not guessed. */
   --font-sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14.5px;
-  --text-md: 16px;
-  --text-lg: 18px;
 
   --m-navy: #0b3647;
   --m-navy-2: #0f4357;
@@ -76,16 +72,14 @@ body:has(.auth-shell) {
   pointer-events: none;
 }
 
-/* ── Top bar ───────────────────────────────────────────────────────────── */
+/* ── Brand ─────────────────────────────────────────────────────────────── */
 
-/* The landing bar's 1240px column. This bar has no background or rule of its
-   own, so the container sits on the header rather than an inner row. */
+/* The landing bar's 1240px column, so the two wordmarks start at the same x.
+   The bar carries the brand and nothing else. */
 .auth-top {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   width: 100%;
   max-width: 1240px;
   height: var(--auth-nav-h);
@@ -97,19 +91,15 @@ body:has(.auth-shell) {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  /* Same 9px hit-area padding and negative margin as the landing brand. */
+  padding: 9px;
+  margin: -9px 0 -9px -9px;
   color: var(--ink);
-  font-size: var(--text-md);
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.03em;
   text-decoration: none;
   white-space: nowrap;
-}
-
-/* Same 9px hit-area padding and negative margin as the landing brand, so the
-   two marks start at the same x. */
-.auth-top .auth-brand {
-  padding: 9px;
-  margin: -9px 0 -9px -9px;
 }
 
 .auth-brand-logo {
@@ -120,21 +110,6 @@ body:has(.auth-shell) {
   border-radius: 7px;
 }
 
-.auth-top-link {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-  text-decoration: none;
-  transition: color var(--dur-2) var(--ease-out);
-}
-
-.auth-top-link:hover {
-  color: var(--accent-ink);
-}
-
 /* ── Page ──────────────────────────────────────────────────────────────── */
 
 .auth-main {
@@ -143,8 +118,7 @@ body:has(.auth-shell) {
   align-items: center;
   justify-content: center;
   min-height: calc(100dvh - var(--auth-nav-h));
-  padding: clamp(32px, 4.5vw, 64px) clamp(20px, 4vw, 40px)
-    clamp(40px, 6vw, 88px);
+  padding: clamp(28px, 3.5vw, 44px) clamp(20px, 4vw, 40px);
 }
 
 /* ── Form column ───────────────────────────────────────────────────────── */
@@ -152,7 +126,7 @@ body:has(.auth-shell) {
 .auth-card {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   width: 100%;
   max-width: 420px;
   margin-inline: auto;
@@ -163,11 +137,10 @@ body:has(.auth-shell) {
 .auth-head {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.auth-kicker,
-.auth-progress {
+.auth-kicker {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -182,10 +155,10 @@ body:has(.auth-shell) {
 
 .auth-title {
   margin: 0;
-  font-size: clamp(30px, 3.2vw, 40px);
+  font-size: clamp(28px, 3vw, 34px);
   font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -222,6 +195,14 @@ body:has(.auth-shell) {
   gap: 8px;
 }
 
+/* Name and the optional gender picker share one row where there is width for
+   it, so the column reads as four field rows instead of five. */
+.auth-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
 /* Labels are the mono caps the landing page uses for every annotation, not
    sentence-case form labels. */
 .auth-form .g-flabel,
@@ -238,7 +219,8 @@ body:has(.auth-shell) {
 
 /* ── Inputs ────────────────────────────────────────────────────────────── */
 
-.auth-form .g-input {
+.auth-form .g-input,
+.auth-form .g-select {
   width: 100%;
   height: 48px;
   padding: 0 14px;
@@ -257,11 +239,17 @@ body:has(.auth-shell) {
   opacity: 1;
 }
 
-.auth-form .g-input:hover {
+.auth-form .g-select {
+  padding-right: 36px;
+}
+
+.auth-form .g-input:hover,
+.auth-form .g-select:hover {
   border-color: var(--line-strong);
 }
 
-.auth-form .g-input:focus {
+.auth-form .g-input:focus,
+.auth-form .g-select:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
@@ -272,7 +260,8 @@ body:has(.auth-shell) {
   border-color: var(--danger);
 }
 
-.auth-form .g-input:disabled {
+.auth-form .g-input:disabled,
+.auth-form .g-select:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -326,30 +315,6 @@ body:has(.auth-shell) {
   background: var(--surface-3);
 }
 
-/* The gender picker reads as one more field, not a dashboard control. */
-.auth-form .g-select {
-  height: 48px;
-  padding: 0 14px;
-  padding-right: 36px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  font-size: 15px;
-  color: var(--ink);
-  transition: border-color var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out);
-}
-
-.auth-form .g-select:hover {
-  border-color: var(--line-strong);
-}
-
-.auth-form .g-select:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
-}
-
 .auth-form .g-chip {
   border: 0;
   background: none;
@@ -361,12 +326,12 @@ body:has(.auth-shell) {
 
 /* ── Buttons ───────────────────────────────────────────────────────────── */
 
-.auth-card .auth-submit,
-.auth-card .auth-actions .g-btn-common:not(.g-btn-line) {
+.auth-card .auth-submit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  width: 100%;
   height: 48px;
   padding: 0 20px;
   border: 1px solid var(--m-navy);
@@ -377,71 +342,31 @@ body:has(.auth-shell) {
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.005em;
-  text-transform: none;
   cursor: pointer;
   transition: background var(--dur-2) var(--ease-out),
     border-color var(--dur-2) var(--ease-out),
     opacity var(--dur-2) var(--ease-out);
 }
 
-.auth-card .auth-submit {
-  width: 100%;
-}
-
-.auth-card .auth-submit:hover:not(:disabled),
-.auth-card .auth-actions .g-btn-common:not(.g-btn-line):hover:not(:disabled) {
+.auth-card .auth-submit:hover:not(:disabled) {
   background: var(--m-navy-2);
   border-color: var(--m-navy-2);
 }
 
-.auth-card .auth-submit:active:not(:disabled),
-.auth-card .auth-actions .g-btn-common:active:not(:disabled) {
+.auth-card .auth-submit:active:not(:disabled) {
   transform: none;
 }
 
 .auth-card .auth-submit:focus-visible,
-.auth-card .auth-actions .g-btn-common:focus-visible,
 .auth-social:focus-visible,
 .auth-eye:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.auth-card .auth-submit:disabled,
-.auth-card .auth-actions .g-btn-common:disabled {
+.auth-card .auth-submit:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.auth-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.auth-card .auth-actions .g-btn-common {
-  flex: 1;
-  width: auto;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: var(--r-md);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  text-transform: none;
-}
-
-.auth-card .auth-actions .g-btn-line {
-  background: transparent;
-  border: 1px solid var(--line-2);
-  color: var(--ink);
-}
-
-.auth-card .auth-actions .g-btn-line:hover:not(:disabled) {
-  background: var(--surface-3);
-  border-color: var(--line-strong);
-  color: var(--ink);
 }
 
 /* ── Google / SSO ──────────────────────────────────────────────────────── */
@@ -497,6 +422,7 @@ body:has(.auth-shell) {
 
 /* ── Links and footer line ─────────────────────────────────────────────── */
 
+/* The password label and its "Forgot password?" link share one row. */
 .auth-row {
   display: flex;
   align-items: center;
@@ -504,20 +430,33 @@ body:has(.auth-shell) {
   gap: 12px;
 }
 
+/* Also used as an inline <button> for "Send a new code", so the anchor
+   resets are part of the base rule. */
 .auth-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
+  cursor: pointer;
   transition: color var(--dur-2) var(--ease-out),
     text-decoration-color var(--dur-2) var(--ease-out);
 }
 
-.auth-link:hover {
+.auth-link:hover:not(:disabled) {
   color: var(--accent-ink);
   text-decoration-color: var(--accent);
+}
+
+.auth-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .auth-link-sm {
@@ -527,7 +466,7 @@ body:has(.auth-shell) {
   text-decoration: none;
 }
 
-.auth-link-sm:hover {
+.auth-link-sm:hover:not(:disabled) {
   color: var(--accent-ink);
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -552,6 +491,20 @@ body:has(.auth-shell) {
   line-height: 1.55;
   color: var(--ink-4);
   text-align: center;
+}
+
+/* The resend control lives inside the note, so it has to carry the link
+   affordance the surrounding gray text doesn't. */
+.auth-note .auth-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 2px;
+}
+
+.auth-note .auth-link:hover:not(:disabled) {
+  color: var(--accent-ink);
+  text-decoration-color: var(--accent);
 }
 
 /* ── Email verification ────────────────────────────────────────────────── */
@@ -623,24 +576,23 @@ body:has(.auth-shell) {
   }
 
   .auth-main {
-    padding-top: clamp(28px, 6vw, 48px);
-    padding-bottom: clamp(32px, 8vw, 56px);
+    padding-block: clamp(20px, 5vw, 40px);
   }
+}
 
+@media (max-width: 560px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 480px) {
   .auth-main {
-    align-items: flex-start;
     padding-inline: 20px;
   }
 
   .auth-card {
-    gap: 24px;
-  }
-
-  .auth-title {
-    font-size: 30px;
+    gap: 20px;
   }
 
   .auth-form .g-input,

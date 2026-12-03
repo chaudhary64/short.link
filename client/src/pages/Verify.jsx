@@ -2,7 +2,6 @@ import Spinner from "../components/ui/Spinner.jsx";
 import { Link, useNavigate, useSearchParams, Navigate } from "react-router";
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
-import { LuRotateCw } from "react-icons/lu";
 import Button from "../components/ui/Button";
 import { VerifyOtp, resendVerificationCode } from "../api/auth";
 import { convertGuestLink } from "../api/links";
@@ -204,11 +203,6 @@ const Verify = () => {
           ))}
         </div>
 
-        <p className="auth-note">
-          The code expires in 10 minutes. Check your spam folder if it
-          hasn&apos;t arrived.
-        </p>
-
         <Button
           type="submit"
           variant="primary"
@@ -221,23 +215,19 @@ const Verify = () => {
           )}
           {verifyOtpMutation.isPending ? "Verifying…" : "Verify account"}
         </Button>
+
+        <p className="auth-note">
+          The code expires in 10 minutes. Didn&apos;t get it?{" "}
+          <button
+            type="button"
+            onClick={handleResendOtp}
+            disabled={busy}
+            className="auth-link auth-link-sm"
+          >
+            {resendMutation.isPending ? "Sending…" : "Send a new code"}
+          </button>
+        </p>
       </form>
-
-      <div className="auth-or">or</div>
-
-      <button
-        type="button"
-        onClick={handleResendOtp}
-        disabled={busy}
-        className="auth-social"
-      >
-        {resendMutation.isPending ? (
-          <Spinner size={16} />
-        ) : (
-          <LuRotateCw className="w-4 h-4" aria-hidden />
-        )}
-        {resendMutation.isPending ? "Sending…" : "Send a new code"}
-      </button>
 
       <p className="auth-switch">
         Wrong email?
