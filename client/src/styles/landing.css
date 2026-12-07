@@ -6,7 +6,7 @@
    • One container: 1240px, 20 / 32 / 48 padding.
    • Type: Geist 500 for display, Geist Mono 11px uppercase .2em for labels.
    • Surfaces: paper, 1px hairlines, three shadows maximum.
-   • Accent (red) is scarce: progress bar, one underline, selected states.
+   • Accent (red) is scarce: one underline, selected states, the step ring.
    • Every "screenshot" is DOM, never an image.
    Prefixed .l- so it can never leak into the app or the auth screens.
    ========================================================================== */
@@ -283,8 +283,6 @@
   opacity: 0.6;
   cursor: progress;
 }
-.l-btn:hover .l-arrow svg:first-child,
-.l-btn:hover .l-arrow svg:last-child,
 .l-text-link {
   display: inline-flex;
   align-items: center;
@@ -1699,10 +1697,6 @@
   border-radius: 999px;
   background: var(--success);
 }
-
-/* ── Scroll progress ────────────────────────────────────────────────────── */
-/* The 2px accent bar that tracked page scroll is gone: the request was to take
-   it off the page, and nothing else used .l-progress. */
 
 .l-hero-actions {
   display: flex;

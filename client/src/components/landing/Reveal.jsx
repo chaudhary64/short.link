@@ -78,7 +78,6 @@ export default function Reveal({
   children,
   className = "",
   delay = 0,
-  stagger = STAGGER * 1000,
   mount = false,
   id,
   ...rest
@@ -147,7 +146,7 @@ export default function Reveal({
                     transition={{
                       duration: RISE,
                       ease: EASE,
-                      delay: (delay + (lineOf[index] ?? 0) * stagger) / 1000,
+                      delay: (delay + (lineOf[index] ?? 0) * STAGGER * 1000) / 1000,
                     }}
                   >
                     {chunk}
@@ -192,7 +191,7 @@ export default function Reveal({
  * the same whether the strip holds six items or sixteen, and it survives a
  * resize. The second group is hidden from assistive tech.
  */
-export function Marquee({ items, label, renderItem }) {
+export function Marquee({ items, label }) {
   const reduceMotion = useReducedMotion();
   const trackRef = useRef(null);
   const x = useMotionValue(0);
@@ -263,7 +262,7 @@ export function Marquee({ items, label, renderItem }) {
               <div className="l-marquee-set" key={setIndex} aria-hidden={setIndex > 0 ? "true" : undefined}>
                 {items.map((item, index) => (
                   <span className="l-strip-item" key={`${setIndex}-${item}-${index}`}>
-                    {renderItem ? renderItem(item, index) : item}
+                    {item}
                   </span>
                 ))}
               </div>
