@@ -3,8 +3,6 @@ import QRCode from "react-qr-code";
 import {
   LuArrowRight,
   LuCheck,
-  LuCircleCheck,
-  LuClock,
   LuCopy,
   LuGlobe,
   LuLink,
@@ -15,10 +13,6 @@ import {
   LuSmartphone,
   LuTablet,
 } from "react-icons/lu";
-import { shortLinkUrl } from "../../config/urls";
-
-const SAMPLE = "https://example.com/spring-campaign?utm=newsletter";
-
 /* Chart values for the analytics preview. Sample data, labelled as such. */
 const BARS = [32, 44, 38, 52, 47, 58, 51, 64, 60, 72, 66, 79, 74, 86, 80, 92];
 
@@ -189,183 +183,6 @@ export function BioVignette() {
             </div>
           ))}
         </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── Pinned three-step demos ───────────────────────────────────────────── */
-
-export function CreateDemo({ code = "x7k2" }) {
-  return (
-    <div className="l-step-pane">
-      <Chrome url="short.link — guest" tag="No account" />
-      <div className="l-demo-body">
-        <p className="l-kicker">Paste a long address</p>
-        <div className="l-field-row" style={{ marginTop: 7 }}>
-          <LuLink size={13} aria-hidden />
-          <span className="l-mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {SAMPLE}
-          </span>
-        </div>
-        <div style={{ marginTop: 8, display: "flex", gap: 8, alignItems: "center" }}>
-          <span className="l-btn l-btn--sm" style={{ pointerEvents: "none" }}>
-            Shorten link
-            <LuArrowRight size={13} aria-hidden />
-          </span>
-          <span className="l-small" style={{ fontSize: 11.5 }}>
-            One guest link per browser
-          </span>
-        </div>
-
-        <div className="l-step-result">
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span className="l-kicker">Live now</span>
-            <span className="l-tag l-tag--warn" style={{ marginLeft: "auto" }}>
-              <LuClock size={10} aria-hidden /> 24 h
-            </span>
-          </div>
-          <div className="l-step-result-code" style={{ marginTop: 6 }}>
-            {shortLinkUrl(code)}
-            <LuCopy size={13} style={{ color: "var(--ink-4)" }} aria-hidden />
-          </div>
-          <div className="l-step-result-foot">
-            <span>
-              <LuCheck size={11} aria-hidden /> created without an account
-            </span>
-            <span style={{ marginLeft: "auto", color: "var(--ink-4)" }}>302 · single hop</span>
-          </div>
-        </div>
-
-        <div className="l-step-facts">
-          <div>
-            <b>24 h</b>
-            <span>guest lifetime</span>
-          </div>
-          <div>
-            <b>1</b>
-            <span>guest link per browser</span>
-          </div>
-          <div>
-            <b>0</b>
-            <span>cards or confirmations</span>
-          </div>
-        </div>
-        <p className="l-small" style={{ marginTop: 10 }}>
-          Expires in 24 hours unless you keep it. Signing up in this browser converts the same code.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function ShareDemo() {
-  return (
-    <div className="l-step-pane">
-      <Chrome url="short.link/x7k2 — share" tag="Print & post" />
-      <div className="l-demo-body">
-        <div style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: 12, alignItems: "start" }}>
-          <div className="l-qr">
-            <QRCode value="https://short.link/x7k2" size={92} fgColor="#191810" bgColor="#ffffff" />
-          </div>
-          <div style={{ display: "grid", gap: 8 }}>
-            <p className="l-kicker">Same code, every surface</p>
-            {[
-              ["Printed menu", "short.link/menu"],
-              ["Poster", "short.link/park"],
-              ["Email footer", "short.link/x7k2"],
-            ].map(([where, code]) => (
-              <div key={where} className="l-field-row" style={{ height: 34 }}>
-                <span style={{ fontSize: 12 }}>{where}</span>
-                <span className="l-mono" style={{ marginLeft: "auto", fontSize: 11 }}>
-                  {code}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="l-print-sheet" style={{ marginTop: 12 }}>
-          <b>Scans land on the same link</b>
-          <span className="l-mono">PNG · any size · no expiry on account links</span>
-        </div>
-
-        <div className="l-step-facts">
-          <div>
-            <b>PNG</b>
-            <span>downloaded QR</span>
-          </div>
-          <div>
-            <b>302</b>
-            <span>per scan</span>
-          </div>
-          <div>
-            <b id="share-yes">Yes</b>
-            <span>one code, all surfaces</span>
-          </div>
-        </div>
-        <div className="l-step-result-foot">
-          <span>
-            <LuQrCode size={11} aria-hidden /> QR generated in the browser
-          </span>
-          <span style={{ marginLeft: "auto", color: "var(--ink-4)" }}>same destination, same history</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function ConvertDemo() {
-  return (
-    <div className="l-step-pane">
-      <Chrome url="short.link — account" tag="Kept" />
-      <div className="l-demo-body">
-        <p className="l-kicker">Guest link → account link</p>
-        <div className="l-convert" style={{ marginTop: 8 }}>
-          <div className="l-convert-row">
-            <LuClock size={13} aria-hidden />
-            Guest link <span className="l-mono">x7k2</span>
-            <span className="l-tag l-tag--warn">24 h</span>
-          </div>
-          <div className="l-convert-row">
-            <LuCircleCheck size={13} aria-hidden style={{ color: "var(--success)" }} />
-            Account link <span className="l-mono">x7k2</span>
-            <span className="l-tag l-tag--ok">No expiry</span>
-          </div>
-          <div className="l-convert-row">
-            <LuRefreshCw size={13} aria-hidden />
-            Clicks migrated <span className="l-mono">41</span>
-            <span className="l-tag l-tag--soft">Same history</span>
-          </div>
-        </div>
-
-        <div className="l-step-result" style={{ marginTop: 12 }}>
-          <div className="l-kicker">What changes</div>
-          <div className="l-step-result-foot" style={{ borderTop: 0, paddingTop: 6, marginTop: 4 }}>
-            <span>same short code</span>
-            <span>same destination</span>
-            <span>links no longer expire</span>
-          </div>
-        </div>
-
-        <div className="l-step-facts">
-          <div>
-            <b>0</b>
-            <span>codes to reprint</span>
-          </div>
-          <div>
-            <b>&infin;</b>
-            <span>account link life</span>
-          </div>
-          <div>
-            <b>Same</b>
-            <span>click history</span>
-          </div>
-        </div>
-        <p className="l-small" style={{ marginTop: 10 }}>
-          Conversion happens on signup, verify or login in the same browser. If the guest link has already expired,
-          there is nothing to keep.
-        </p>
       </div>
     </div>
   );

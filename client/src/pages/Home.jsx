@@ -263,7 +263,6 @@ const Home = () => {
     }
   };
 
-  const code = createdLink?.short_code || "x7k2";
 
   return (
     <div className="l-page">
@@ -422,7 +421,7 @@ const Home = () => {
 
       <GapSection />
 
-      <StepsSection code={code} />
+      <StepsSection />
 
       {/* ── One hop ──────────────────────────────────────────────────── */}
       <section className="l-section l-section--hair" id="hop" aria-labelledby="hop-title">

@@ -855,6 +855,270 @@
   color: var(--ink);
 }
 
+/* ── Guest bento (the pinned steps section) ─────────────────────────────── */
+/* One set, not five demos side by side: a hero window, two numbers, a diagram
+   and a statement, alternating so no two neighbours are the same kind. Shared
+   radius, gap and padding; the variety is inside the tiles, and only the hero
+   carries window chrome. The tile that owns the step the reader has reached
+   takes the accent border. */
+.l-guest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  --l-guest-pad: 18px;
+}
+.l-guest-tile {
+  position: relative;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: var(--l-guest-pad);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--l-shadow-row);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.l-guest-tile[data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.l-guest-hero {
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+  padding-bottom: 0;
+  box-shadow: var(--l-shadow-panel);
+}
+.l-guest-statement {
+  grid-column: 1 / span 2;
+}
+.l-guest-value {
+  margin: 0;
+  font-size: clamp(2.1rem, 3.4vw, 2.9rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.l-guest-value span {
+  margin-left: 3px;
+  font-size: 0.46em;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+}
+.l-guest-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+/* The hero window: the only chrome in the set, bled to the tile's side edges. */
+.l-guest-window {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0 calc(var(--l-guest-pad) * -1);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.l-guest-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.l-guest-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.l-guest-chip {
+  padding: 2px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.l-guest-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.l-guest-field-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.l-guest-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 1px 1px rgba(25, 24, 16, 0.03);
+}
+.l-guest-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.l-guest-submit {
+  flex: none;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.l-guest-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line-2);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s var(--l-ease), transform 0.35s var(--l-ease);
+}
+.l-guest-result[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+.l-guest-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.l-guest-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.l-guest-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--success);
+}
+.l-guest-note {
+  font-size: 11px;
+  color: var(--ink-4);
+}
+.l-guest-note::before {
+  content: "·";
+  margin-right: 7px;
+  color: var(--ink-4);
+}
+
+/* Diagram: a code, the hop, a destination. */
+.l-guest-hop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--ink-4);
+}
+.l-guest-hop svg {
+  flex: none;
+  width: 14px;
+  height: 18px;
+  margin-left: 9px;
+}
+.l-guest-node {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.l-guest-node--dest {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+.l-guest-claim {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.l-guest-sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1023px) {
+  .l-guest {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .l-guest-hero,
+  .l-guest-statement {
+    grid-column: 1 / span 2;
+  }
+  .l-guest-hero {
+    grid-row: auto;
+  }
+  /* The last number spans the pair so the final row has no hole in it. */
+  .l-guest > :last-child {
+    grid-column: 1 / span 2;
+  }
+}
+@media (max-width: 559px) {
+  .l-guest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .l-guest-hero,
+  .l-guest-statement,
+  .l-guest > :last-child {
+    grid-column: 1;
+  }
+}
+
 /* ── Step rail (pinned) ─────────────────────────────────────────────────── */
 .l-steps {
   position: relative;

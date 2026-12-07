@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import Reveal from "./Reveal";
 import { scrollToY } from "../marketing/scroll";
-import { ConvertDemo, CreateDemo, ShareDemo } from "./Demos";
+import GuestBento from "./GuestBento";
 
 const STEPS = [
   {
@@ -19,8 +19,6 @@ const STEPS = [
   },
 ];
 
-const DEMOS = [CreateDemo, ShareDemo, ConvertDemo];
-
 /**
  * The pinned "try, then keep" section.
  *
@@ -29,7 +27,7 @@ const DEMOS = [CreateDemo, ShareDemo, ConvertDemo];
  * panel and three tabs, not the twelve thousand pixels below it. The ring's fill
  * is a transform off stepsProgress, so it tracks the scrollbar without state.
  */
-export default function StepsSection({ code }) {
+export default function StepsSection() {
   const ref = useRef(null);
   const [step, setStep] = useState(0);
 
@@ -56,8 +54,6 @@ export default function StepsSection({ code }) {
     window.addEventListener("resize", read);
     return () => window.removeEventListener("resize", read);
   }, [apply, scrollYProgress]);
-
-  const StepDemo = DEMOS[step];
 
   return (
     <section className="l-steps" id="steps" ref={ref} aria-labelledby="steps-title">
@@ -116,10 +112,8 @@ export default function StepsSection({ code }) {
             </div>
 
             <div className="l-steps-demo">
-              <div className="l-panel l-step-panel" key={step}>
-                <StepDemo code={code} />
-              </div>
-              <p className="l-small" style={{ marginTop: 12 }}>
+              <GuestBento step={step} />
+              <p className="l-small" style={{ marginTop: 14 }}>
                 Guest links live in this browser for 24 hours. Everything else needs an account — free, with no
                 monthly cap.
               </p>
