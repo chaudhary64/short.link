@@ -1701,15 +1701,8 @@
 }
 
 /* ── Scroll progress ────────────────────────────────────────────────────── */
-.l-progress {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 60;
-  height: 2px;
-  background: var(--accent);
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
+/* The 2px accent bar that tracked page scroll is gone: the request was to take
+   it off the page, and nothing else used .l-progress. */
 
 .l-hero-actions {
   display: flex;

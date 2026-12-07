@@ -2,7 +2,7 @@ import Spinner from "../components/ui/Spinner.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
-import { animate, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { animate, motion, useReducedMotion } from "motion/react";
 import { LuArrowRight, LuCheck, LuCopy, LuPlus } from "react-icons/lu";
 import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
@@ -151,14 +151,8 @@ const Home = () => {
   const gapRef = useRef(null);
   const stepsRef = useRef(null);
 
-  /* Page-scroll progress for the 2px bar; the spring replaces the linear
-     transition the bar used to carry in CSS. */
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 320,
-    damping: 40,
-    restDelta: 0.001,
-  });
+  /* Page-scroll progress for the 2px bar lived here; the bar is gone, so
+     nothing on the page reads document scroll position other than the nav. */
 
   /* The landing page owns its own nav behaviour: the fixed-bar class comes from
      MarketingLayout, this effect hides the bar on scroll-down and slides it
@@ -327,7 +321,6 @@ const Home = () => {
 
   return (
     <div className="l-page">
-      <motion.div className="l-progress" aria-hidden="true" style={{ scaleX: progress }} />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="l-hero" id="shorten">
