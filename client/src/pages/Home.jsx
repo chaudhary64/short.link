@@ -1,8 +1,8 @@
 import Spinner from "../components/ui/Spinner.jsx";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
-import { animate, motion, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { LuArrowRight, LuCheck, LuCopy, LuPlus } from "react-icons/lu";
 import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
@@ -144,15 +144,32 @@ const Home = () => {
   const lenis = useLenis();
   const [hasGuestLink, setHasGuestLink] = useState(readLiveGuestLink);
   const [openFaq, setOpenFaq] = useState(null);
-  const [gapStep, setGapStep] = useState(0);
+  /* Only the crossings are state. The continuous progress stays a motion value,
+     so a scroll frame writes a transform and never re-renders this tree. */
+  const [gapStage, setGapStage] = useState(0);
+  const [gapCount, setGapCount] = useState(0);
   const [step, setStep] = useState(0);
-  const [stepProgress, setStepProgress] = useState(0);
   const urlRef = useRef(null);
   const gapRef = useRef(null);
   const stepsRef = useRef(null);
 
-  /* Page-scroll progress for the 2px bar lived here; the bar is gone, so
-     nothing on the page reads document scroll position other than the nav. */
+  /* Both pinned sections report their own progress. useScroll measures them on
+     the browser's ScrollTimeline where it can, so this costs no scroll listener
+     and no per-frame React work. */
+  const { scrollYProgress: gapProgress } = useScroll({
+    target: gapRef,
+    offset: ["start start", "end end"],
+  });
+  const { scrollYProgress: stepsProgress } = useScroll({
+    target: stepsRef,
+    offset: ["start start", "end end"],
+  });
+
+  /* The ring fills across the step that is running, straight from scroll. */
+  const ringOffset = useTransform(stepsProgress, (p) => {
+    const fill = Math.min(1, (p * 3) % 1);
+    return 50.265 - fill * 50.265;
+  });
 
   /* The landing page owns its own nav behaviour: the fixed-bar class comes from
      MarketingLayout, this effect hides the bar on scroll-down and slides it
@@ -165,6 +182,7 @@ const Home = () => {
     const nav = document.querySelector(".m-nav");
     let last = window.scrollY;
     let hidden = false;
+    let scrolled = null;
 
     const slide = (next) => {
       if (!nav || next === hidden) return;
@@ -177,7 +195,13 @@ const Home = () => {
 
     const onScroll = () => {
       const y = window.scrollY;
-      if (nav) nav.dataset.scrolled = y > 12 ? "true" : "false";
+      /* Written only when it flips: the attribute drives a backdrop-filter, and
+         rewriting it on every scroll event invalidates style for the bar. */
+      const nextScrolled = y > 12;
+      if (nav && nextScrolled !== scrolled) {
+        scrolled = nextScrolled;
+        nav.dataset.scrolled = String(nextScrolled);
+      }
       slide(y > 160 && y > last);
       last = y;
     };
@@ -192,34 +216,37 @@ const Home = () => {
     };
   }, [reduceMotion]);
 
-  /* Pinned sections report their own progress. */
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const progressOf = (el) => {
-        if (!el) return 0;
-        const rect = el.getBoundingClientRect();
-        const total = rect.height - window.innerHeight;
-        return total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
-      };
-      setGapStep(window.innerWidth < 1024 ? 1 : progressOf(gapRef.current));
-      const p = progressOf(stepsRef.current);
-      setStepProgress(p);
-      setStep(Math.min(2, Math.floor(p * 3 + 0.0001)));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(frame);
-    };
+  /* Pinned sections drive four vignettes, a counter and a step index. Each of
+     those is an integer, so it becomes state only when it crosses: nine renders
+     across the whole page instead of one per scroll frame. A motion value only
+     reports a change, so the first read is applied by hand - a reload partway
+     down the page, or a narrow window where the gap section is not pinned at
+     all, must not sit at the value it was born with. */
+  const applyGapProgress = useCallback((p) => {
+    const g = window.innerWidth < 1024 ? 1 : p;
+    const nextStage = [0.02, 0.08, 0.14, 0.2].filter((t) => g >= t).length;
+    const nextCount = Math.min(3, Math.floor(g * 4.2));
+    setGapStage((prev) => (prev === nextStage ? prev : nextStage));
+    setGapCount((prev) => (prev === nextCount ? prev : nextCount));
   }, []);
+
+  const applyStepsProgress = useCallback((p) => {
+    const nextStep = Math.min(2, Math.floor(p * 3 + 0.0001));
+    setStep((prev) => (prev === nextStep ? prev : nextStep));
+  }, []);
+
+  useMotionValueEvent(gapProgress, "change", applyGapProgress);
+  useMotionValueEvent(stepsProgress, "change", applyStepsProgress);
+
+  useEffect(() => {
+    const read = () => {
+      applyGapProgress(gapProgress.get());
+      applyStepsProgress(stepsProgress.get());
+    };
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, [applyGapProgress, applyStepsProgress, gapProgress, stepsProgress]);
 
   /* Anchor links from the nav and the footer. */
   useEffect(() => {
@@ -312,8 +339,6 @@ const Home = () => {
       toast.error("Copy failed", "Could not copy to clipboard.");
     }
   };
-
-  const gapShown = (threshold) => gapStep >= threshold;
 
   const code = createdLink?.short_code || "x7k2";
   const Demos = [CreateDemo, ShareDemo, ConvertDemo];
@@ -495,7 +520,7 @@ const Home = () => {
                   <b>short.link/launch</b>
                   <span>·</span>
                   <span>destinations</span>
-                  <b>{["1", "2", "3", "4"][Math.min(3, Math.floor(gapStep * 4.2))]}</b>
+                  <b>{["1", "2", "3", "4"][gapCount]}</b>
                 </div>
                 <p className="l-small" style={{ marginTop: 14, maxWidth: "30ch" }}>
                   Four places the same code has lived. The destination changed each time; nothing was reprinted.
@@ -503,30 +528,30 @@ const Home = () => {
               </div>
 
               <div className="l-gap-cards">
-                {[
-                  { shown: gapShown(0.02), node: <MenuVignette /> },
-                  { shown: gapShown(0.08), node: <PosterVignette /> },
-                  { shown: gapShown(0.14), node: <ReceiptVignette /> },
-                  { shown: gapShown(0.2), node: <BioVignette /> },
-                ].map((item, i) => (
-                  <motion.div
-                    className="l-gap-vignette"
-                    key={i}
-                    initial={false}
-                    animate={{
-                      opacity: item.shown ? 1 : 0,
-                      y: item.shown ? 0 : ENTER_Y,
-                      scale: item.shown ? 1 : 0.98,
-                    }}
-                    transition={{
-                      duration: PANEL,
-                      ease: EASE,
-                      delay: item.shown ? (i % 2) * STAGGER : 0,
-                    }}
-                  >
-                    {item.node}
-                  </motion.div>
-                ))}
+                {[<MenuVignette key="menu" />, <PosterVignette key="poster" />, <ReceiptVignette key="receipt" />, <BioVignette key="bio" />].map(
+                  (node, i) => {
+                    const shown = i < gapStage;
+                    return (
+                      <motion.div
+                        className="l-gap-vignette"
+                        key={i}
+                        initial={false}
+                        animate={{
+                          opacity: shown ? 1 : 0,
+                          y: shown ? 0 : ENTER_Y,
+                          scale: shown ? 1 : 0.98,
+                        }}
+                        transition={{
+                          duration: PANEL,
+                          ease: EASE,
+                          delay: shown ? (i % 2) * STAGGER : 0,
+                        }}
+                      >
+                        {node}
+                      </motion.div>
+                    );
+                  },
+                )}
               </div>
             </div>
           </div>
@@ -548,7 +573,6 @@ const Home = () => {
                 />
                 <div className="l-tablist" role="tablist" aria-label="Three steps" aria-orientation="vertical">
                   {STEPS.map((item, i) => {
-                    const ring = i < step ? 1 : i === step ? Math.min(1, (stepProgress * 3) % 1) : 0;
                     return (
                       <button
                         key={item.title}
@@ -579,8 +603,9 @@ const Home = () => {
                                 cy="10"
                                 r="8"
                                 strokeDasharray="50.265"
-                                animate={{ strokeDashoffset: 50.265 - ring * 50.265 }}
-                                transition={{ duration: 0.35, ease: "linear" }}
+                                style={{
+                                  strokeDashoffset: i < step ? 0 : i === step ? ringOffset : 50.265,
+                                }}
                               />
                             </svg>
                           </span>

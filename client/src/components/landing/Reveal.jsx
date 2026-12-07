@@ -6,7 +6,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import { EASE, ENTER, ENTER_BLUR, ENTER_Y, MARQUEE_SPEED, RISE, STAGGER } from "./motion";
+import { EASE, ENTER, ENTER_Y, MARQUEE_SPEED, RISE, STAGGER } from "./motion";
 
 /**
  * Scroll reveal for the landing page.
@@ -18,9 +18,11 @@ import { EASE, ENTER, ENTER_BLUR, ENTER_Y, MARQUEE_SPEED, RISE, STAGGER } from "
  *
  * `mount` reveals on load rather than on scroll, for content above the fold.
  *
- * Every entrance is opacity, 12px of travel and 4px of blur over 300ms; the
- * blur is the one part the reduced-motion preference drops, because Motion's
- * reducedMotion setting only reaches transforms, never a filter.
+ * The entrance is opacity and 12px of travel and nothing else. A blur radius
+ * was tried here and dropped: changing a filter re-rasterises the element every
+ * frame, and the cost scales with the area and the square of the pixel ratio,
+ * so a full-width hero is the worst case on the page for it. Opacity and
+ * transform are the two properties a browser can composite without repainting.
  */
 const useLineIndex = (ref, enabled, content) => {
   const [lineOf, setLineOf] = useState([]);
@@ -138,34 +140,20 @@ export default function Reveal({
 
   const MotionTag = motion[Tag] ?? motion.div;
 
-  /* The filter is inline only while the entrance runs. Left behind, blur(0px)
-     keeps a backdrop root alive and the hero pill's own backdrop-filter would
-     sample nothing for the rest of the session. */
-  const clearFilter = () => {
-    if (ref.current) ref.current.style.filter = "";
-  };
-
   return (
     <MotionTag
       ref={ref}
       id={id}
       className={className}
-      initial={
-        hasWords ? false : reduceMotion ? { opacity: 0 } : { opacity: 0, y: ENTER_Y, filter: `blur(${ENTER_BLUR}px)` }
-      }
+      initial={hasWords ? false : reduceMotion ? { opacity: 0 } : { opacity: 0, y: ENTER_Y }}
       animate={
         hasWords
           ? undefined
           : reduceMotion
             ? { opacity: ready ? 1 : 0 }
-            : {
-                opacity: ready ? 1 : 0,
-                y: ready ? 0 : ENTER_Y,
-                filter: ready ? "blur(0px)" : `blur(${ENTER_BLUR}px)`,
-              }
+            : { opacity: ready ? 1 : 0, y: ready ? 0 : ENTER_Y }
       }
       transition={{ duration: ENTER, ease: EASE, delay: delay / 1000 }}
-      onAnimationComplete={hasWords || reduceMotion ? undefined : clearFilter}
       {...rest}
     >
       {hasWords ? rows : children}
@@ -189,6 +177,9 @@ export function Marquee({ items, label, renderItem }) {
   const [copies, setCopies] = useState(1);
   const [groupWidth, setGroupWidth] = useState(0);
   const [paused, setPaused] = useState(false);
+  /* The strip is one screen-height of the page, so most of the time it is off
+     screen with no reason to keep writing a transform every frame. */
+  const inView = useInView(trackRef, { margin: "120px 0px 120px 0px" });
 
   /* Each group repeats the set enough times to be wider than the window, so
      no gap can appear at the seam. */
@@ -225,7 +216,7 @@ export function Marquee({ items, label, renderItem }) {
   }, [items, copies]);
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion || paused || groupWidth <= 0) return;
+    if (reduceMotion || paused || !inView || groupWidth <= 0) return;
     /* A backgrounded tab hands back a huge delta; cap it so the strip does
        not jump a whole loop on the first frame after focus returns. */
     let next = x.get() - (Math.min(delta, 64) / 1000) * MARQUEE_SPEED;

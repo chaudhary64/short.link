@@ -11,10 +11,11 @@
 export const EASE = [0.22, 1, 0.36, 1];
 
 /* A block entering: hero chunks, a section's description, the link-ready card.
-   Opacity, 12px of travel and 4px of blur over 300ms. */
+   Opacity and 12px of travel over 300ms, and nothing else: opacity and
+   transform are the two properties that composite without a repaint, and a
+   filter would re-rasterise the block on every frame. */
 export const ENTER = 0.3;
 export const ENTER_Y = 12;
-export const ENTER_BLUR = 4;
 
 /* A card or panel entering, which is larger than a line of copy and so takes
    slightly longer. */
