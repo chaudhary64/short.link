@@ -21,6 +21,14 @@ export default function useLenis() {
       // Lenis drives its own requestAnimationFrame loop (v1.1.9+), so the page
       // never has to hand it one.
       autoRaf: true,
+      /* A fixed catch-up, not an exponential one. Lenis's default lerp of 0.1
+         leaves a long tail: a single wheel tick is still creeping a second
+         later, and every scroll-linked thing on the page - the pinned stages,
+         the reveals, the step ring - is still moving while the reader has
+         stopped. That reads as lag, not as smoothness. A duration puts a hard
+         end on it. */
+      duration: 0.65,
+      easing: (t) => 1 - (1 - t) ** 3,
       // Anchor links in the nav and the hero pill animate instead of jumping.
       anchors: true,
       // Smooth wheel scrolling is motion; honour the same preference the

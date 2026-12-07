@@ -96,8 +96,30 @@ export default function Reveal({
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     if (!mount) return undefined;
-    const timer = window.setTimeout(() => setMounted(true), 60);
-    return () => window.clearTimeout(timer);
+    /* The entrance starts on a settled frame, not on a timer: mounting the page
+       is the heaviest task it ever runs (~170ms of React on first paint), and an
+       entrance that begins in the middle of it loses its opening frames and
+       reads as a jump. Waiting for the webfonts as well means the line boxes the
+       stagger is measured from do not move under it. */
+    let first = 0;
+    let second = 0;
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) setMounted(true);
+    };
+    const afterPaint = () => {
+      first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(start);
+      });
+    };
+    const fonts = document.fonts;
+    if (fonts?.ready) fonts.ready.then(afterPaint, afterPaint);
+    else afterPaint();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
   }, [mount]);
 
   const { lineOf, measured } = useLineIndex(ref, hasWords, text);
