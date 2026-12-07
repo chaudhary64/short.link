@@ -37,22 +37,20 @@
 
 /* The nav is shared with the app's marketing shell; on this page it becomes a
    fixed bar that hides on scroll-down and turns to glass on the way up. */
+/* The slide is a Motion tween (see the nav effect in Home.jsx). What stays here
+   is the glass, which is a colour change and belongs in CSS. */
 .l-home .m-nav {
   position: fixed;
   inset: 0 0 auto 0;
   background: transparent;
   backdrop-filter: none;
   border-bottom-color: transparent;
-  transition: transform 0.5s var(--l-ease), background-color 0.4s,
-    border-color 0.4s, backdrop-filter 0.4s;
+  transition: background-color 0.4s, border-color 0.4s, backdrop-filter 0.4s;
 }
 .l-home .m-nav[data-scrolled="true"] {
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: blur(14px);
   border-bottom-color: var(--line);
-}
-.l-home .m-nav[data-hidden="true"] {
-  transform: translateY(-100%);
 }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
@@ -956,7 +954,6 @@
   stroke: var(--accent);
   stroke-width: 1.75;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.35s linear;
 }
 .l-tab-ring i {
   position: absolute;

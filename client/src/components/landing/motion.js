@@ -1,28 +1,32 @@
 /* ==========================================================================
    Landing page motion tokens
-   One curve and four durations, so the page moves as one system. Anything
-   that reveals, slides or drifts on the landing page reads its timing here —
-   the stylesheet keeps only interaction transitions (hover, focus, toggles).
+   One curve and one grid of values, so the page moves as one system. Anything
+   that reveals, slides or drifts on the landing page reads its timing here.
+   The stylesheet keeps only interaction transitions (hover, press, focus,
+   toggles), which is what the motion skill asks for.
    ========================================================================== */
 
-/* expo-out: the same curve the stylesheet uses for its own transitions. */
+/* expo-out: an ease-out curve, and the one every transition in the project
+   already uses. */
 export const EASE = [0.22, 1, 0.36, 1];
 
-/* Headline line rise. Long, because the words travel a whole line height. */
-export const RISE = 1.1;
+/* A block entering: hero chunks, a section's description, the link-ready card.
+   Opacity, 12px of travel and 4px of blur over 300ms. */
+export const ENTER = 0.3;
+export const ENTER_Y = 12;
+export const ENTER_BLUR = 4;
 
-/* Supporting copy and blocks. */
-export const FADE = 0.9;
+/* A card or panel entering, which is larger than a line of copy and so takes
+   slightly longer. */
+export const PANEL = 0.35;
 
-/* Pinned vignettes settling into place. */
-export const SETTLE = 0.65;
+/* The headline's masked word rise. Longer than a block because each word
+   travels a whole line height, which is more distance than 12px. */
+export const RISE = 0.45;
+
+/* Between the semantic chunks of one entrance (title, description, actions)
+   and between the lines of a headline. */
+export const STAGGER = 0.1;
 
 /* Marquee pace, in pixels per second, whatever the strip ends up measuring. */
 export const MARQUEE_SPEED = 60;
-
-/* Between blocks that enter together but read in order (title, then its
-   description; a 2x2 grid of cards). */
-export const STAGGER = 0.1;
-
-/* Where an entering block starts. */
-export const ENTER_Y = 16;

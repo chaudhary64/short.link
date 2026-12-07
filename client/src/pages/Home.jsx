@@ -2,7 +2,7 @@ import Spinner from "../components/ui/Spinner.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
-import { motion, useScroll, useSpring } from "motion/react";
+import { animate, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { LuArrowRight, LuCheck, LuCopy, LuPlus } from "react-icons/lu";
 import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
@@ -11,7 +11,7 @@ import { useToast } from "../features/toast/useToast.jsx";
 import useLenis from "../components/marketing/useLenis";
 import { shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
-import { EASE, SETTLE, STAGGER } from "../components/landing/motion";
+import { EASE, ENTER_Y, PANEL, STAGGER } from "../components/landing/motion";
 import {
   AnalyticsDemo,
   BioVignette,
@@ -161,17 +161,30 @@ const Home = () => {
   });
 
   /* The landing page owns its own nav behaviour: the fixed-bar class comes from
-     MarketingLayout, this effect drives hide-on-scroll-down. */
+     MarketingLayout, this effect hides the bar on scroll-down and slides it
+     back on scroll-up. The slide is a Motion tween on the element itself - the
+     nav is rendered by MarketingLayout, out of reach of a wrapper - so the
+     movement is retargetable and the reduced-motion branch is a duration, not
+     a stylesheet rule that only knows how to switch motion off wholesale. */
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     const nav = document.querySelector(".m-nav");
     let last = window.scrollY;
+    let hidden = false;
+
+    const slide = (next) => {
+      if (!nav || next === hidden) return;
+      hidden = next;
+      animate(nav, { y: hidden ? "-100%" : "0%" }, {
+        duration: reduceMotion ? 0 : 0.5,
+        ease: EASE,
+      });
+    };
 
     const onScroll = () => {
       const y = window.scrollY;
-      if (nav) {
-        nav.dataset.scrolled = y > 12 ? "true" : "false";
-        nav.dataset.hidden = y > 160 && y > last ? "true" : "false";
-      }
+      if (nav) nav.dataset.scrolled = y > 12 ? "true" : "false";
+      slide(y > 160 && y > last);
       last = y;
     };
     onScroll();
@@ -180,10 +193,10 @@ const Home = () => {
       window.removeEventListener("scroll", onScroll);
       if (nav) {
         delete nav.dataset.scrolled;
-        delete nav.dataset.hidden;
+        if (hidden) animate(nav, { y: "0%" }, { duration: 0 });
       }
     };
-  }, []);
+  }, [reduceMotion]);
 
   /* Pinned sections report their own progress. */
   useEffect(() => {
@@ -320,7 +333,7 @@ const Home = () => {
       <section className="l-hero" id="shorten">
         <div className="l-hero-grid" aria-hidden="true" />
         <div className="l-wrap l-hero-center">
-          <Reveal as="div" mount delay={80}>
+          <Reveal as="div" mount>
             <a className="l-pill" href="#steps">
               <b>Guest</b>
               Shorten a link before you have an account
@@ -332,19 +345,19 @@ const Home = () => {
             as="h1"
             mount
             id="hero-title"
-            delay={140}
+            delay={STAGGER * 1000}
             className="l-h1"
             text={"A short link that\noutlives what it's printed on."}
           />
 
-          <Reveal as="p" mount delay={420} className="l-lead">
+          <Reveal as="p" mount delay={STAGGER * 2000} className="l-lead">
             {isAuthenticated
                 ? "Create, manage and track your links from your dashboard."
                 : "Change where a link points after it has been printed, posted or scanned. The code stays the same, so everything already out there keeps working."}
           </Reveal>
 
           {!isAuthenticated ? (
-            <Reveal as="div" mount delay={520} className="l-shorten">
+            <Reveal as="div" mount delay={STAGGER * 3000} className="l-shorten">
               <form onSubmit={handleSubmit}>
                 <label className="sr-only" htmlFor="land-url">
                   Long URL to shorten
@@ -409,7 +422,7 @@ const Home = () => {
                 /* A success state is one of the few places expressive motion is
                    earned, so the card fades up rather than popping in. It
                    leaves instantly; a dismissal carries no information. */
-                <Reveal as="div" mount duration={0.3} className="l-result" role="status">
+                <Reveal as="div" mount className="l-result" role="status">
                   <div className="l-result-head">
                     <span className="l-result-title">Link ready</span>
                     {createdLinkIsGuest ? <span className="l-tag l-tag--warn">Expires in 24 hours</span> : null}
@@ -444,7 +457,7 @@ const Home = () => {
               ) : null}
             </Reveal>
           ) : (
-            <Reveal as="div" mount delay={520} className="l-hero-actions">
+            <Reveal as="div" mount delay={STAGGER * 3000} className="l-hero-actions">
               <Link to="/dashboard" className="l-btn">
                 Open dashboard
                 <LuArrowRight size={15} aria-hidden />
@@ -509,11 +522,11 @@ const Home = () => {
                     initial={false}
                     animate={{
                       opacity: item.shown ? 1 : 0,
-                      y: item.shown ? 0 : 22,
+                      y: item.shown ? 0 : ENTER_Y,
                       scale: item.shown ? 1 : 0.98,
                     }}
                     transition={{
-                      duration: SETTLE,
+                      duration: PANEL,
                       ease: EASE,
                       delay: item.shown ? (i % 2) * STAGGER : 0,
                     }}
@@ -567,13 +580,14 @@ const Home = () => {
                             {i !== step ? <i /> : null}
                             <svg viewBox="0 0 20 20">
                               <circle className="track" cx="10" cy="10" r="8" />
-                              <circle
+                              <motion.circle
                                 className="arc"
                                 cx="10"
                                 cy="10"
                                 r="8"
                                 strokeDasharray="50.265"
-                                strokeDashoffset={50.265 - ring * 50.265}
+                                animate={{ strokeDashoffset: 50.265 - ring * 50.265 }}
+                                transition={{ duration: 0.35, ease: "linear" }}
                               />
                             </svg>
                           </span>

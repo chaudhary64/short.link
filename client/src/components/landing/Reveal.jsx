@@ -6,7 +6,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import { EASE, ENTER_Y, FADE, MARQUEE_SPEED, RISE } from "./motion";
+import { EASE, ENTER, ENTER_BLUR, ENTER_Y, MARQUEE_SPEED, RISE, STAGGER } from "./motion";
 
 /**
  * Scroll reveal for the landing page.
@@ -17,7 +17,10 @@ import { EASE, ENTER_Y, FADE, MARQUEE_SPEED, RISE } from "./motion";
  * `children` instead and the block itself fades up as one.
  *
  * `mount` reveals on load rather than on scroll, for content above the fold.
- * `duration` sets the block fade; the word rise keeps its own longer travel.
+ *
+ * Every entrance is opacity, 12px of travel and 4px of blur over 300ms; the
+ * blur is the one part the reduced-motion preference drops, because Motion's
+ * reducedMotion setting only reaches transforms, never a filter.
  */
 const useLineIndex = (ref, enabled, content) => {
   const [lineOf, setLineOf] = useState([]);
@@ -73,8 +76,7 @@ export default function Reveal({
   children,
   className = "",
   delay = 0,
-  stagger = 80,
-  duration = FADE,
+  stagger = STAGGER * 1000,
   mount = false,
   id,
   ...rest
@@ -136,18 +138,34 @@ export default function Reveal({
 
   const MotionTag = motion[Tag] ?? motion.div;
 
+  /* The filter is inline only while the entrance runs. Left behind, blur(0px)
+     keeps a backdrop root alive and the hero pill's own backdrop-filter would
+     sample nothing for the rest of the session. */
+  const clearFilter = () => {
+    if (ref.current) ref.current.style.filter = "";
+  };
+
   return (
     <MotionTag
       ref={ref}
       id={id}
       className={className}
-      initial={hasWords || reduceMotion ? false : { opacity: 0, y: ENTER_Y }}
-      animate={
-        hasWords || reduceMotion
-          ? undefined
-          : { opacity: ready ? 1 : 0, y: ready ? 0 : ENTER_Y }
+      initial={
+        hasWords ? false : reduceMotion ? { opacity: 0 } : { opacity: 0, y: ENTER_Y, filter: `blur(${ENTER_BLUR}px)` }
       }
-      transition={{ duration, ease: EASE, delay: delay / 1000 }}
+      animate={
+        hasWords
+          ? undefined
+          : reduceMotion
+            ? { opacity: ready ? 1 : 0 }
+            : {
+                opacity: ready ? 1 : 0,
+                y: ready ? 0 : ENTER_Y,
+                filter: ready ? "blur(0px)" : `blur(${ENTER_BLUR}px)`,
+              }
+      }
+      transition={{ duration: ENTER, ease: EASE, delay: delay / 1000 }}
+      onAnimationComplete={hasWords || reduceMotion ? undefined : clearFilter}
       {...rest}
     >
       {hasWords ? rows : children}
