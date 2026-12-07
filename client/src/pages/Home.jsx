@@ -11,7 +11,7 @@ import { useToast } from "../features/toast/useToast.jsx";
 import useLenis from "../components/marketing/useLenis";
 import { shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
-import { EASE, SETTLE } from "../components/landing/motion";
+import { EASE, SETTLE, STAGGER } from "../components/landing/motion";
 import {
   AnalyticsDemo,
   BioVignette,
@@ -123,7 +123,8 @@ const SectionHead = ({ label, title, lead, id, wide = false }) => (
       <Reveal as="h2" id={id} className={`l-h2 ${wide ? "l-h2--wide" : ""}`} text={title} />
     </div>
     {lead ? (
-      <Reveal as="div" className="l-head-side">
+      /* 100ms behind the headline, so the section reads title then description. */
+      <Reveal as="div" className="l-head-side" delay={STAGGER * 1000}>
         <p>{lead}</p>
       </Reveal>
     ) : null}
@@ -405,7 +406,10 @@ const Home = () => {
               ) : null}
 
               {createdLink ? (
-                <div className="l-result" role="status">
+                /* A success state is one of the few places expressive motion is
+                   earned, so the card fades up rather than popping in. It
+                   leaves instantly; a dismissal carries no information. */
+                <Reveal as="div" mount duration={0.3} className="l-result" role="status">
                   <div className="l-result-head">
                     <span className="l-result-title">Link ready</span>
                     {createdLinkIsGuest ? <span className="l-tag l-tag--warn">Expires in 24 hours</span> : null}
@@ -436,7 +440,7 @@ const Home = () => {
                       Shorten another URL
                     </button>
                   </div>
-                </div>
+                </Reveal>
               ) : null}
             </Reveal>
           ) : (
@@ -511,7 +515,7 @@ const Home = () => {
                     transition={{
                       duration: SETTLE,
                       ease: EASE,
-                      delay: item.shown ? ((i % 2) * 90) / 1000 : 0,
+                      delay: item.shown ? (i % 2) * STAGGER : 0,
                     }}
                   >
                     {item.node}

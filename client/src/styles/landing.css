@@ -228,7 +228,7 @@
   isolation: isolate;
   background: var(--ink);
   color: var(--bg);
-  transition: transform 0.2s var(--l-ease), background-color 0.3s,
+  transition: transform 0.15s ease-out, background-color 0.3s,
     border-color 0.3s;
 }
 .l-btn::after {
@@ -251,8 +251,8 @@
 .l-btn:hover {
   color: #fff;
 }
-.l-btn:active {
-  transform: scale(0.975);
+.l-btn:not(:disabled):active {
+  transform: scale(0.96);
 }
 .l-btn--ghost {
   background: transparent;
@@ -776,9 +776,8 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.l-gap-vignette {
-  will-change: opacity, transform;
-}
+/* No will-change: this is a one-shot entrance, and Motion promotes the layer
+   while it runs. It is revisited in performance.md when a first frame stutters. */
 .l-gap-cards > .l-gap-vignette {
   height: 100%;
 }
@@ -1556,6 +1555,7 @@
   font-size: 10.5px;
   color: var(--ink-4);
 }
+/* Turns with the panel it belongs to: Collapse runs 220ms. */
 .l-faq-toggle {
   display: inline-flex;
   width: 22px;
@@ -1563,7 +1563,7 @@
   align-items: center;
   justify-content: center;
   color: var(--ink-3);
-  transition: transform 0.35s var(--l-ease), color 0.3s;
+  transition: transform 0.2s ease-out, color 0.3s;
 }
 .l-faq-item.open .l-faq-toggle {
   transform: rotate(45deg);
@@ -1799,12 +1799,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* Motion stands the reveals, the vignettes and the marquee down on its own
-     (MotionConfig reducedMotion="user" plus useReducedMotion in Marquee).
-     What is left here is a strip the reader can scroll by hand instead. */
+     (MotionConfig reducedMotion="user" plus useReducedMotion in Marquee), and
+     the reset in motion.css covers the shell's CSS transitions. What is left
+     here is a strip the reader can scroll by hand instead. */
   .l-marquee {
     overflow-x: auto;
-  }
-  .l-btn::after {
-    transition: none !important;
   }
 }

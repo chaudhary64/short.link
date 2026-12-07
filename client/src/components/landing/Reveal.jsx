@@ -17,6 +17,7 @@ import { EASE, ENTER_Y, FADE, MARQUEE_SPEED, RISE } from "./motion";
  * `children` instead and the block itself fades up as one.
  *
  * `mount` reveals on load rather than on scroll, for content above the fold.
+ * `duration` sets the block fade; the word rise keeps its own longer travel.
  */
 const useLineIndex = (ref, enabled, content) => {
   const [lineOf, setLineOf] = useState([]);
@@ -73,6 +74,7 @@ export default function Reveal({
   className = "",
   delay = 0,
   stagger = 80,
+  duration = FADE,
   mount = false,
   id,
   ...rest
@@ -145,7 +147,7 @@ export default function Reveal({
           ? undefined
           : { opacity: ready ? 1 : 0, y: ready ? 0 : ENTER_Y }
       }
-      transition={{ duration: FADE, ease: EASE, delay: delay / 1000 }}
+      transition={{ duration, ease: EASE, delay: delay / 1000 }}
       {...rest}
     >
       {hasWords ? rows : children}

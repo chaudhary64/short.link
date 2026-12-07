@@ -7,13 +7,23 @@
 @media (prefers-reduced-motion: reduce) {
   .app-shell *,
   .app-shell *::before,
-  .app-shell *::after {
+  .app-shell *::after,
+  .m-shell *,
+  .m-shell *::before,
+  .m-shell *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
 }
+
+/* The marketing routes render in .m-shell, not .app-shell, so the reset above
+   used to skip them entirely: the nav still slid on a 0.5s transform, the FAQ
+   plus still rotated and every button still scaled under the preference. Both
+   shells are covered here because both are stylesheets the app always ships.
+   Motion components are gated separately, by MotionConfig reducedMotion="user"
+   in main.jsx and useReducedMotion() inside Reveal and Marquee. */
 
 /* .m-btn ships in the entry bundle (marketing-core.css) so the error surface can
    use it. That makes it reachable on every route, including the marketing

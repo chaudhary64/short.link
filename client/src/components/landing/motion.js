@@ -20,5 +20,9 @@ export const SETTLE = 0.65;
 /* Marquee pace, in pixels per second, whatever the strip ends up measuring. */
 export const MARQUEE_SPEED = 60;
 
+/* Between blocks that enter together but read in order (title, then its
+   description; a 2x2 grid of cards). */
+export const STAGGER = 0.1;
+
 /* Where an entering block starts. */
 export const ENTER_Y = 16;
