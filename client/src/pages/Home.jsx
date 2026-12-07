@@ -2,6 +2,7 @@ import Spinner from "../components/ui/Spinner.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
+import { motion, useScroll, useSpring } from "motion/react";
 import { LuArrowRight, LuCheck, LuCopy, LuPlus } from "react-icons/lu";
 import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
@@ -9,7 +10,8 @@ import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
 import useLenis from "../components/marketing/useLenis";
 import { shortLinkUrl } from "../config/urls";
-import Reveal, { AutoReveal, Marquee } from "../components/landing/Reveal";
+import Reveal, { Marquee } from "../components/landing/Reveal";
+import { EASE, SETTLE } from "../components/landing/motion";
 import {
   AnalyticsDemo,
   BioVignette,
@@ -121,9 +123,9 @@ const SectionHead = ({ label, title, lead, id, wide = false }) => (
       <Reveal as="h2" id={id} className={`l-h2 ${wide ? "l-h2--wide" : ""}`} text={title} />
     </div>
     {lead ? (
-      <AutoReveal className="l-head-side">
-        <p className="l-fade">{lead}</p>
-      </AutoReveal>
+      <Reveal as="div" className="l-head-side">
+        <p>{lead}</p>
+      </Reveal>
     ) : null}
   </div>
 );
@@ -148,18 +150,23 @@ const Home = () => {
   const gapRef = useRef(null);
   const stepsRef = useRef(null);
 
+  /* Page-scroll progress for the 2px bar; the spring replaces the linear
+     transition the bar used to carry in CSS. */
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 320,
+    damping: 40,
+    restDelta: 0.001,
+  });
+
   /* The landing page owns its own nav behaviour: the fixed-bar class comes from
-     MarketingLayout, this effect drives the 2px scroll progress bar and
-     hide-on-scroll-down. */
+     MarketingLayout, this effect drives hide-on-scroll-down. */
   useEffect(() => {
     const nav = document.querySelector(".m-nav");
-    const root = document.documentElement;
     let last = window.scrollY;
 
     const onScroll = () => {
       const y = window.scrollY;
-      const max = root.scrollHeight - window.innerHeight;
-      root.style.setProperty("--p", max > 0 ? String(Math.min(1, y / max)) : "0");
       if (nav) {
         nav.dataset.scrolled = y > 12 ? "true" : "false";
         nav.dataset.hidden = y > 160 && y > last ? "true" : "false";
@@ -169,7 +176,6 @@ const Home = () => {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      root.style.removeProperty("--p");
       window.removeEventListener("scroll", onScroll);
       if (nav) {
         delete nav.dataset.scrolled;
@@ -307,14 +313,14 @@ const Home = () => {
 
   return (
     <div className="l-page">
-      <div className="l-progress" aria-hidden="true" />
+      <motion.div className="l-progress" aria-hidden="true" style={{ scaleX: progress }} />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="l-hero" id="shorten">
         <div className="l-hero-grid" aria-hidden="true" />
         <div className="l-wrap l-hero-center">
-          <Reveal as="div" mount delay={80} className="l-fade-slot">
-            <a className="l-pill" href="#steps" data-revealed="true">
+          <Reveal as="div" mount delay={80}>
+            <a className="l-pill" href="#steps">
               <b>Guest</b>
               Shorten a link before you have an account
               <LuArrowRight size={13} aria-hidden />
@@ -330,13 +336,11 @@ const Home = () => {
             text={"A short link that\noutlives what it's printed on."}
           />
 
-          <AutoReveal mount delay={420}>
-            <p className="l-lead l-fade">
-              {isAuthenticated
+          <Reveal as="p" mount delay={420} className="l-lead">
+            {isAuthenticated
                 ? "Create, manage and track your links from your dashboard."
                 : "Change where a link points after it has been printed, posted or scanned. The code stays the same, so everything already out there keeps working."}
-            </p>
-          </AutoReveal>
+          </Reveal>
 
           {!isAuthenticated ? (
             <Reveal as="div" mount delay={520} className="l-shorten">
@@ -436,7 +440,7 @@ const Home = () => {
               ) : null}
             </Reveal>
           ) : (
-            <AutoReveal mount delay={520} className="l-hero-actions">
+            <Reveal as="div" mount delay={520} className="l-hero-actions">
               <Link to="/dashboard" className="l-btn">
                 Open dashboard
                 <LuArrowRight size={15} aria-hidden />
@@ -444,7 +448,7 @@ const Home = () => {
               <Link to="/analytics" className="l-btn l-btn--ghost">
                 View analytics
               </Link>
-            </AutoReveal>
+            </Reveal>
           )}
 
           <ul className="l-trust" aria-label="What the free account includes">
@@ -495,17 +499,23 @@ const Home = () => {
                   { shown: gapShown(0.14), node: <ReceiptVignette /> },
                   { shown: gapShown(0.2), node: <BioVignette /> },
                 ].map((item, i) => (
-                  <div
+                  <motion.div
                     className="l-gap-vignette"
                     key={i}
-                    style={{
+                    initial={false}
+                    animate={{
                       opacity: item.shown ? 1 : 0,
-                      transform: item.shown ? "none" : "translateY(22px) scale(0.98)",
-                      transitionDelay: `${item.shown ? (i % 2) * 90 : 0}ms`,
+                      y: item.shown ? 0 : 22,
+                      scale: item.shown ? 1 : 0.98,
+                    }}
+                    transition={{
+                      duration: SETTLE,
+                      ease: EASE,
+                      delay: item.shown ? ((i % 2) * 90) / 1000 : 0,
                     }}
                   >
                     {item.node}
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -525,7 +535,6 @@ const Home = () => {
                   id="steps-title"
                   className="l-h2"
                   text={"Try it as a guest.\nKeep it as yours."}
-                  style={{ maxWidth: "16ch" }}
                 />
                 <div className="l-tablist" role="tablist" aria-label="Three steps" aria-orientation="vertical">
                   {STEPS.map((item, i) => {

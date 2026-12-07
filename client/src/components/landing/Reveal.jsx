@@ -1,29 +1,70 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
+import { EASE, ENTER_Y, FADE, MARQUEE_SPEED, RISE } from "./motion";
 
 /**
- * Word-level reveal used across the landing page.
+ * Scroll reveal for the landing page.
  *
- * Each word sits in an overflow mask and rises into place; the delay is
- * per visual line, measured after fonts load, so a wrapped headline cascades
- * line by line instead of word by word.
+ * Pass `text` for a headline: every word sits in an overflow mask and rises
+ * into place, and the delay is per visual line — measured after fonts load,
+ * so a wrapped headline cascades line by line instead of word by word. Pass
+ * `children` instead and the block itself fades up as one.
+ *
+ * `mount` reveals on load rather than on scroll, for content above the fold.
  */
-const renderWords = (text, keyPrefix) =>
-  String(text)
-    .split("\n")
-    .map((line, li, all) => (
-      <span key={`${keyPrefix}-l${li}`}>
-        {line.split(/(\s+)/).map((chunk, ci) => {
-          if (chunk === "") return null;
-          if (/^\s+$/.test(chunk)) return " ";
-          return (
-            <span className="l-word" data-rv key={`${keyPrefix}-${li}-${ci}`}>
-              <span>{chunk}</span>
-            </span>
-          );
-        })}
-        {li < all.length - 1 ? <br /> : null}
-      </span>
-    ));
+const useLineIndex = (ref, enabled, content) => {
+  const [lineOf, setLineOf] = useState([]);
+  const [measured, setMeasured] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const el = ref.current;
+    if (!el) return undefined;
+
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const words = Array.from(el.querySelectorAll("[data-rv]"));
+      let line = -1;
+      let top = -Infinity;
+      const next = words.map((word) => {
+        const nextTop = word.getBoundingClientRect().top;
+        if (nextTop > top + 4) {
+          line += 1;
+          top = nextTop;
+        }
+        return line;
+      });
+      setMeasured(true);
+      setLineOf((prev) =>
+        prev.length === next.length && prev.every((v, i) => v === next[i]) ? prev : next,
+      );
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    measure();
+    const ro = new ResizeObserver(schedule);
+    ro.observe(el);
+    document.fonts?.ready.then(schedule).catch(() => undefined);
+    window.addEventListener("resize", schedule);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref, enabled, content]);
+
+  return { lineOf, measured };
+};
 
 export default function Reveal({
   as: Tag = "h2",
@@ -34,185 +75,155 @@ export default function Reveal({
   stagger = 80,
   mount = false,
   id,
+  ...rest
 }) {
+  const reduceMotion = useReducedMotion();
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const hasWords = text !== undefined;
 
+  const inView = useInView(ref, {
+    once: true,
+    amount: 0.15,
+    margin: "0px 0px -8% 0px",
+  });
+
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-
-    const measure = () => {
-      const words = Array.from(el.querySelectorAll("[data-rv]"));
-      let line = -1;
-      let top = -Infinity;
-      for (const word of words) {
-        const next = word.getBoundingClientRect().top;
-        if (next > top + 4) {
-          line += 1;
-          top = next;
-        }
-        word.style.setProperty("--l-line", String(line));
-      }
-    };
-
-    measure();
-    let frame = 0;
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    });
-    ro.observe(el);
-    document.fonts?.ready.then(measure).catch(() => undefined);
-    const onResize = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(frame);
-    };
-  }, [text, children]);
-
-  useEffect(() => {
-    if (mount) {
-      const id2 = window.setTimeout(() => setShown(true), 60);
-      return () => window.clearTimeout(id2);
-    }
-    const el = ref.current;
-    if (!el) return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    if (!mount) return undefined;
+    const timer = window.setTimeout(() => setMounted(true), 60);
+    return () => window.clearTimeout(timer);
   }, [mount]);
 
+  const { lineOf, measured } = useLineIndex(ref, hasWords, text);
+
+  const shown = mount ? mounted : inView;
+  /* Words wait for the line measurement so the stagger is right from frame one. */
+  const ready = shown && (!hasWords || measured);
+
+  let word = 0;
+  const rows = hasWords
+    ? String(text)
+        .split("\n")
+        .map((line, li, all) => (
+          <span key={`l${li}`}>
+            {line.split(/(\s+)/).map((chunk, ci) => {
+              if (chunk === "") return null;
+              if (/^\s+$/.test(chunk)) return " ";
+              const index = word;
+              word += 1;
+              return (
+                <span className="l-word" data-rv key={`w${li}-${ci}`}>
+                  <motion.span
+                    initial={reduceMotion ? false : { y: "112%" }}
+                    animate={reduceMotion ? undefined : { y: ready ? "0%" : "112%" }}
+                    transition={{
+                      duration: RISE,
+                      ease: EASE,
+                      delay: (delay + (lineOf[index] ?? 0) * stagger) / 1000,
+                    }}
+                  >
+                    {chunk}
+                  </motion.span>
+                </span>
+              );
+            })}
+            {li < all.length - 1 ? <br /> : null}
+          </span>
+        ))
+    : null;
+
+  const MotionTag = motion[Tag] ?? motion.div;
+
   return (
-    <Tag
+    <MotionTag
       ref={ref}
       id={id}
       className={className}
-      data-revealed={shown ? "true" : "false"}
-      style={{ "--l-delay": `${delay}ms`, "--l-stagger": `${stagger}ms` }}
+      initial={hasWords || reduceMotion ? false : { opacity: 0, y: ENTER_Y }}
+      animate={
+        hasWords || reduceMotion
+          ? undefined
+          : { opacity: ready ? 1 : 0, y: ready ? 0 : ENTER_Y }
+      }
+      transition={{ duration: FADE, ease: EASE, delay: delay / 1000 }}
+      {...rest}
     >
-      {text !== undefined ? renderWords(text, id || "rv") : children}
-    </Tag>
-  );
-}
-
-/** Turns on .l-fade children once the wrapper is on screen. */
-export function AutoReveal({ children, className = "", mount = false, as: Tag = "div", ...rest }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    if (mount) {
-      const id = window.setTimeout(() => setShown(true), 80);
-      return () => window.clearTimeout(id);
-    }
-    const el = ref.current;
-    if (!el) return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [mount]);
-
-  return (
-    <Tag ref={ref} className={className} data-revealed={shown ? "true" : "false"} {...rest}>
-      {children}
-    </Tag>
+      {hasWords ? rows : children}
+    </MotionTag>
   );
 }
 
 /**
  * Infinite marquee.
  *
- * One track holds two identical groups. The track travels exactly one group
- * width (−50% of itself), so the seam is invisible at every viewport size.
- * Duration is derived from the measured group width at 60px/s, so the pace is
- * constant whether the strip holds six items or sixteen, and it survives a
+ * One track holds two identical groups of sets. The track travels exactly one
+ * group width and then wraps by the same amount, so the seam is invisible at
+ * every viewport size. Travel is clocked at a constant px/s, so the pace is
+ * the same whether the strip holds six items or sixteen, and it survives a
  * resize. The second group is hidden from assistive tech.
  */
 export function Marquee({ items, label, renderItem }) {
-  const ref = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const trackRef = useRef(null);
+  const x = useMotionValue(0);
   const [copies, setCopies] = useState(1);
-  const [duration, setDuration] = useState(46);
+  const [groupWidth, setGroupWidth] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-  /* One "set" is the item list once. Each group repeats the set enough times
-     to be at least as wide as the window, so no gap can appear at the seam. */
+  /* Each group repeats the set enough times to be wider than the window, so
+     no gap can appear at the seam. */
   useEffect(() => {
-    const track = ref.current;
+    const track = trackRef.current;
     if (!track) return undefined;
 
-    const measureCopies = () => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
       const set = track.querySelector(".l-marquee-set");
       const container = track.parentElement;
       if (!set || !container) return;
       const setWidth = set.getBoundingClientRect().width;
-      const containerWidth = container.getBoundingClientRect().width;
       if (setWidth <= 0) return;
+      const containerWidth = container.getBoundingClientRect().width;
       setCopies(Math.max(1, Math.ceil(containerWidth / setWidth) + 1));
-    };
-
-    measureCopies();
-    let frame = 0;
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measureCopies);
-    });
-    ro.observe(track);
-    document.fonts?.ready.then(measureCopies).catch(() => undefined);
-
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [items]);
-
-  /* Speed is constant: 60px per second, whatever the group ends up measuring. */
-  useEffect(() => {
-    const track = ref.current;
-    if (!track) return undefined;
-    let frame = 0;
-    const measureSpeed = () => {
       const group = track.querySelector(".l-marquee-group");
-      if (!group) return;
-      const width = group.getBoundingClientRect().width;
-      if (width > 0) setDuration(Math.max(8, Math.round(width / 60)));
+      if (group) setGroupWidth(group.getBoundingClientRect().width);
     };
-    frame = requestAnimationFrame(measureSpeed);
-    const ro = new ResizeObserver(measureSpeed);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    measure();
+    const ro = new ResizeObserver(schedule);
     ro.observe(track);
-    document.fonts?.ready.then(measureSpeed).catch(() => undefined);
+    document.fonts?.ready.then(schedule).catch(() => undefined);
+
     return () => {
       ro.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [copies]);
+  }, [items, copies]);
+
+  useAnimationFrame((_, delta) => {
+    if (reduceMotion || paused || groupWidth <= 0) return;
+    /* A backgrounded tab hands back a huge delta; cap it so the strip does
+       not jump a whole loop on the first frame after focus returns. */
+    let next = x.get() - (Math.min(delta, 64) / 1000) * MARQUEE_SPEED;
+    if (next <= -groupWidth) next += groupWidth;
+    x.set(next);
+  });
 
   const sets = Array.from({ length: copies }, (_, i) => i);
 
   return (
-    <div className="l-marquee" role="group" aria-label={label} style={{ "--dur": `${duration}s` }}>
-      <div className="l-marquee-track" ref={ref}>
+    <div
+      className="l-marquee"
+      role="group"
+      aria-label={label}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <motion.div className="l-marquee-track" ref={trackRef} style={{ x }}>
         {[0, 1].map((copy) => (
           <div className="l-marquee-group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
             {sets.map((setIndex) => (
@@ -226,7 +237,7 @@ export function Marquee({ items, label, renderItem }) {
             ))}
           </div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }
