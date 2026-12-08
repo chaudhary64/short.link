@@ -360,6 +360,18 @@
   text-transform: uppercase;
   color: var(--ink-4);
 }
+/* Row utilities: the few pushes and asides that recur beside a code. */
+.l-push {
+  margin-left: auto;
+}
+.l-aside-icon {
+  margin-left: auto;
+  opacity: 0.6;
+}
+.l-repoint-card .l-btn {
+  margin-top: 10px;
+}
+
 .l-tag {
   display: inline-flex;
   align-items: center;

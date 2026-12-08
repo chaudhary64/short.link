@@ -234,7 +234,7 @@ export function AnalyticsDemo() {
               1,284 <small>+18.4%</small>
             </p>
           </div>
-          <span className="l-tag l-tag--soft" style={{ marginLeft: "auto" }}>
+          <span className="l-tag l-tag--soft l-push">
             short.link/spring-drop
           </span>
         </div>
@@ -328,9 +328,9 @@ export function RepointDemo() {
           <div className="l-code-line">
             <span>short.link/</span>
             <b>launch</b>
-            <LuCopy size={12} style={{ marginLeft: "auto", opacity: 0.6 }} aria-hidden />
+            <LuCopy size={12} className="l-aside-icon" aria-hidden />
           </div>
-          <div className="l-dest" style={{ marginTop: 10 }}>
+          <div className="l-dest">
             example.com/spring-launch
           </div>
           <p className="l-small" style={{ marginTop: 8 }}>
@@ -345,15 +345,14 @@ export function RepointDemo() {
           <div className="l-code-line">
             <span>short.link/</span>
             <b>launch</b>
-            <LuCopy size={12} style={{ marginLeft: "auto", opacity: 0.6 }} aria-hidden />
+            <LuCopy size={12} className="l-aside-icon" aria-hidden />
           </div>
-          <div className={updated ? "l-dest l-dest--changed" : "l-dest"} style={{ marginTop: 10 }}>
+          <div className={updated ? "l-dest l-dest--changed" : "l-dest"}>
             example.com/summer-launch
           </div>
           <button
             type="button"
             className="l-btn l-btn--ghost l-btn--sm"
-            style={{ marginTop: 10 }}
             onClick={() => setUpdated((value) => !value)}
           >
             {updated ? "Reset the demo" : "Change the destination"}
@@ -374,7 +373,7 @@ export function RepointDemo() {
         <span style={{ fontSize: 12.5, color: "var(--ink-2)" }}>
           {updated ? "Destination updated · 0 reprints · click history kept" : "The demo is a preview, not a real link."}
         </span>
-        <span className="l-tag l-tag--soft" style={{ marginLeft: "auto" }}>
+        <span className="l-tag l-tag--soft l-push">
           editable any time
         </span>
       </div>
