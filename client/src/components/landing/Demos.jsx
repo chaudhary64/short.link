@@ -427,7 +427,7 @@ export function DevDemo() {
   return (
     <div className="l-panel l-dev-panel">
       <Chrome url="api.short.link/v1/links" tag="Scoped key" />
-      <pre className="l-code l-code--flush" data-lenis-prevent>
+      <pre className="l-code l-code--flush">
         <span className="c"># create a link with a scoped key</span>
         {"\n"}
         <span className="k">curl</span> -X POST https://api.short.link/v1/links \{"\n"}
