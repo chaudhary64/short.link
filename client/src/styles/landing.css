@@ -37,6 +37,15 @@
 
 /* The nav is shared with the app's marketing shell; on this page it becomes a
    fixed bar that hides on scroll-down and turns to glass on the way up. */
+/* The nav is shared with the other marketing pages, where .m-wrap is capped at
+   1240px with a clamp() gutter. This page's content sits in .l-wrap, whose box is
+   the content width plus both gutters, so the bar has to adopt the same box or
+   the logo and the account actions sit 40px inside the page's own margin. */
+.l-home .m-nav .m-wrap {
+  max-width: calc(var(--l-max) + var(--l-gutter) * 2);
+  padding-inline: var(--l-gutter);
+}
+
 /* The slide is a Motion tween (see the nav effect in Home.jsx). What stays here
    is the glass, which is a colour change and belongs in CSS. */
 .l-home .m-nav {
