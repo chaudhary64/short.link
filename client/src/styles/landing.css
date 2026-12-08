@@ -426,27 +426,53 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  height: 32px;
-  padding: 0 14px 0 4px;
+  /* A min-height, not a height: below ~380px the label needs two lines, and a
+     fixed 32px box clipped the second one. Single-line pills still measure 32px
+     because the min-height, not the padding, sets the box. */
+  min-height: 32px;
+  max-width: 100%;
+  padding: 4px 14px 4px 4px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 85%, transparent);
   backdrop-filter: blur(8px);
   font-size: 12.5px;
+  line-height: 1.3;
   letter-spacing: -0.005em;
   color: var(--ink-2);
   text-decoration: none;
   box-shadow: 0 1px 2px rgba(25, 24, 16, 0.04);
-  transition: border-color 0.3s, color 0.3s;
+  transition: border-color 0.3s, color 0.3s, background-color 0.3s;
+}
+/* balance splits the wrap evenly instead of leaving one orphaned word, and
+   min-width:0 lets the text shrink inside the flex row rather than pushing
+   the arrow past the pill's edge. */
+.l-pill-text {
+  min-width: 0;
+  text-wrap: balance;
 }
 .l-pill:hover {
   border-color: var(--line-2);
   color: var(--ink);
+  /* Opaque on hover so the dotted hero grid stops showing through the pill
+     it is pointing at. */
+  background: var(--surface);
+}
+/* The arrow is the only affordance the pill has, so it is the thing that
+   answers the pointer: 2px towards the section it leads to, and back on
+   :active so a tap on a touch screen registers. */
+.l-pill:hover svg,
+.l-pill:focus-visible svg {
+  transform: translateX(2px);
+}
+.l-pill:active svg {
+  transform: translateX(0);
 }
 .l-pill b {
   display: inline-flex;
   align-items: center;
-  height: 24px;
+  flex: none;
+  height: 22px;
   padding: 0 9px;
   border-radius: 999px;
   background: var(--ink);
@@ -456,6 +482,18 @@
   font-weight: 400;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+.l-pill svg {
+  flex: none;
+  transition: transform 0.3s var(--l-ease);
+}
+/* WCAG 2.5.5 puts a hand-sized target at 44px; the 32px keyboard-and-mouse box
+   is fine for a pointer, so the extra height is only added where a finger is
+   the input. */
+@media (pointer: coarse) {
+  .l-pill {
+    min-height: 44px;
+  }
 }
 .l-hero .l-h1 {
   max-width: 19ch;
@@ -2123,7 +2161,12 @@
   font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.7;
-  overflow-x: auto;
+  /* pre-wrap, not a scroll box: the longest line is ~490px, so any panel
+     narrower than that (every phone, and the two-column layout just over
+     1024px) would otherwise hide half the request behind a scrollbar. The
+     desktop panels are wider than the code, so nothing wraps there. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .l-code .k {
   color: #f0a08f;
@@ -2138,12 +2181,18 @@
   padding-top: 12px;
   border-radius: 0;
 }
+/* The shell line-continuation backslashes. Kept together with the token they
+   follow so a narrow panel never strands one on a line of its own. */
+.l-code-bs {
+  white-space: nowrap;
+}
 /* The response sits under the request on the page's own surface, so the two
    halves of one call read as one shot rather than two panels. */
 .l-code-res {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 9px;
+  gap: 2px 9px;
   padding: 10px 14px 11px;
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -2151,7 +2200,7 @@
   font-size: 10.5px;
   line-height: 1.7;
   color: var(--ink-3);
-  overflow-x: auto;
+  overflow-wrap: anywhere;
 }
 .l-code-status {
   flex: none;
@@ -2164,7 +2213,8 @@
 }
 .l-code-res code {
   font: inherit;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
 }
 .l-code-res .q {
   color: var(--ink-3);
@@ -2460,6 +2510,24 @@
   }
   .l-faq-a {
     padding-left: 34px;
+  }
+  /* Phones keep the same wrapping, one size down, and drop the shell
+     continuation marks: the code is already wrapping, so a trailing backslash
+     would strand itself at the start of a line. */
+  .l-code {
+    padding: 12px;
+    font-size: 10.5px;
+    line-height: 1.65;
+  }
+  .l-code--flush {
+    padding-top: 11px;
+  }
+  .l-code-res {
+    padding: 9px 12px 10px;
+    font-size: 10px;
+  }
+  .l-code-bs {
+    display: none;
   }
 }
 

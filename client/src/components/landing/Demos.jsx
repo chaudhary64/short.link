@@ -604,8 +604,8 @@ export function DevDemo() {
       <pre className="l-code l-code--flush">
         <span className="c"># create a link with a scoped key</span>
         {"\n"}
-        <span className="k">curl</span> -X POST https://api.short.link/v1/links \{"\n"}
-        {"  "}-H <span className="s">&quot;Authorization: Bearer sk_write_…&quot;</span> \{"\n"}
+        <span className="k">curl</span> -X POST https://api.short.link/v1/links<span className="l-code-bs"> \</span>{"\n"}
+        {"  "}-H <span className="s">&quot;Authorization: Bearer sk_write_…&quot;</span><span className="l-code-bs"> \</span>{"\n"}
         {"  "}-d <span className="s">&apos;{"{"}&quot;url&quot;:&quot;example.com/spring&quot;{"}"}&apos;</span>
         {"\n\n"}
         <span className="c"># the MCP endpoint exposes the same tools</span>

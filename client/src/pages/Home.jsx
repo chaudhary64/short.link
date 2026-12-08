@@ -276,7 +276,7 @@ const Home = () => {
           <Reveal as="div" mount>
             <a className="l-pill" href="#steps">
               <b>Guest</b>
-              Shorten a link before you have an account
+              <span className="l-pill-text">Shorten a link before you have an account</span>
               <LuArrowRight size={13} aria-hidden />
             </a>
           </Reveal>
