@@ -67,25 +67,29 @@ export default function GuestBento() {
               <span className="l-guest-submit">Shorten link</span>
             </div>
             <div className="l-guest-result" data-shown={resultShown ? "true" : "false"}>
-              <span className="l-guest-code">/x7k2</span>
-              <span className="l-guest-live">
-                <i aria-hidden="true" />
-                Live now
-              </span>
-              <span className="l-guest-note">created without an account</span>
-            </div>
-            {/* The two things a result row actually offers, so the window's
-                lower half is a console rather than padding. */}
-            <div className="l-guest-actions">
-              <span className="l-guest-act">Copy</span>
-              <span className="l-guest-act">QR code</span>
+              <div className="l-guest-result-line">
+                <span className="l-guest-code">/x7k2</span>
+                <span className="l-guest-live">
+                  <i aria-hidden="true" />
+                  Live now
+                </span>
+                <span className="l-guest-note">created without an account</span>
+              </div>
+              {/* Where it points, which is the one thing the console can say
+                  that the diagram beside it cannot. */}
+              <p className="l-guest-dest">→ example.com/spring-campaign</p>
+              {/* What a result actually offers, on the floor of the same pane. */}
+              <div className="l-guest-actions">
+                <span className="l-guest-act">Copy</span>
+                <span className="l-guest-act">QR code</span>
+              </div>
             </div>
           </div>
           {/* The window's own status line, so the hero has no dead interior
               under it and reads as a screen rather than a card with a caption. */}
           <div className="l-guest-status">
             <span className="l-guest-label">One guest link per browser</span>
-            <span className="l-guest-expiry">expires in 24 h</span>
+            <span className="l-guest-expiry">auto-deleted</span>
           </div>
         </div>
       </motion.div>
@@ -102,9 +106,9 @@ export default function GuestBento() {
       >
         <div className="l-guest-hop" aria-hidden="true">
           <span className="l-guest-node">short.link/x7k2</span>
-          <svg viewBox="0 0 14 18" fill="none">
-            <path d="M7 0v11" stroke="currentColor" strokeWidth="1" strokeDasharray="2 3" />
-            <path d="M3.5 10l3.5 4 3.5-4" stroke="currentColor" strokeWidth="1" />
+          <svg className="l-guest-arrow" viewBox="0 0 14 34" fill="none">
+            <path d="M7 1v22" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2.5 3" strokeLinecap="round" />
+            <path d="M2.2 22.6 7 28.4l4.8-5.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="l-guest-node l-guest-node--dest">example.com</span>
         </div>

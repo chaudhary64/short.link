@@ -1090,6 +1090,10 @@
 }
 .l-guest-statement {
   grid-column: 1 / span 2;
+  justify-content: flex-start;
+}
+.l-guest-statement .l-guest-label {
+  margin-top: auto;
 }
 .l-guest-value {
   margin: 0;
@@ -1159,20 +1163,29 @@
   gap: 14px;
   padding: 14px;
 }
-/* The slack goes to the foot of the window body, above the status bar, which is
-   where a console would leave it - not spread between the rows. */
-.l-guest-body > :last-child {
-  margin-top: auto;
+/* The answer is a pane, not a line: it takes the window's slack so the console
+   has no hole between the result and the two things you can do with it. */
+.l-guest-result {
+  flex: 1 1 auto;
+  align-content: flex-start;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
 }
 .l-guest-actions {
   display: flex;
   gap: 7px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
 }
 .l-guest-act {
   padding: 4px 9px;
   border: 1px solid var(--line-2);
   border-radius: 7px;
-  background: var(--surface);
+  background: var(--bg);
   font-size: 11px;
   color: var(--ink-2);
   white-space: nowrap;
@@ -1188,8 +1201,9 @@
 }
 .l-guest-expiry {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   color: var(--ink-4);
   white-space: nowrap;
 }
@@ -1232,14 +1246,26 @@
 }
 .l-guest-result {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 9px;
-  padding-top: 11px;
-  border-top: 1px dashed var(--line-2);
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.35s var(--l-ease), transform 0.35s var(--l-ease);
+}
+.l-guest-dest {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.l-guest-result-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 .l-guest-result[data-shown="true"] {
   opacity: 1;
@@ -1276,18 +1302,27 @@
 }
 
 /* Diagram: a code, the hop, a destination. */
+.l-guest-diagram {
+  justify-content: flex-start;
+}
 .l-guest-hop {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  color: var(--ink-4);
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--ink-3);
 }
-.l-guest-hop svg {
+.l-guest-arrow {
   flex: none;
   width: 14px;
-  height: 18px;
-  margin-left: 9px;
+  height: 34px;
+}
+/* The diagram is the tile's axis, so its caption sits on that axis. */
+.l-guest-diagram .l-guest-label {
+  margin-top: auto;
+  text-align: center;
 }
 .l-guest-node {
   flex: 0 1 auto;
@@ -1347,6 +1382,18 @@
   .l-guest-statement,
   .l-guest > :last-child {
     grid-column: 1;
+  }
+  /* One tile per row: the desktop 168px floor became something to stretch into,
+     which left a band of nothing above every footer label. */
+  .l-guest-tile {
+    min-height: 0;
+    gap: 10px;
+  }
+  .l-guest-value {
+    font-size: 2.4rem;
+  }
+  .l-guest-hop {
+    padding-block: 10px;
   }
 }
 
