@@ -163,25 +163,34 @@ export function BioVignette() {
 /* ── One-hop trace ─────────────────────────────────────────────────────── */
 
 export function TraceDemo() {
-  const rows = [
-    { k: "Request", v: "GET short.link/x7k2", tag: "HTTPS" },
-    { k: "Response", v: "302 Found · Location: example.com/spring", tag: "12 ms" },
-    { k: "Cache", v: "link:x7k2 · Redis hit", tag: "TTL 86400s" },
-    { k: "Analytics", v: "click queued · off the request path", tag: "no wait" },
+  /* A trace is a timeline, so the panel is one: what happened, what it cost,
+     and a bar you can read at a glance. The last stage is off the path, which
+     is why its bar is empty. */
+  const stages = [
+    { k: "Request", main: "GET /x7k2", aside: "TLS 1.3", ms: 2 },
+    { k: "Cache", main: "link:x7k2", aside: "hit at the edge", ms: 1 },
+    { k: "Redirect", main: "302", aside: "example.com", ms: 9 },
+    { k: "Analytics", main: "click queued", aside: "after the response", ms: 0, async: true },
   ];
+  const total = stages.reduce((sum, stage) => sum + stage.ms, 0);
+
   return (
     <div className="l-panel">
-      <Chrome url="short.link/x7k2 → example.com/spring" tag="One hop" />
+      <Chrome url="short.link/x7k2 → example.com" tag="302 · single hop" />
       <div className="l-trace">
-        {rows.map((row) => (
-          <div className="l-trace-row" key={row.k}>
-            <span className="l-mono">{row.k}</span>
-            <span style={{ minWidth: 0 }}>
-              <b className="l-mono" style={{ fontSize: 11.5 }}>
-                {row.v}
-              </b>
+        {stages.map((stage) => (
+          <div className={stage.async ? "l-trace-row l-trace-row--async" : "l-trace-row"} key={stage.k}>
+            <span className="l-trace-stage">{stage.k}</span>
+            <span className="l-trace-value">
+              <b>{stage.main}</b>
+              <span>{stage.aside}</span>
             </span>
-            <span className="l-tag l-tag--soft">{row.tag}</span>
+            <span className="l-trace-time">
+              <span className="l-trace-ms">{stage.async ? "async" : `${stage.ms} ms`}</span>
+              <span className="l-trace-bar" aria-hidden="true">
+                <i style={{ width: `${total ? (stage.ms / total) * 100 : 0}%` }} />
+              </span>
+            </span>
           </div>
         ))}
       </div>
