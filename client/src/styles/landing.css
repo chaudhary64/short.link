@@ -1391,22 +1391,6 @@
   text-transform: uppercase;
   color: var(--ink-4);
 }
-.l-field-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 42px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
-  font-size: 13px;
-  color: var(--ink-3);
-}
-.l-field-row .l-mono {
-  font-size: 12px;
-  color: var(--ink);
-}
 .l-step-result {
   margin-top: 10px;
   border: 1px solid var(--line);
@@ -1414,43 +1398,61 @@
   background: var(--surface-2);
   padding: 11px 12px;
 }
-.l-qr {
+.l-qr-card {
+  justify-content: space-between;
+}
+.l-qr-tile {
   display: grid;
   place-items: center;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
   width: fit-content;
-}
-.l-print-sheet {
-  position: relative;
+  margin: 16px auto;
+  padding: 13px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 12px;
-  text-align: center;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--l-shadow-row);
+  line-height: 0;
 }
-.l-print-sheet b {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-4);
+.l-qr-foot {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
 }
-.l-print-sheet .l-mono {
-  display: block;
-  margin-top: 6px;
+.l-qr-code {
+  margin: 0;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--ink);
 }
-.l-print-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px dashed var(--line);
-  border-radius: 7px;
-  pointer-events: none;
+.l-qr-note {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* One shell for the example on both artifact cards, so print and screen are not
+   drawn two different ways. */
+.l-example {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+.l-example-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.l-example-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
 }
 
 /* ── Trace panel ────────────────────────────────────────────────────────── */

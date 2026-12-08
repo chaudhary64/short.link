@@ -387,21 +387,15 @@ export function RepointDemo() {
 export function QrPrintDemo() {
   return (
     <div className="l-bento">
-      <div className="l-bento-card">
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <LuQrCode size={14} aria-hidden />
-          <span className="l-kicker">Every link, downloadable</span>
+      {/* The hero of the set: the file itself, at a size you could scan. */}
+      <div className="l-bento-card l-qr-card">
+        <span className="l-kicker">Every link, downloadable</span>
+        <div className="l-qr-tile">
+          <QRCode value="https://short.link/spring-drop" size={186} fgColor="#191810" bgColor="#ffffff" />
         </div>
-        <div className="l-qr" style={{ margin: "6px auto 0" }}>
-          <QRCode value="https://short.link/spring-drop" size={148} fgColor="#191810" bgColor="#ffffff" />
-        </div>
-        <div style={{ textAlign: "center" }}>
-          <p className="l-mono" style={{ fontSize: 13, margin: 0, color: "var(--ink)" }}>
-            short.link/spring-drop
-          </p>
-          <p className="l-small" style={{ marginTop: 4 }}>
-            PNG, generated in your browser. No third-party QR service.
-          </p>
+        <div className="l-qr-foot">
+          <p className="l-qr-code">short.link/spring-drop</p>
+          <p className="l-qr-note">PNG, generated in your browser. No third-party QR service.</p>
         </div>
       </div>
 
@@ -409,9 +403,9 @@ export function QrPrintDemo() {
         <span className="l-kicker">Print</span>
         <h3>Menus, posters, packaging</h3>
         <p>One code per surface, or one code for all of them — the destination is the only thing you change later.</p>
-        <div className="l-print-sheet" style={{ marginTop: "auto" }}>
-          <b>Table card</b>
-          <span className="l-mono">short.link/menu</span>
+        <div className="l-example">
+          <span className="l-example-label">Table card</span>
+          <span className="l-example-code">short.link/menu</span>
         </div>
       </div>
 
@@ -419,11 +413,9 @@ export function QrPrintDemo() {
         <span className="l-kicker">Screen</span>
         <h3>Bios, emails, cold outreach</h3>
         <p>Short links stay readable when a platform truncates them, and you can see which channel produced the click.</p>
-        <div className="l-field-row" style={{ marginTop: "auto", height: 34 }}>
-          <LuSmartphone size={12} aria-hidden />
-          <span className="l-mono" style={{ fontSize: 11 }}>
-            short.link/issue-42
-          </span>
+        <div className="l-example">
+          <span className="l-example-label">Bio link</span>
+          <span className="l-example-code">short.link/issue-42</span>
         </div>
       </div>
     </div>
