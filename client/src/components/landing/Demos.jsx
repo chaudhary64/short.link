@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
+import { EASE } from "./motion";
 import QRCode from "react-qr-code";
 import Avatar from "../ui/Avatar";
 import {
-  LuArrowRight,
   LuCheck,
   LuCopy,
   LuGlobe,
@@ -316,8 +317,109 @@ export function AnalyticsDemo() {
 
 /* ── Repoint ───────────────────────────────────────────────────────────── */
 
+/* The campaign the same code has been through. The rail is the whole
+   interaction: drag the peg, or click a stop, or use the arrow keys. */
+const REPOINTS = [
+  { name: "spring", when: "Mar" },
+  { name: "summer", when: "Jun" },
+  { name: "autumn", when: "Sep" },
+];
+
 export function RepointDemo() {
-  const [updated, setUpdated] = useState(false);
+  const [index, setIndex] = useState(1);
+  const [preview, setPreview] = useState(1);
+  const [touched, setTouched] = useState(false);
+  const [copied, setCopied] = useState(null);
+  const railRef = useRef(null);
+  const x = useMotionValue(0);
+  const reduce = useReducedMotion();
+  const copyTimer = useRef(null);
+
+  const inView = useInView(railRef, { once: true, amount: 0.6 });
+  const nudged = useRef(false);
+
+  const last = REPOINTS.length - 1;
+  const applied = touched && index > 0;
+  const shown = touched ? preview : index;
+
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  /* One nudge, the first time the rail is on screen: a peg that moves once reads
+     as a control, where a peg that never moves reads as an indicator. */
+  useEffect(() => {
+    if (!inView || nudged.current || reduce) return;
+    nudged.current = true;
+    animate(x, [0, 7, 0], { duration: 0.85, ease: "easeInOut", delay: 0.35 });
+  }, [inView, reduce, x]);
+
+  /* Which stop the pointer is nearest, from any x inside the rail. */
+  const stopAt = (clientX) => {
+    const rail = railRef.current?.getBoundingClientRect();
+    if (!rail) return index;
+    const ratio = (clientX - rail.left) / rail.width;
+    return Math.max(0, Math.min(last, Math.round(ratio * last)));
+  };
+
+  /* The peg follows the pointer; what the card says follows the peg. State only
+     changes when it would cross a stop, so a drag does not re-render per frame. */
+  useMotionValueEvent(x, "change", (offset) => {
+    const rail = railRef.current?.getBoundingClientRect();
+    if (!rail) return;
+    const base = rail.left + (index / last) * rail.width;
+    setPreview(stopAt(base + offset));
+  });
+
+  const settle = (next) => {
+    setTouched(true);
+    setIndex(next);
+    setPreview(next);
+    /* Move the peg's own offset so the jump to the new stop is invisible, then
+       let it spring back: the peg lands under the pointer, not beside it. */
+    const rail = railRef.current?.getBoundingClientRect();
+    if (rail && next !== index) {
+      const delta = ((index - next) / last) * rail.width;
+      x.set(x.get() + delta);
+    }
+    animate(x, 0, reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 });
+  };
+
+  const onKeyDown = (event) => {
+    const keys = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+    let next = null;
+    if (event.key in keys) next = Math.max(0, Math.min(last, index + keys[event.key]));
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = last;
+    if (next === null) return;
+    event.preventDefault();
+    settle(next);
+  };
+
+  const copyCode = async (which) => {
+    try {
+      await navigator.clipboard.writeText("https://short.link/launch");
+      setCopied(which);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(null), 1600);
+    } catch {
+      /* No confirmation if the clipboard refused - a fake tick is worse. */
+    }
+  };
+
+  const codeBar = (which) => (
+    <div className="l-code-line">
+      <span>short.link/</span>
+      <b>launch</b>
+      <button
+        type="button"
+        className="l-copy-btn"
+        onClick={() => copyCode(which)}
+        aria-label="Copy short.link/launch"
+      >
+        {copied === which ? <LuCheck size={12} aria-hidden /> : <LuCopy size={12} aria-hidden />}
+      </button>
+    </div>
+  );
+
   return (
     <div>
       <div className="l-repoint">
@@ -325,63 +427,126 @@ export function RepointDemo() {
           <header>
             <LuLink size={12} aria-hidden /> Before
           </header>
-          <div className="l-code-line">
-            <span>short.link/</span>
-            <b>launch</b>
-            <LuCopy size={12} className="l-aside-icon" aria-hidden />
-          </div>
+          {codeBar("before")}
           <div className="l-dest">
-            example.com/spring-launch
+            example.com/<span className="l-diff">spring</span>-launch
           </div>
-          <p className="l-small" style={{ marginTop: 8 }}>
-            Printed on 500 cards in March.
-          </p>
+          <p className="l-small l-repoint-note">Printed on 500 cards in March.</p>
         </div>
 
-        <div className="l-repoint-card">
+        <div className={applied ? "l-repoint-card l-repoint-card--live" : "l-repoint-card"}>
           <header>
             <LuRefreshCw size={12} aria-hidden /> After
           </header>
-          <div className="l-code-line">
-            <span>short.link/</span>
-            <b>launch</b>
-            <LuCopy size={12} className="l-aside-icon" aria-hidden />
+          {codeBar("after")}
+          <div className={applied ? "l-dest l-dest--changed" : "l-dest"}>
+            example.com/
+            <motion.span
+              key={REPOINTS[shown].name}
+              className={applied ? "l-diff l-diff--applied" : "l-diff l-diff--new"}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+            >
+              {REPOINTS[shown].name}
+            </motion.span>
+            -launch
           </div>
-          <div className={updated ? "l-dest l-dest--changed" : "l-dest"}>
-            example.com/summer-launch
+
+          <div className="l-rail-wrap">
+            <div className="l-rail-head">
+              <span className="l-rail-caption">Change the destination</span>
+              <span className="l-rail-fact">500 cards printed · 0 reprints</span>
+            </div>
+            <div
+              className="l-rail"
+              ref={railRef}
+              onPointerDown={(event) => {
+                /* The whole track is a target: the peg is small and the stops
+                   are 150px apart, so pointing at a month should just work. */
+                if (event.target.closest(".l-rail-peg, .l-rail-label")) return;
+                settle(stopAt(event.clientX));
+              }}
+            >
+              <div className="l-rail-track" aria-hidden="true">
+                <span
+                  className="l-rail-fill"
+                  style={{ width: `${(shown / last) * 100}%` }}
+                />
+              </div>
+              {REPOINTS.map((stop, i) => (
+                <span
+                  key={stop.name}
+                  className={i <= shown ? "l-rail-tick l-rail-tick--on" : "l-rail-tick"}
+                  style={{ left: `${(i / last) * 100}%` }}
+                  aria-hidden="true"
+                />
+              ))}
+              <div className="l-rail-seat" style={{ left: `${(index / last) * 100}%` }}>
+                <motion.div
+                  className="l-rail-peg"
+                  style={{ x }}
+                  drag="x"
+                  dragConstraints={railRef}
+                  dragElastic={0.1}
+                  dragMomentum={false}
+                  onDragStart={() => setTouched(true)}
+                  onDragEnd={() => settle(preview)}
+                  onKeyDown={onKeyDown}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Destination the code points at"
+                  aria-orientation="horizontal"
+                  aria-valuemin={0}
+                  aria-valuemax={last}
+                  aria-valuenow={index}
+                  aria-valuetext={`${REPOINTS[index].when}, example.com/${REPOINTS[index].name}-launch`}
+                >
+                  <span className="l-rail-grip" aria-hidden="true" />
+                </motion.div>
+              </div>
+              <div className="l-rail-labels">
+                {REPOINTS.map((stop, i) => (
+                  <button
+                    key={stop.name}
+                    type="button"
+                    className={i === index ? "l-rail-label l-rail-label--on" : "l-rail-label"}
+                    style={{ left: `${(i / last) * 100}%` }}
+                    onClick={() => settle(i)}
+                    aria-pressed={i === index}
+                  >
+                    <b>{stop.name}</b>
+                    {i === 0 ? `${stop.when} · printed` : stop.when}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* The hint fades rather than unmounting: collapsing it would shift
+                the card, and everything below it, under the pointer mid-drag. */}
+            <motion.p
+              className="l-rail-hint"
+              animate={{ opacity: touched ? 0 : 1 }}
+              aria-hidden={touched}
+              transition={{ duration: reduce ? 0 : 0.25 }}
+            >
+              Drag the peg to another month.
+            </motion.p>
           </div>
-          <button
-            type="button"
-            className="l-btn l-btn--ghost l-btn--sm"
-            onClick={() => setUpdated((value) => !value)}
-          >
-            {updated ? "Reset the demo" : "Change the destination"}
-            <LuArrowRight size={13} aria-hidden />
-          </button>
-          <p className="l-small" style={{ marginTop: 8 }}>
-            Same code. Nothing already shared or printed needs to change.
-          </p>
+
+          <p className="l-small l-repoint-note">Same code. Nothing already shared or printed needs to change.</p>
         </div>
       </div>
 
-      <div
-        className="l-step-result"
-        style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 10 }}
-        role="status"
-      >
-        <LuCheck size={13} style={{ color: "var(--success)" }} aria-hidden />
-        <span style={{ fontSize: 12.5, color: "var(--ink-2)" }}>
-          {updated ? "Destination updated · 0 reprints · click history kept" : "The demo is a preview, not a real link."}
+      <div className="l-step-result" role="status">
+        <LuCheck size={13} className="l-step-icon" aria-hidden />
+        <span className="l-step-text">
+          {applied ? "Destination updated · 0 reprints · click history kept" : "The demo is a preview, not a real link."}
         </span>
-        <span className="l-tag l-tag--soft l-push">
-          editable any time
-        </span>
+        <span className="l-tag l-tag--soft l-push">editable any time</span>
       </div>
     </div>
   );
 }
-
-/* ── QR and print ──────────────────────────────────────────────────────── */
 
 export function QrPrintDemo() {
   return (

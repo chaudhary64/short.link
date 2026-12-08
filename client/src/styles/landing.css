@@ -235,15 +235,15 @@
   isolation: isolate;
   background: var(--ink);
   color: var(--bg);
-  transition: transform 0.15s ease-out, background-color 0.3s,
-    border-color 0.3s;
+  transition: transform 0.15s ease-out, background-color 0.2s ease-out,
+    border-color 0.2s ease-out;
 }
 .l-btn::after {
   content: "";
   position: absolute;
   z-index: -1;
-  left: var(--l-fx, 50%);
-  top: var(--l-fy, 50%);
+  left: 50%;
+  top: 50%;
   width: 280px;
   height: 280px;
   border-radius: 999px;
@@ -266,17 +266,19 @@
   color: var(--ink);
   border-color: var(--line-2);
 }
+/* No ripple here: the circle is a fixed 280px, so on a full-width ghost button
+   it grows as a clipped blob in the middle instead of covering the pill. */
 .l-btn--ghost::after {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  content: none;
 }
 .l-btn--ghost:hover {
-  color: var(--ink);
+  background: var(--surface-3);
   border-color: var(--ink-4);
+  color: var(--ink);
 }
-.l-btn--sm {
-  height: 38px;
-  padding: 0 16px;
-  font-size: 13px;
+.l-btn--ghost:focus-visible {
+  background: var(--surface-3);
+  color: var(--ink);
 }
 .l-btn--light {
   background: var(--bg);
@@ -364,12 +366,14 @@
 .l-push {
   margin-left: auto;
 }
-.l-aside-icon {
-  margin-left: auto;
-  opacity: 0.6;
-}
 .l-repoint-card .l-btn {
   margin-top: 10px;
+}
+/* Both cards run the same rows, and the note sits on the floor of each, so the
+   sentence that differs is the one you compare rather than the one that moves. */
+.l-repoint-note {
+  margin: auto 0 0;
+  padding-top: 12px;
 }
 
 .l-tag {
@@ -1404,7 +1408,10 @@
   color: var(--ink-4);
 }
 .l-step-result {
-  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface-2);
@@ -1715,6 +1722,8 @@
   }
 }
 .l-repoint-card {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1741,6 +1750,234 @@
   font-size: 12px;
   color: var(--ink-2);
   overflow-wrap: anywhere;
+}
+/* The one token that differs between the two cards, marked the way a diff
+   marks it - weight alone disappears at 12px in a mono face. */
+.l-diff {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink) 12%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 22%, transparent);
+  color: var(--ink);
+}
+/* The proposing card's token carries the accent before anyone clicks, so the
+   pair reads as old and new at rest; the tint below is what the click adds. */
+.l-diff--new {
+  background: color-mix(in oklab, var(--success) 18%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--success) 42%, transparent);
+}
+/* On the tinted card the chip goes the other way - light on green - so it reads
+   as the one thing that moved rather than disappearing into the field. */
+.l-dest--changed .l-diff {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--success) 55%, transparent);
+  color: var(--ink);
+}
+.l-repoint-card--live header {
+  color: var(--success);
+}
+.l-diff--applied {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--success) 55%, transparent);
+}
+
+/* The code is the thing you copy, so its glyph is a real button - and it only
+   confirms once the clipboard has taken the string. */
+.l-copy-btn {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin: -10px -11px -10px auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0 9px 9px 0;
+  background: none;
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
+}
+.l-copy-btn:hover {
+  opacity: 1;
+  color: var(--bg);
+  background: color-mix(in oklab, var(--bg) 14%, transparent);
+}
+.l-copy-btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The rail: one gesture, three stops. The peg is the only thing that claims a
+   horizontal drag, so a vertical swipe anywhere else still scrolls the page. */
+.l-rail-wrap {
+  margin-top: 14px;
+}
+.l-rail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.l-rail-fact {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.l-rail-hint {
+  margin: 7px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ink-4);
+}
+.l-rail-caption {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.l-rail {
+  position: relative;
+  height: 54px;
+  cursor: pointer;
+  /* The end labels are centred on their stops, so the rail sits in from the
+     card's padding to give them room to exist. */
+  margin: 11px 20px 0;
+}
+.l-rail-track {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--line-2) 0 5px, transparent 5px 10px);
+}
+.l-rail-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--success) 58%, transparent);
+  transition: width 0.35s var(--l-ease);
+}
+.l-rail-tick {
+  position: absolute;
+  top: 9.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line-2);
+  transform: translate(-50%, -50%);
+  transition: background-color 0.25s ease-out;
+}
+.l-rail-tick--on {
+  background: color-mix(in oklab, var(--success) 55%, var(--line));
+}
+.l-rail-seat {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.l-rail-peg {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--success), 0 2px 6px color-mix(in oklab, var(--ink) 18%, transparent);
+  cursor: grab;
+  transition: box-shadow 0.15s ease-out, scale 0.15s ease-out;
+}
+.l-rail-peg::after {
+  content: "";
+  position: absolute;
+  inset: -13px -12px;
+  border-radius: 999px;
+}
+.l-rail-grip {
+  width: 9px;
+  height: 5px;
+  --grip: color-mix(in oklab, var(--success) 70%, transparent);
+  background:
+    linear-gradient(var(--grip), var(--grip)) left / 1.5px 5px no-repeat,
+    linear-gradient(var(--grip), var(--grip)) center / 1.5px 5px no-repeat,
+    linear-gradient(var(--grip), var(--grip)) right / 1.5px 5px no-repeat;
+}
+.l-rail-peg:hover {
+  box-shadow: inset 0 0 0 2px var(--success), 0 3px 10px color-mix(in oklab, var(--ink) 24%, transparent);
+}
+.l-rail-peg:active {
+  cursor: grabbing;
+  scale: 1.08;
+}
+.l-rail-peg:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.l-rail-labels {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+}
+.l-rail-label {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--ink-4);
+  cursor: pointer;
+  transition: color 0.15s ease-out;
+}
+/* The season is the destination, so it is set like the code; the month is
+   only the date it was pointed there. */
+.l-rail-label b {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+/* Axis labels align to the ends they sit on, so the first stop can carry a
+   longer line ("Mar · printed") without hanging out of the card. */
+.l-rail-labels .l-rail-label:first-of-type {
+  transform: none;
+}
+.l-rail-labels .l-rail-label:last-of-type {
+  transform: translateX(-100%);
+}
+.l-rail-label:hover {
+  color: var(--ink-2);
+}
+.l-rail-label--on b {
+  color: var(--success);
+  font-weight: 600;
+}
+.l-rail-label--on {
+  color: var(--ink-2);
+}
+.l-rail-label:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.l-step-icon {
+  flex: none;
+  color: var(--success);
+}
+.l-step-text {
+  font-size: 12.5px;
+  color: var(--ink-2);
 }
 .l-dest--changed {
   border-color: color-mix(in srgb, var(--success) 35%, var(--line));
