@@ -425,9 +425,9 @@ export function QrPrintDemo() {
 
 export function DevDemo() {
   return (
-    <div className="l-panel">
+    <div className="l-panel l-dev-panel">
       <Chrome url="api.short.link/v1/links" tag="Scoped key" />
-      <pre className="l-code" data-lenis-prevent style={{ borderRadius: 0 }}>
+      <pre className="l-code l-code--flush" data-lenis-prevent>
         <span className="c"># create a link with a scoped key</span>
         {"\n"}
         <span className="k">curl</span> -X POST https://api.short.link/v1/links \{"\n"}
@@ -436,23 +436,19 @@ export function DevDemo() {
         {"\n\n"}
         <span className="c"># the MCP endpoint exposes the same tools</span>
         {"\n"}
-        create_short_link · list_links · get_analytics · update_destination
+        <span className="s">create_short_link</span> · <span className="s">list_links</span> ·{" "}
+        <span className="s">get_analytics</span> · <span className="s">update_destination</span>
       </pre>
-      <div className="l-devs" style={{ padding: "0 14px 14px", marginTop: 0 }}>
-        <div>
-          <b>read / write keys</b>
-          Scoped per key, revocable from settings.
-        </div>
-        <div>
-          <b>/mcp</b>
-          Works with an assistant or a script.
-        </div>
-        <div>
-          <b>same limits</b>
-          One link per destination, no cap per account.
-        </div>
+      {/* What comes back, which is the half of the call a developer reads second. */}
+      <div className="l-code-res">
+        <span className="l-code-status">201</span>
+        <code>
+          <span className="q">&quot;code&quot;</span>:<span className="v">&quot;kR7mQ2&quot;</span>,{" "}
+          <span className="q">&quot;short&quot;</span>:<span className="v">&quot;short.link/kR7mQ2&quot;</span>
+        </code>
       </div>
     </div>
   );
 }
+
 

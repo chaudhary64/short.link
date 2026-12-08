@@ -507,11 +507,11 @@ const Home = () => {
       <section className="l-section l-section--hair" id="developers" aria-labelledby="dev-title">
         <div className="l-wrap">
           <div className="l-grid12">
-            <div style={{ gridColumn: "span 12", display: "grid", gap: 28, alignItems: "center" }} className="l-dev-cols">
+            <div className="l-dev-cols">
               <div>
                 <p className="l-eyebrow">For scripts</p>
                 <Reveal as="h2" id="dev-title" className="l-h2" text={"Create links from a script\nor an assistant."} />
-                <p className="l-lead" style={{ marginTop: 18 }}>
+                <p className="l-lead l-dev-lead">
                   Scoped read and write keys, plus an MCP endpoint that exposes the same four commands an assistant
                   needs. The redirect doesn&apos;t care where the link came from.
                 </p>

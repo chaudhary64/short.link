@@ -1824,25 +1824,48 @@
 .l-code .c {
   color: #8b8677;
 }
-.l-devs {
-  display: grid;
-  gap: 14px;
-  margin-top: 18px;
-  font-size: 13px;
+.l-code--flush {
+  padding-top: 12px;
+  border-radius: 0;
+}
+/* The response sits under the request on the page's own surface, so the two
+   halves of one call read as one shot rather than two panels. */
+.l-code-res {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 10px 14px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+  overflow-x: auto;
+}
+.l-code-status {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+.l-code-res code {
+  font: inherit;
+  white-space: nowrap;
+}
+.l-code-res .q {
   color: var(--ink-3);
 }
-@media (min-width: 720px) {
-  .l-devs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-  }
-}
-.l-devs b {
-  display: block;
+.l-code-res .v {
   color: var(--ink);
-  font-weight: 500;
-  margin-bottom: 3px;
 }
+.l-dev-lead {
+  margin-top: 18px;
+}
+
 .l-dev-points {
   display: grid;
   gap: 8px;
@@ -2069,12 +2092,15 @@
   margin-top: 34px;
 }
 .l-dev-cols {
+  display: grid;
+  grid-column: span 12;
+  gap: 28px;
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1024px) {
   .l-dev-cols {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) !important;
-    align-items: start !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
     column-gap: 44px;
   }
 }
