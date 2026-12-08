@@ -883,9 +883,6 @@
   overflow: hidden;
   transition: border-color 0.3s;
 }
-.l-guest-tile[data-active="true"] {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-}
 .l-guest-hero {
   grid-column: 1 / span 2;
   grid-row: 1 / span 2;
@@ -1157,32 +1154,23 @@
   }
 }
 
-/* ── Step rail (pinned) ─────────────────────────────────────────────────── */
-/* Shorter than it was: the rail no longer counts three steps down the screen,
-   so the pin only has to hold the grid while the focus crosses it once. */
+/* ── Try, then keep ─────────────────────────────────────────────────────── */
+/* Not pinned any more: the section scrolls with the page like every other one,
+   and the rail and the bento are simply the two columns of it. */
 .l-steps {
   position: relative;
-  height: 190vh;
+  padding-block: 96px;
   background: var(--bg);
   border-top: 1px solid var(--line);
 }
 @media (min-width: 768px) {
   .l-steps {
-    height: 180vh;
+    padding-block: 136px;
   }
-}
-.l-steps-stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-top: 84px;
 }
 .l-steps-grid {
   display: grid;
-  gap: 24px;
+  gap: 32px;
 }
 @media (min-width: 1024px) {
   .l-steps-grid {
@@ -1946,14 +1934,8 @@
     gap: 12px;
   }
   .l-steps {
-    height: auto;
-  }
-  .l-steps-stage {
-    position: static;
-    height: auto;
     padding-block: 72px;
   }
-  /* The stage is not pinned here, so the bento is free to grow. */
 }
 @media (max-width: 639px) {
   .l-hero {

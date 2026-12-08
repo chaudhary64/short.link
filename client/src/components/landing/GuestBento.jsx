@@ -10,8 +10,6 @@ import { EASE, ENTER, ENTER_Y, STAGGER } from "./motion";
  * hero is the only tile with window chrome, each tile says its thing once, and
  * the page-level copy stays in the rail beside the grid.
  *
- * The tile matching the step the reader has scrolled to takes the accent border,
- * so the grid holds still while the focus moves through it.
  */
 
 const Stat = ({ value, unit, label }) => (
@@ -24,7 +22,7 @@ const Stat = ({ value, unit, label }) => (
   </>
 );
 
-export default function GuestBento({ step = 0 }) {
+export default function GuestBento() {
   const reduceMotion = useReducedMotion();
   const ref = useRef(null);
   const shown = useInView(ref, { once: true, amount: 0.25 });
@@ -55,7 +53,6 @@ export default function GuestBento({ step = 0 }) {
       {/* Hero: the only tile with a window in it. */}
       <motion.div
         className="l-guest-tile l-guest-hero"
-        data-active={step === 0 ? "true" : undefined}
         {...rise(0)}
       >
         <div className="l-guest-window">
@@ -94,14 +91,13 @@ export default function GuestBento({ step = 0 }) {
       </motion.div>
 
       {/* Number: the lifetime. */}
-      <motion.div className="l-guest-tile" data-active={step === 0 ? "true" : undefined} {...rise(1)}>
+      <motion.div className="l-guest-tile" {...rise(1)}>
         <Stat value="24" unit="h" label="guest lifetime" />
       </motion.div>
 
       {/* Diagram: what happens on a click, drawn rather than described. */}
       <motion.div
         className="l-guest-tile l-guest-diagram"
-        data-active={step === 1 ? "true" : undefined}
         {...rise(2)}
       >
         <div className="l-guest-hop" aria-hidden="true">
@@ -118,7 +114,6 @@ export default function GuestBento({ step = 0 }) {
       {/* Statement: the one sentence the grid is making. */}
       <motion.div
         className="l-guest-tile l-guest-statement"
-        data-active={step === 2 ? "true" : undefined}
         {...rise(3)}
       >
         <p className="l-guest-claim">Expires in 24 hours unless you keep it.</p>
@@ -127,7 +122,7 @@ export default function GuestBento({ step = 0 }) {
       </motion.div>
 
       {/* Number: what it does not ask for. */}
-      <motion.div className="l-guest-tile" data-active={step === 2 ? "true" : undefined} {...rise(4)}>
+      <motion.div className="l-guest-tile" {...rise(4)}>
         <Stat value="0" label="cards or confirmations" />
       </motion.div>
     </div>
