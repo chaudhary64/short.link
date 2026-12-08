@@ -1,5 +1,6 @@
 import { useState } from "react";
 import QRCode from "react-qr-code";
+import Avatar from "../ui/Avatar";
 import {
   LuArrowRight,
   LuCheck,
@@ -41,32 +42,28 @@ export function MenuVignette() {
         <LuQrCode aria-hidden /> Printed menu · spring
       </div>
       <div className="l-vig-body">
-        <p style={{ margin: 0, fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ink-4)" }}>
-          Carta
-        </p>
-        <div className="l-menu-row" style={{ marginTop: 6 }}>
-          <span>Beef short rib</span>
-          <b>28</b>
+        <p className="l-vig-kicker">Carta</p>
+        <div className="l-menu">
+          <div className="l-menu-row">
+            <span>Beef short rib</span>
+            <b>28</b>
+          </div>
+          <div className="l-menu-row">
+            <span>Spring pea risotto</span>
+            <b>19</b>
+          </div>
+          <div className="l-menu-row">
+            <span>Rhubarb tart</span>
+            <b>11</b>
+          </div>
         </div>
-        <div className="l-menu-row">
-          <span>Spring pea risotto</span>
-          <b>19</b>
-        </div>
-        <div className="l-menu-row">
-          <span>Rhubarb tart</span>
-          <b>11</b>
-        </div>
-        <div className="l-change-note">
+        <p className="l-change-note">
           <LuRefreshCw size={11} aria-hidden />
           <span>
             Prices moved to <b>the summer menu</b> · code unchanged
           </span>
-        </div>
-        <div style={{ marginTop: 8 }}>
-          <span className="l-code-chip">
-            <LuLink size={9} aria-hidden /> short.link/menu
-          </span>
-        </div>
+        </p>
+        <p className="l-vig-code">short.link/menu</p>
       </div>
     </div>
   );
@@ -75,42 +72,24 @@ export function MenuVignette() {
 export function PosterVignette() {
   return (
     <div className="l-vig l-vig--poster">
-      <div className="l-vig-head" style={{ background: "#211f17", borderColor: "#302e24", color: "#8b8677" }}>
+      <div className="l-vig-head l-vig-head--dark">
         <LuQrCode aria-hidden /> Poster · 500 copies
       </div>
       <div className="l-vig-body">
-        <p
-          style={{
-            margin: 0,
-            fontSize: 21,
-            fontWeight: 500,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.05,
-          }}
-        >
+        <p className="l-vig-kicker l-vig-kicker--dark">Summer sessions</p>
+        <p className="l-poster-title">
           LISTEN
           <br />
           IN THE PARK
         </p>
-        <p style={{ margin: "6px 0 0", fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", opacity: 0.6 }}>
-          Fri 12 · 19:00
-        </p>
-        <div style={{ marginTop: 10, display: "flex", alignItems: "flex-end", gap: 10 }}>
-          <span
-            aria-hidden="true"
-            style={{
-              width: 34,
-              height: 34,
-              background:
-                "repeating-conic-gradient(#f6f5f1 0% 25%, #17170f 0% 50%) 50% / 8px 8px",
-              borderRadius: 4,
-            }}
-          />
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#f6f5f1" }}>short.link/park</span>
+        <p className="l-poster-when">Fri 12 · 19:00</p>
+        <div className="l-poster-foot">
+          <span className="l-poster-qr">
+            <QRCode value="https://short.link/park" size={30} fgColor="#17170f" bgColor="#f6f5f1" />
+          </span>
+          <span className="l-vig-code l-vig-code--dark">short.link/park</span>
         </div>
-        <p style={{ margin: "8px 0 0", fontSize: 10, lineHeight: 1.4, color: "#a8a392" }}>
-          Venue changed once. The poster still works.
-        </p>
+        <p className="l-vig-caption l-vig-caption--dark">Venue changed once. The poster still works.</p>
       </div>
     </div>
   );
@@ -122,25 +101,31 @@ export function ReceiptVignette() {
       <div className="l-vig-head">
         <LuQrCode aria-hidden /> Receipt · every order
       </div>
-      <div className="l-vig-body">
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--ink-3)", lineHeight: 1.75 }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>ORDER 2204</span>
-            <span>2 items</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>2 × oat latte</span>
-            <span>9.00</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--ink)" }}>
-            <span>survey →</span>
-            <span>short.link/2204</span>
-          </div>
+      <div className="l-vig-body l-vig-body--receipt">
+        <div className="l-receipt-top">
+          <span>Café Linden</span>
+          <span>ORDER 2204</span>
         </div>
-        <p style={{ margin: "8px 0 0", fontSize: 10.5, color: "var(--ink-3)" }}>
-          Survey vendor replaced; the printed line still resolves.
-        </p>
+        <div className="l-receipt-line">
+          <span>2 × oat latte</span>
+          <span>9.00</span>
+        </div>
+        <div className="l-receipt-line l-receipt-line--muted">
+          <span>2 items · card</span>
+          <span />
+        </div>
+        <div className="l-receipt-line l-receipt-line--total">
+          <span>Total</span>
+          <span>9.00</span>
+        </div>
+        <div className="l-receipt-foot">
+          <span>Survey</span>
+          <span>short.link/2204</span>
+        </div>
       </div>
+      {/* The card's line about the change stays outside the slip, so it reads as
+          the note beside the artifact rather than as something printed on it. */}
+      <p className="l-vig-caption l-receipt-caption">Survey vendor replaced; the printed line still resolves.</p>
     </div>
   );
 }
@@ -151,38 +136,24 @@ export function BioVignette() {
       <div className="l-vig-head">
         <LuLink aria-hidden /> Bio · 12k followers
       </div>
-      <div className="l-vig-body">
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <span
-            aria-hidden="true"
-            style={{ width: 24, height: 24, borderRadius: 999, background: "var(--surface-3)" }}
-          />
+      <div className="l-vig-body l-vig-body--bio">
+        <div className="l-bio-id">
+          <Avatar seed="mara.studio" className="l-bio-avatar" />
           <div>
-            <p style={{ margin: 0, fontSize: 11.5, fontWeight: 500, color: "var(--ink)" }}>mara.studio</p>
-            <p style={{ margin: 0, fontSize: 10, color: "var(--ink-4)" }}>Design notes, weekly</p>
+            <p className="l-bio-name">mara.studio</p>
+            <p className="l-bio-sub">Design notes, weekly</p>
           </div>
         </div>
-        <div style={{ marginTop: 8, display: "grid", gap: 4 }}>
+        <p className="l-vig-code">short.link/design-notes</p>
+        <div className="l-bio-links">
           {["Latest issue", "Work", "Shop"].map((label, i) => (
-            <div
-              key={label}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                padding: "5px 7px",
-                border: "1px solid var(--line)",
-                borderRadius: 6,
-                fontSize: 10.5,
-                color: "var(--ink-2)",
-              }}
-            >
+            <div className="l-bio-link" key={label}>
               <span>{label}</span>
-              <span style={{ fontFamily: "var(--font-mono)", color: "var(--ink-4)" }}>
-                short.link/{["issue", "work", "shop"][i]}
-              </span>
+              <span className="l-bio-slug">short.link/{["issue", "work", "shop"][i]}</span>
             </div>
           ))}
         </div>
+        <p className="l-vig-caption">Issue pages rotate every week. The code doesn't.</p>
       </div>
     </div>
   );

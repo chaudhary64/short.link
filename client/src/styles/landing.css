@@ -813,19 +813,68 @@
   background: #fbf8f1;
 }
 .l-vig--poster .l-vig-body {
-  background: var(--ink);
-  color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #17170f;
+  color: #f6f5f1;
 }
-.l-vig--receipt .l-vig-body {
-  background: repeating-linear-gradient(#fff, #fff 17px, #f4f1e8 17px, #f4f1e8 18px);
+.l-vig--receipt .l-vig-head {
+  border-bottom: 0;
+  background: transparent;
+}
+.l-vig-body--receipt {
+  border-top: 1px dashed var(--line-2);
+  margin: 0 11px;
+  padding: 10px 0 11px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+.l-receipt-caption {
+  margin: 0;
+  padding: 0 12px 12px;
+}
+.l-vig-head--dark {
+  background: #211f17;
+  border-color: #302e24;
+  color: #8b8677;
+}
+
+/* One micro label and one caption, so the four cards share a type scale. */
+.l-vig-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.l-vig-kicker--dark {
+  color: #8b8677;
+}
+.l-vig-caption {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.l-vig-caption--dark {
+  color: #b7b2a2;
+}
+
+/* Menu: leader dots run from the dish to its price. */
+.l-menu {
+  margin-top: 7px;
 }
 .l-menu-row {
   display: flex;
   align-items: baseline;
   gap: 8px;
+  padding: 2px 0;
   font-size: 11.5px;
   color: var(--ink-2);
-  padding: 2px 0;
 }
 .l-menu-row span:first-child {
   flex: 1;
@@ -833,31 +882,162 @@
 }
 .l-menu-row b {
   font-weight: 500;
-}
-.l-code-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--surface-3);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--ink-2);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 .l-change-note {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
-  margin-top: 10px;
+  margin: 10px 0 0;
   padding-top: 9px;
   border-top: 1px dashed var(--line-2);
-  font-size: 11px;
-  color: var(--ink-3);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.l-change-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ink-4);
 }
 .l-change-note b {
   font-weight: 500;
   color: var(--ink);
+}
+
+/* The code is the one string that recurs on all four artifacts, so it is set the
+   same way on each: plain mono, no pill, no glyph. */
+.l-vig-code {
+  margin: 9px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+/* Near-white on near-black reads heavier than the same size on paper, so the
+   dark card takes the muted tone rather than the headline's white. */
+.l-vig-code--dark {
+  margin: 0;
+  padding-bottom: 3px;
+  color: #c9c4b4;
+}
+
+/* Poster: display type, the date, then the code and its real QR. */
+.l-poster-title {
+  margin: 7px 0 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: #f6f5f1;
+}
+.l-poster-when {
+  margin: 7px 0 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b7b2a2;
+}
+.l-poster-foot {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  margin-top: 11px;
+}
+.l-poster-qr {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 4px;
+  background: #f6f5f1;
+  line-height: 0;
+}
+
+/* Receipt: a till slip, so the lines read in one column with the figures right. */
+.l-receipt-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.l-receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 5px;
+  color: var(--ink-2);
+}
+.l-receipt-line--muted {
+  color: var(--ink-4);
+}
+.l-receipt-line--total {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.l-receipt-line span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.l-receipt-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line-2);
+  color: var(--ink);
+}
+
+/* Bio: the handle, then the three links with their codes. */
+.l-bio-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.l-bio-avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+}
+.l-bio-name {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.l-bio-sub {
+  margin: 0;
+  font-size: 10px;
+  color: var(--ink-4);
+}
+.l-bio-links {
+  display: grid;
+  gap: 4px;
+  margin-top: 9px;
+}
+.l-bio-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.l-bio-slug {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-4);
+  white-space: nowrap;
 }
 
 /* ── Guest bento (the pinned steps section) ─────────────────────────────── */
