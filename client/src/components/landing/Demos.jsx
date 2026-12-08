@@ -238,12 +238,15 @@ export function TraceSpecs() {
 /* ── Analytics preview (sample data, labelled) ─────────────────────────── */
 
 export function AnalyticsDemo() {
+  /* Top four plus the remainder, so the column adds up to a hundred and the
+     reader is not left doing the arithmetic on what is missing. */
   const countries = [
-    ["United States", 38],
-    ["Germany", 14],
-    ["India", 9],
-    ["United Kingdom", 7],
+    { code: "US", name: "United States", value: 38 },
+    { code: "DE", name: "Germany", value: 14 },
+    { code: "IN", name: "India", value: 9 },
+    { code: "GB", name: "United Kingdom", value: 7 },
   ];
+  const countriesRest = 100 - countries.reduce((sum, row) => sum + row.value, 0);
   const devices = [
     { icon: LuSmartphone, label: "Mobile", value: 68 },
     { icon: LuMonitor, label: "Desktop", value: 27 },
@@ -294,30 +297,41 @@ export function AnalyticsDemo() {
         <p className="l-sample-note">Analytics preview · sample link</p>
       </div>
 
-      <div className="l-panel">
+      <div className="l-panel l-breakdown">
         <div className="l-demo-head">
           <LuGlobe size={12} aria-hidden /> Countries
         </div>
         <div className="l-list">
-          {countries.map(([name, value]) => (
+          {countries.map(({ code, name, value }) => (
             <div className="l-list-row" key={name}>
-              <span style={{ flex: "none", width: 108 }}>{name}</span>
+              <span className="l-list-mark">{code}</span>
+              <span className="l-list-name">{name}</span>
               <span className="l-bar">
-                <i style={{ width: `${value * 2.4}%` }} />
+                <i style={{ width: `${value}%` }} />
               </span>
               <b>{value}%</b>
             </div>
           ))}
+          <div className="l-list-row l-list-row--rest">
+            <span className="l-list-mark" aria-hidden="true" />
+            <span className="l-list-name">Other</span>
+            <span className="l-bar">
+              <i style={{ width: `${countriesRest}%` }} />
+            </span>
+            <b>{countriesRest}%</b>
+          </div>
         </div>
-        <div className="l-demo-head" style={{ borderTop: "1px solid var(--line)", borderBottom: 0 }}>
+        <div className="l-demo-head l-demo-head--sub">
           <LuServer size={12} aria-hidden /> Devices
         </div>
         <div className="l-list">
           {devices.map(({ icon: Icon, label, value }) => (
             <div className="l-list-row" key={label}>
-              <Icon size={12} aria-hidden />
-              <span>{label}</span>
-              <span className="l-bar" style={{ maxWidth: 120, marginLeft: "auto" }}>
+              <span className="l-list-mark">
+                <Icon size={12} aria-hidden />
+              </span>
+              <span className="l-list-name">{label}</span>
+              <span className="l-bar">
                 <i style={{ width: `${value}%` }} />
               </span>
               <b>{value}%</b>

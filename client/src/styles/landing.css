@@ -1489,31 +1489,59 @@
 .l-list {
   padding: 6px 14px 14px;
 }
+/* One geometry for both lists: a marker column the same width as a device icon,
+   the name, a track, and the share. Both tracks are 72px and both fills are a
+   percentage of it, so 38% and 68% cannot come out the same length. */
 .l-list-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 72px 34px;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   padding: 7px 0;
   border-bottom: 1px solid var(--line);
   font-size: 12.5px;
   color: var(--ink-2);
 }
+.l-list-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-4);
+}
+.l-list-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.l-list-row--rest {
+  color: var(--ink-4);
+}
+.l-list-row--rest .l-bar i {
+  background: var(--line-strong);
+}
 .l-list-row:last-child {
   border-bottom: 0;
 }
 .l-list-row b {
-  margin-left: auto;
   font-weight: 500;
+  text-align: right;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+.l-list-row--rest b {
+  color: var(--ink-3);
+  font-weight: 400;
+}
 .l-bar {
-  flex: 1;
-  height: 4px;
+  width: 72px;
+  height: 5px;
   border-radius: 999px;
   background: var(--surface-3);
   overflow: hidden;
-  max-width: 90px;
 }
 .l-bar i {
   display: block;
@@ -1521,6 +1549,18 @@
   border-radius: inherit;
   background: var(--ink-3);
 }
+.l-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+.l-breakdown .l-list:last-of-type {
+  margin-top: auto;
+}
+.l-demo-head--sub {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
 .l-sample-note {
   display: flex;
   align-items: center;
