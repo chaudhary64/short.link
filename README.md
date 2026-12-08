@@ -104,3 +104,6 @@ pnpm run dev
 - User authentication and authorization
 - Secure API with data validation
 - Fast and responsive user interface
+- **Guest links** — shorten a URL without an account: one active link per visitor fingerprint, held in Redis for 24 hours, then migrated into a real account link with its click history on sign-up
+- **API keys** — scoped `read` and `write` keys issued and revoked from the account session; a key cannot mint or revoke other keys
+- **MCP server** — `/mcp` speaks the Model Context Protocol over Streamable HTTP with `create_short_link`, `list_links`, `get_analytics` and `update_destination`, authenticated by API key and capped at 120 requests a minute
