@@ -1301,47 +1301,21 @@
   color: var(--ink-4);
 }
 
-/* Diagram: a code, the hop, a destination. */
-.l-guest-diagram {
-  justify-content: flex-start;
+/* Illustration: the picture is the tile, edge to edge, and its own margins keep
+   the drawing off the frame evenly. */
+.l-guest-shot {
+  padding: 0;
+  gap: 0;
 }
-.l-guest-hop {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  color: var(--ink-3);
+.l-guest-shot-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* the tile's own radius clips the picture; its margins do the padding */
+  object-fit: cover;
+  object-position: center;
 }
-.l-guest-arrow {
-  flex: none;
-  width: 14px;
-  height: 34px;
-}
-/* The diagram is the tile's axis, so its caption sits on that axis. */
-.l-guest-diagram .l-guest-label {
-  margin-top: auto;
-  text-align: center;
-}
-.l-guest-node {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 3px 7px;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-.l-guest-node--dest {
-  border-style: dashed;
-  color: var(--ink-3);
-}
-
 .l-guest-claim {
   margin: 0;
   font-size: 17px;
@@ -1392,8 +1366,8 @@
   .l-guest-value {
     font-size: 2.4rem;
   }
-  .l-guest-hop {
-    padding-block: 10px;
+  .l-guest-shot {
+    aspect-ratio: 16 / 10;
   }
 }
 

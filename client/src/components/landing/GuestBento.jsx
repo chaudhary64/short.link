@@ -99,20 +99,17 @@ export default function GuestBento() {
         <Stat value="24" unit="h" label="guest lifetime" />
       </motion.div>
 
-      {/* Diagram: what happens on a click, drawn rather than described. */}
-      <motion.div
-        className="l-guest-tile l-guest-diagram"
-        {...rise(2)}
-      >
-        <div className="l-guest-hop" aria-hidden="true">
-          <span className="l-guest-node">short.link/x7k2</span>
-          <svg className="l-guest-arrow" viewBox="0 0 14 34" fill="none">
-            <path d="M7 1v22" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2.5 3" strokeLinecap="round" />
-            <path d="M2.2 22.6 7 28.4l4.8-5.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span className="l-guest-node l-guest-node--dest">example.com</span>
-        </div>
-        <p className="l-guest-label">302 · single hop</p>
+      {/* Illustration: the click, as one printed thing and one screen. */}
+      <motion.div className="l-guest-tile l-guest-shot" {...rise(2)}>
+        <img
+          className="l-guest-shot-img"
+          src="/hop.jpg"
+          width="1248"
+          height="832"
+          alt="A printed card reading short.link/x7k2 and a browser window at example.com, joined by one dashed arrow, labelled 302 single hop"
+          loading="lazy"
+          decoding="async"
+        />
       </motion.div>
 
       {/* Statement: the one sentence the grid is making. */}
