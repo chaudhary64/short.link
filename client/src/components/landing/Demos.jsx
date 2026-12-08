@@ -235,9 +235,10 @@ export function AnalyticsDemo() {
               1,284 <small>+18.4%</small>
             </p>
           </div>
-          <span className="l-tag l-tag--soft l-push">
-            short.link/spring-drop
-          </span>
+          <div className="l-analytics-meta">
+            <span className="l-sample-chip">Sample data</span>
+            <span className="l-tag l-tag--soft">short.link/spring-drop</span>
+          </div>
         </div>
         <div className="l-chart" aria-hidden="true">
           {BARS.map((height, i) => (
@@ -266,7 +267,6 @@ export function AnalyticsDemo() {
             <b>Mobile</b>
           </div>
         </div>
-        <p className="l-sample-note">Analytics preview · sample link</p>
       </div>
 
       <div className="l-panel l-breakdown">
