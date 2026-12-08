@@ -376,10 +376,6 @@
   background: var(--surface-3);
   color: var(--ink-3);
 }
-.l-tag--ok {
-  background: var(--success-soft);
-  color: var(--success);
-}
 .l-tag--warn {
   background: var(--warning-soft);
   color: var(--warning);
@@ -1215,12 +1211,6 @@
   text-transform: uppercase;
   color: var(--ink-4);
 }
-.l-demo-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 14px;
-}
 .l-field-row {
   display: flex;
   align-items: center;
@@ -1243,54 +1233,6 @@
   border-radius: 9px;
   background: var(--surface-2);
   padding: 11px 12px;
-}
-.l-step-result-code {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 17px;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.l-step-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--line);
-  overflow: hidden;
-}
-.l-step-facts div {
-  padding: 9px 10px;
-  background: var(--surface-2);
-}
-.l-step-facts b {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-}
-.l-step-facts span {
-  display: block;
-  margin-top: 2px;
-  font-size: 10.5px;
-  line-height: 1.35;
-  color: var(--ink-4);
-}
-.l-step-result-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 11.5px;
-  color: var(--ink-3);
 }
 .l-qr {
   display: grid;
@@ -1329,30 +1271,6 @@
   border: 1px dashed var(--line);
   border-radius: 7px;
   pointer-events: none;
-}
-
-/* accounts / conversion pane */
-.l-convert {
-  display: grid;
-  gap: 10px;
-}
-.l-convert-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 11px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
-  font-size: 12.5px;
-  color: var(--ink-2);
-}
-.l-convert-row .l-tag {
-  margin-left: auto;
-}
-.l-convert-row svg {
-  color: var(--ink-4);
-  flex: none;
 }
 
 /* ── Trace panel ────────────────────────────────────────────────────────── */
