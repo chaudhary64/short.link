@@ -1,31 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useMotionValueEvent, useScroll } from "motion/react";
 import Reveal from "./Reveal";
-import { scrollToY } from "../marketing/scroll";
 import GuestBento from "./GuestBento";
-
-const STEPS = [
-  {
-    title: "Create without an account",
-    copy: "Paste a long address and get a live short link in one interaction. One guest link per browser, kept for 24 hours.",
-  },
-  {
-    title: "Share it anywhere",
-    copy: "Put the code in a bio, an email, a menu or on a poster. The QR code downloads as a PNG from your dashboard.",
-  },
-  {
-    title: "Sign up and keep it",
-    copy: "Make an account in the same browser and the guest link becomes permanent: same code, same clicks, no expiry.",
-  },
-];
 
 /**
  * The pinned "try, then keep" section.
  *
- * Its own component for the same reason as the gap: the step only changes three
- * times on the way down, and when it does this is the tree that re-renders - one
- * panel and three tabs, not the twelve thousand pixels below it. The ring's fill
- * is a transform off stepsProgress, so it tracks the scrollbar without state.
+ * Its own component so that the step crossing - the only state here - re-renders
+ * this tree and not the twelve thousand pixels below it. The step is what lights
+ * the matching tile in the bento: the grid holds still while the focus moves
+ * through it as the section scrolls.
  */
 export default function StepsSection() {
   const ref = useRef(null);
@@ -34,11 +18,6 @@ export default function StepsSection() {
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
-  });
-
-  const ringOffset = useTransform(scrollYProgress, (p) => {
-    const fill = Math.min(1, (p * 3) % 1);
-    return 50.265 - fill * 50.265;
   });
 
   const apply = useCallback((p) => {
@@ -68,55 +47,14 @@ export default function StepsSection() {
                 className="l-h2"
                 text={"Try it as a guest.\nKeep it as yours."}
               />
-              <div className="l-tablist" role="tablist" aria-label="Three steps" aria-orientation="vertical">
-                {STEPS.map((item, i) => (
-                  <button
-                    key={item.title}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === step}
-                    className="l-tab"
-                    onClick={() => {
-                      const el = ref.current;
-                      if (!el) return;
-                      const total = el.offsetHeight - window.innerHeight;
-                      scrollToY(el.offsetTop + (total * (i * 3 + 1)) / 9);
-                    }}
-                  >
-                    <span className="l-tab-row">
-                      <span className="l-tab-num" aria-hidden="true">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="l-tab-ring" aria-hidden="true">
-                        {i !== step ? <i /> : null}
-                        <svg viewBox="0 0 20 20">
-                          <circle className="track" cx="10" cy="10" r="8" />
-                          <motion.circle
-                            className="arc"
-                            cx="10"
-                            cy="10"
-                            r="8"
-                            strokeDasharray="50.265"
-                            style={{
-                              strokeDashoffset: i < step ? 0 : i === step ? ringOffset : 50.265,
-                            }}
-                          />
-                        </svg>
-                      </span>
-                      <span className="l-tab-title">{item.title}</span>
-                    </span>
-                    {i === step ? <span className="l-tab-copy">{item.copy}</span> : null}
-                  </button>
-                ))}
-              </div>
+              <p className="l-lead l-steps-note">
+                One guest link per browser, live for 24 hours. Everything else needs an account — free, with no
+                monthly cap.
+              </p>
             </div>
 
             <div className="l-steps-demo">
               <GuestBento step={step} />
-              <p className="l-small" style={{ marginTop: 14 }}>
-                Guest links live in this browser for 24 hours. Everything else needs an account — free, with no
-                monthly cap.
-              </p>
             </div>
           </div>
         </div>

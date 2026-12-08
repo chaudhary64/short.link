@@ -869,7 +869,7 @@
 }
 .l-guest-tile {
   position: relative;
-  min-height: 112px;
+  min-height: 168px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -892,12 +892,15 @@
   padding-bottom: 0;
   box-shadow: var(--l-shadow-panel);
 }
+.l-guest-hero .l-guest-window {
+  flex: 1 1 auto;
+}
 .l-guest-statement {
   grid-column: 1 / span 2;
 }
 .l-guest-value {
   margin: 0;
-  font-size: clamp(2.1rem, 3.4vw, 2.9rem);
+  font-size: clamp(2.5rem, 4vw, 3.4rem);
   font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -958,9 +961,44 @@
 }
 .l-guest-body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   padding: 14px;
+}
+/* The slack goes to the foot of the window body, above the status bar, which is
+   where a console would leave it - not spread between the rows. */
+.l-guest-body > :last-child {
+  margin-top: auto;
+}
+.l-guest-actions {
+  display: flex;
+  gap: 7px;
+}
+.l-guest-act {
+  padding: 4px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.l-guest-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.l-guest-expiry {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+  white-space: nowrap;
 }
 .l-guest-field-label {
   margin: 0;
@@ -1120,15 +1158,17 @@
 }
 
 /* ── Step rail (pinned) ─────────────────────────────────────────────────── */
+/* Shorter than it was: the rail no longer counts three steps down the screen,
+   so the pin only has to hold the grid while the focus crosses it once. */
 .l-steps {
   position: relative;
-  height: 340vh;
+  height: 190vh;
   background: var(--bg);
   border-top: 1px solid var(--line);
 }
 @media (min-width: 768px) {
   .l-steps {
-    height: 320vh;
+    height: 180vh;
   }
 }
 .l-steps-stage {
@@ -1139,8 +1179,6 @@
   flex-direction: column;
   justify-content: center;
   padding-top: 84px;
-  padding-bottom: 32px;
-  overflow: hidden;
 }
 .l-steps-grid {
   display: grid;
@@ -1150,6 +1188,7 @@
   .l-steps-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 28px;
+    align-items: center;
   }
   .l-steps-rail {
     grid-column: span 4;
@@ -1158,100 +1197,11 @@
     grid-column: 5 / span 8;
   }
 }
-.l-tablist {
-  margin-top: 32px;
-  border-top: 1px solid var(--line);
-}
-@media (min-width: 1024px) {
-  .l-tablist {
-    margin-top: 44px;
-  }
-}
-.l-tab {
-  display: block;
-  width: 100%;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  padding: 14px 0;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-}
-.l-tab-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.l-tab-num {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--ink-4);
-  width: 16px;
-  flex: none;
-}
-.l-tab-ring {
-  position: relative;
-  display: flex;
-  width: 20px;
-  height: 20px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-}
-.l-tab-ring svg {
-  width: 20px;
-  height: 20px;
-  transform: rotate(-90deg);
-}
-.l-tab-ring circle {
-  fill: none;
-  stroke-width: 1.5;
-}
-.l-tab-ring .track {
-  stroke: var(--line-2);
-}
-.l-tab-ring .arc {
-  stroke: var(--accent);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-.l-tab-ring i {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--ink-4);
-}
-.l-tab-title {
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  color: var(--ink-3);
-  transition: color 0.3s;
-}
-.l-tab[aria-selected="true"] .l-tab-title {
-  color: var(--ink);
-}
-.l-tab[aria-selected="true"] .l-tab-num {
-  color: var(--accent);
-}
-.l-tab-copy {
-  display: block;
-  margin: 7px 0 0 45px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-3);
-}
-.l-step-panel {
-  height: clamp(430px, calc(100svh - 150px), 520px);
-}
-.l-step-pane {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+.l-steps-note {
+  margin-top: 22px;
+  max-width: 34ch;
+  font-size: 14.5px;
+  line-height: 1.6;
 }
 
 /* ── Generic demo bits ──────────────────────────────────────────────────── */
@@ -2003,18 +1953,7 @@
     height: auto;
     padding-block: 72px;
   }
-  .l-step-panel {
-    height: 480px;
-  }
-  .l-tablist {
-    margin-top: 26px;
-  }
-  .l-tab-copy {
-    display: none;
-  }
-  .l-tab[aria-selected="true"] .l-tab-copy {
-    display: block;
-  }
+  /* The stage is not pinned here, so the bento is free to grow. */
 }
 @media (max-width: 639px) {
   .l-hero {

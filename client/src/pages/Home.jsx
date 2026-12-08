@@ -9,6 +9,7 @@ import { createGuestLink } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
 import useLenis from "../components/marketing/useLenis";
+import { scrollToY } from "../components/marketing/scroll";
 import { shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
 import { EASE, STAGGER } from "../components/landing/motion";
@@ -121,7 +122,9 @@ const Home = () => {
   const [alreadyHadLink, setAlreadyHadLink] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formError, setFormError] = useState("");
-  const lenis = useLenis();
+  /* Creates the Lenis instance; scrolling goes through scrollToY below, which
+     is the one place that knows about it. */
+  useLenis();
   const [hasGuestLink, setHasGuestLink] = useState(readLiveGuestLink);
   const [openFaq, setOpenFaq] = useState(null);
   const urlRef = useRef(null);
@@ -178,9 +181,8 @@ const Home = () => {
     const el = document.getElementById(id);
     if (!el) return;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72);
-    if (lenis.current) lenis.current.scrollTo(top);
-    else window.scrollTo({ top, behavior: "smooth" });
-  }, [location.key, location.hash, lenis]);
+    scrollToY(top);
+  }, [location.key, location.hash]);
 
   useEffect(() => {
     if (formError) urlRef.current?.focus({ preventScroll: true });

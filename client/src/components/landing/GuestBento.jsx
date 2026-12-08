@@ -77,9 +77,20 @@ export default function GuestBento({ step = 0 }) {
               </span>
               <span className="l-guest-note">created without an account</span>
             </div>
+            {/* The two things a result row actually offers, so the window's
+                lower half is a console rather than padding. */}
+            <div className="l-guest-actions">
+              <span className="l-guest-act">Copy</span>
+              <span className="l-guest-act">QR code</span>
+            </div>
+          </div>
+          {/* The window's own status line, so the hero has no dead interior
+              under it and reads as a screen rather than a card with a caption. */}
+          <div className="l-guest-status">
+            <span className="l-guest-label">One guest link per browser</span>
+            <span className="l-guest-expiry">expires in 24 h</span>
           </div>
         </div>
-        <p className="l-guest-label">One guest link per browser</p>
       </motion.div>
 
       {/* Number: the lifetime. */}
