@@ -134,18 +134,6 @@
   border-top: 1px solid var(--line);
 }
 
-.l-grid12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 20px;
-  row-gap: 24px;
-}
-@media (min-width: 1024px) {
-  .l-grid12 {
-    column-gap: 28px;
-  }
-}
-
 /* ── Type ───────────────────────────────────────────────────────────────── */
 .l-h1 {
   max-width: 10.8em;
@@ -334,60 +322,6 @@
   border-bottom-color: var(--ink);
 }
 
-/* ── Surfaces ───────────────────────────────────────────────────────────── */
-.l-panel {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--l-shadow-panel);
-  overflow: hidden;
-}
-.l-chrome {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding-inline: 13px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--ink-4);
-}
-.l-chrome-dots {
-  display: flex;
-  gap: 5px;
-}
-.l-chrome-dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #ddd9cc;
-}
-.l-chrome-url {
-  position: absolute;
-  inset-inline: 64px;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.l-chrome-tag {
-  margin-left: auto;
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-}
-.l-kicker {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-}
 .l-tag {
   display: inline-flex;
   align-items: center;
@@ -1982,170 +1916,326 @@
   }
 }
 
-/* ── Developer panel ───────────────────────────────────────────────────── */
-.l-code {
+/* Developer examples */
+.l-dev-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 55fr);
+  align-items: center;
+  gap: 6%;
+}
+.l-keycaps {
+  width: min(72%, 296px);
+  margin: 0 0 20px -4px;
+}
+.l-dev-cols .l-text-link,
+.l-faq-aside .l-text-link {
+  font-size: 16px;
+  margin-top: 26px;
+  font-weight: 550;
+  color: var(--accent-ink);
+}
+.l-dev-console {
+  --editor-pad: clamp(16px, 2vw, 28px);
+  color: #e2edf5;
+  background: #0c2735;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(6, 46, 60, .1), 0 5px 12px -8px #153a4950, 0 24px 50px -24px #14354155;
+}
+.l-dev-toolbar,
+.l-dev-toolbar fieldset,
+.l-dev-toolbar label,
+.l-dev-copy,
+.l-dev-hint,
+.l-dev-output,
+.l-dev-status {
+  display: flex;
+  align-items: center;
+}
+.l-dev-toolbar {
+  padding-inline: var(--editor-pad);
+  justify-content: space-between;
+  background: #143443;
+  box-shadow: inset 0 -1px #ffffff19;
+  color: #becfd8;
+  font-size: 15px;
+}
+.l-dev-toolbar fieldset {
+  gap: clamp(16px, 2vw, 32px);
+  border: none;
   margin: 0;
-  padding: 14px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #e9e5d8;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.7;
-  /* pre-wrap, not a scroll box: the longest line is ~490px, so any panel
-     narrower than that (every phone, and the two-column layout just over
-     1024px) would otherwise hide half the request behind a scrollbar. The
-     desktop panels are wider than the code, so nothing wraps there. */
+  padding: 0;
+}
+.l-dev-toolbar label {
+  height: 60px;
+  cursor: pointer;
+  gap: 8px;
+  position: relative;
+}
+.l-dev-toolbar input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.l-dev-toolbar label:has(:checked) {
+  box-shadow: inset 0 -3px #55dace;
+  color: #80eee4;
+}
+.l-dev-copy {
+  font-size: 14px;
+  gap: 7px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.l-dev-toolbar label:hover,
+.l-dev-copy:hover {
+  color: white;
+}
+.l-dev-toolbar label:has(:focus-visible),
+.l-home .l-dev-copy:focus-visible {
+  outline: 2px solid #71ebe3;
+  outline-offset: -2px;
+}
+.l-dev-editor {
+  padding: 24px var(--editor-pad) 18px;
+}
+.l-dev-snippets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.l-dev-snippets > div {
+  grid-area: 1 / 1;
+}
+.l-dev-source {
+  margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  font: 400 clamp(13px, 1vw, 14px)/1.75 var(--font-mono);
+  counter-reset: line;
 }
-.l-code .k {
-  color: #f0a08f;
+.l-dev-line {
+  display: block;
+  padding-left: 3em;
+  position: relative;
 }
-.l-code .s {
-  color: #b9d3a8;
+.l-dev-line::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 1.3em;
+  text-align: right;
+  color: #87a1b0;
+  user-select: none;
 }
-.l-code .c {
-  color: var(--line-strong);
-}
-.l-code--flush {
-  padding-top: 12px;
-  border-radius: 0;
-}
-/* The shell line-continuation backslashes. Kept together with the token they
-   follow so a narrow panel never strands one on a line of its own. */
-.l-code-bs {
-  white-space: nowrap;
-}
-/* The response sits under the request on the page's own surface, so the two
-   halves of one call read as one shot rather than two panels. */
-.l-code-res {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 9px;
-  padding: 10px 14px 11px;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.7;
-  color: var(--ink-3);
+.l-dev-source .keyword { color: #ffb88d; }
+.l-dev-source .string { color: #8aead5; }
+.l-dev-hint {
+  margin: 20px 0 0;
+  color: #b9cdd6;
+  font-size: 14px;
+  line-height: 1.5;
+  gap: 10px;
   overflow-wrap: anywhere;
 }
-.l-code-status {
-  flex: none;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: color-mix(in oklab, var(--success) 14%, transparent);
-  color: var(--success);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
+.l-dev-hint svg { flex: none; }
+.l-dev-hint code {
+  color: #f0f6f8;
+  font: 13px var(--font-mono);
 }
-.l-code-res code {
-  font: inherit;
-  min-width: 0;
-  white-space: normal;
-}
-.l-code-res .q {
-  color: var(--ink-3);
-}
-.l-code-res .v {
-  color: var(--ink);
-}
-.l-dev-lead {
-  margin-top: 18px;
-}
-
-.l-dev-points {
-  display: grid;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13.5px;
+.l-dev-output {
+  padding: 18px var(--editor-pad);
+  background: var(--surface);
   color: var(--ink-2);
+  gap: 14px;
+  font-size: 13px;
 }
-.l-dev-points li {
-  display: flex;
-  gap: 9px;
-  align-items: baseline;
+.l-dev-output img {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 9px;
 }
-.l-dev-points li::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--accent);
-  flex: none;
-  transform: translateY(-2px);
+.l-dev-output strong {
+  display: block;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 550;
+  letter-spacing: -.02em;
+}
+.l-dev-status {
+  margin-left: auto;
+  gap: 7px;
+  font: 500 13px var(--font-mono);
+  color: var(--accent-ink);
+}
+.l-dev-status svg {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #cbf3eb;
+  color: #07645f;
+  padding: 3px;
+  stroke-width: 3;
+}
+@media (max-width: 959px) {
+  .l-dev-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    max-width: 750px;
+  }
+}
+@media (max-width: 540px) {
+  .l-dev-toolbar label svg,
+  .l-dev-copy svg { display: none; }
+  .l-dev-toolbar label { height: 52px; }
+  .l-dev-toolbar, .l-dev-copy { font-size: 14px; }
+  .l-dev-editor { padding-top: 18px; }
+  .l-dev-source { font-size: 12.5px; }
+  .l-dev-line { padding-left: 0; }
+  .l-dev-line::before { content: none; }
+  .l-dev-output { gap: 9px; }
+  .l-dev-output img { width: 38px; height: 38px; }
+  .l-dev-output strong { font-size: 16px; }
+  .l-dev-status { font-size: 11px; gap: 4px; }
+}
+@media (max-width: 359px) {
+  .l-dev-status svg { display: none; }
+  .l-dev-toolbar fieldset { gap: 12px; }
 }
 
 /* ── FAQ ────────────────────────────────────────────────────────────────── */
 .l-faq {
   display: grid;
-  gap: 28px;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 55fr);
+  align-items: start;
+  gap: 6%;
 }
-@media (min-width: 1024px) {
-  .l-faq {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 28px;
-    align-items: start;
-  }
-  .l-faq-aside {
-    grid-column: span 4;
-  }
-  .l-faq-list {
-    grid-column: 6 / span 7;
-  }
+.l-faq-aside > img {
+  width: clamp(156px, 15vw, 220px);
+  height: auto;
+  margin: 0 0 22px -1vw;
+  filter: drop-shadow(0 14px 10px rgb(12 39 51 / 9%));
+}
+.l-faq-aside .l-h2 {
+  max-width: 10ch;
+}
+.l-faq-aside .l-lead {
+  max-width: 34ch;
+  margin-top: 16px;
+  text-wrap: pretty;
+}
+.l-faq-list {
+  border-bottom: 1px solid var(--line);
 }
 .l-faq-item {
   border-top: 1px solid var(--line);
 }
-.l-faq-item:last-child {
-  border-bottom: 1px solid var(--line);
+.l-faq-item h3,
+.l-faq-a p {
+  margin: 0;
 }
 .l-faq-q {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22px;
-  align-items: baseline;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
   width: 100%;
-  padding: 20px 0;
+  padding: 18px 0;
   border: 0;
   background: none;
   text-align: left;
   font-family: inherit;
-  font-size: 15.5px;
-  font-weight: 500;
+  font-size: clamp(17px, 1.45vw, 20px);
+  font-weight: 550;
+  line-height: 1.35;
   letter-spacing: -0.015em;
   color: var(--ink);
   cursor: pointer;
+  scroll-margin-top: 92px;
 }
-.l-faq-q:hover,
-.l-faq-item.open .l-faq-q {
-  color: var(--accent-ink);
-}
-/* Turns with the panel it belongs to: Collapse runs 220ms. */
 .l-faq-toggle {
-  display: inline-flex;
-  width: 22px;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-3);
-  transition: transform 0.2s ease-out, color 0.3s;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  background: var(--m-mist-2);
+  transition: color 160ms, background-color 160ms;
 }
-.l-faq-item.open .l-faq-toggle {
-  transform: rotate(45deg);
-  color: var(--ink);
+.l-faq-q:is(:hover, :focus-visible) .l-faq-toggle {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.l-faq-q[aria-expanded="true"] .l-faq-toggle {
+  color: var(--bg);
+  background: var(--accent-ink);
 }
 .l-faq-a {
-  padding: 0 12px 20px 0;
-  max-width: 62ch;
-  font-size: 14px;
-  line-height: 1.65;
+  padding: 0 44px 24px 0;
+  font-size: var(--text-md);
+  line-height: 1.6;
   color: var(--ink-2);
+  text-wrap: pretty;
+}
+.l-faq-preview,
+.l-faq-preview span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.l-faq-preview {
+  width: fit-content;
+  margin-top: 16px;
+  gap: 16px;
+  padding: 10px 15px;
+  background: var(--m-mist-2);
+  border-radius: 12px;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--ink);
+}
+.l-faq-preview svg {
+  color: var(--accent-ink);
+}
+.l-faq-preview img {
+  height: 26px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+@media (max-width: 959px) {
+  .l-faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    max-width: 750px;
+  }
+  .l-faq-aside > img {
+    width: 120px;
+    margin: 0 0 16px -8px;
+  }
+  .l-faq-aside .l-h2,
+  .l-faq-aside .l-lead {
+    max-width: none;
+  }
+}
+@media (max-width: 540px) {
+  .l-faq-q { padding: 16px 0; }
+  .l-faq-a { padding-right: 0; }
+  .l-faq-preview { font-size: 13px; gap: 10px; padding: 10px; }
+}
+@media (max-width: 379px) {
+  .l-faq-preview {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+    padding: 12px 16px;
+  }
+  .l-faq-preview > svg { transform: rotate(90deg); margin-left: 4px; }
+  .l-faq-preview span:first-child svg { width: 26px; }
 }
 
 /* ── Closing ────────────────────────────────────────────────────────────── */
@@ -2281,20 +2371,6 @@
   gap: 10px;
   margin-top: 34px;
 }
-.l-dev-cols {
-  display: grid;
-  grid-column: span 12;
-  gap: 28px;
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 1024px) {
-  .l-dev-cols {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: center;
-    column-gap: 44px;
-  }
-}
-
 /* Responsive trims */
 @media (max-width: 639px) {
   .l-hero {
@@ -2303,30 +2379,6 @@
   .l-marquee {
     mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  }
-  .l-chrome-url {
-    display: none;
-  }
-  .l-faq-q {
-    font-size: 16px;
-  }
-  /* Phones keep the same wrapping, one size down, and drop the shell
-     continuation marks: the code is already wrapping, so a trailing backslash
-     would strand itself at the start of a line. */
-  .l-code {
-    padding: 12px;
-    font-size: 10.5px;
-    line-height: 1.65;
-  }
-  .l-code--flush {
-    padding-top: 11px;
-  }
-  .l-code-res {
-    padding: 9px 12px 10px;
-    font-size: 10px;
-  }
-  .l-code-bs {
-    display: none;
   }
 }
 

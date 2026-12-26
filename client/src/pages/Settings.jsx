@@ -1,7 +1,7 @@
 import Skeleton from "../components/ui/Skeleton.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../components/ui/Button";
@@ -260,6 +260,10 @@ const Settings = () => {
 
   const { activeSection, scrollToSection, registerSection } =
     useScrollSpy("profile");
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#developer") scrollToSection("developer");
+  }, [hash, scrollToSection]);
   const { preference: themePreference, setTheme } = useTheme();
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);

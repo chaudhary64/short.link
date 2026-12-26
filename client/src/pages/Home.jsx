@@ -5,10 +5,10 @@ import { useMutation } from "@tanstack/react-query";
 import { animate, useReducedMotion } from "motion/react";
 import {
   LuArrowRight, LuCheck, LuClock3, LuCopy, LuFrame, LuLink2, LuMail,
-  LuMegaphone, LuPackage, LuPlus, LuReceipt, LuTicket, LuUserRound, LuUtensils,
+  LuMegaphone, LuPackage, LuReceipt, LuTicket, LuUserRound, LuUtensils,
 } from "react-icons/lu";
 import PrintExamples from "../components/landing/PrintExamples";
-import Collapse from "../components/ui/Collapse";
+import FaqSection from "../components/landing/FaqSection";
 import { createGuestLink } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
@@ -17,7 +17,7 @@ import { scrollToY } from "../components/marketing/scroll";
 import { shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
 import { EASE, STAGGER } from "../components/landing/motion";
-import { DevDemo } from "../components/landing/Demos";
+import DeveloperSection from "../components/landing/DeveloperSection";
 import GapSection from "../components/landing/GapSection";
 import AnalyticsDemo from "../components/landing/AnalyticsDemo";
 import TraceDemo from "../components/landing/TraceDemo";
@@ -32,44 +32,6 @@ const USE_CASES = [
   [LuTicket, "Event invites"],
   [LuReceipt, "Receipts"],
   [LuMegaphone, "Launch campaigns"],
-];
-
-const faqData = [
-  {
-    question: "What is a URL shortener and how does it work?",
-    answer:
-      "A URL shortener takes a long web address and creates a compact, shareable link. Clicking your short link sends the visitor straight to the original page in a single redirect over a secure, encrypted connection — never a chain of them. The destination is also kept in a fast cache, so repeat clicks resolve almost instantly.",
-  },
-  {
-    question: "Is short\u200b.link free to use?",
-    answer:
-      "Yes! short\u200b.link is free, not a trial: no card and no monthly link cap. An account can hold any number of links, with one link per destination.",
-  },
-  {
-    question: "Can I track clicks and analytics on my links?",
-    answer:
-      "Absolutely. Every link you create comes with built-in analytics. Each click is logged with country, city, device, browser, and operating system — and the logging happens quietly in the background, without holding up the redirect.",
-  },
-  {
-    question: "How long do my links stay active?",
-    answer:
-      "Links on an account stay active indefinitely. There are no expiration dates or inactivity timeouts, and you can enable, disable or delete any link at any time. Without an account you can keep one guest link at a time, and it expires after exactly 24 hours.",
-  },
-  {
-    question: "Can I change, pause or delete a link?",
-    answer:
-      "Yes. Open any link in your dashboard to edit its destination — the short code stays the same, so anything you have already shared keeps working. Every link also has an on/off toggle, so you can pause one for a season without losing its click history, and links you no longer need can be deleted permanently.",
-  },
-  {
-    question: "Do my links come with QR codes?",
-    answer:
-      "Yes. Every link in your dashboard has an instant QR code you can download as a PNG — print it on posters, menus, or product packaging and scan it anywhere.",
-  },
-  {
-    question: "What happens to my guest link when I sign up?",
-    answer:
-      "Your guest link follows you. When you create a free account in the same browser — as long as the link hasn't already expired — it's converted into a permanent account link automatically: same short code, same click history, and it no longer expires.",
-  },
 ];
 
 const GUEST_LINK_KEY = "guest_link";
@@ -124,7 +86,6 @@ const Home = () => {
      is the one place that knows about it. */
   useLenis();
   const [guestLink, setGuestLink] = useState(readLiveGuestLink);
-  const [openFaq, setOpenFaq] = useState(null);
   const urlRef = useRef(null);
   const copyTimer = useRef(null);
 
@@ -460,74 +421,9 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── Developers ───────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair l-section--mist" id="developers" aria-labelledby="dev-title">
-        <div className="l-wrap">
-          <div className="l-grid12">
-            <div className="l-dev-cols">
-              <div>
-                <Reveal as="h2" id="dev-title" className="l-h2" text={"Create links from a script\nor an assistant."} />
-                <p className="l-lead l-dev-lead">
-                  Scoped read and write keys, plus an MCP endpoint that exposes the same four commands an assistant
-                  needs. The redirect doesn&apos;t care where the link came from.
-                </p>
-                <ul className="l-dev-points">
-                  <li>Create, scope and revoke keys from settings.</li>
-                  <li>One MCP endpoint with four tools.</li>
-                  <li>One link per destination, no cap per account.</li>
-                </ul>
-              </div>
-              <DevDemo />
-            </div>
-          </div>
-        </div>
-      </section>
+      <DeveloperSection isAuthenticated={isAuthenticated} />
 
-      {/* ── FAQ ──────────────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair" id="faq" aria-labelledby="faq-title">
-        <div className="l-wrap l-faq">
-          <div className="l-faq-aside">
-            <Reveal as="h2" id="faq-title" className="l-h2" text="Questions, answered." />
-            <p className="l-lead" style={{ fontSize: 16, marginTop: 16 }}>
-              How guest links, free accounts and click tracking work.
-            </p>
-            <Link to={isAuthenticated ? "/dashboard" : "/signup"} className="l-text-link" style={{ marginTop: 20 }}>
-              {isAuthenticated ? "Open dashboard" : "Create a free account"}
-              <LuArrowRight size={13} aria-hidden />
-            </Link>
-          </div>
-
-          <div className="l-faq-list">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              const faqId = `faq-${index}`;
-              const contentId = `faq-content-${index}`;
-              return (
-                <div key={item.question} className={`l-faq-item ${isOpen ? "open" : ""}`}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    id={faqId}
-                    aria-expanded={isOpen}
-                    aria-controls={isOpen ? contentId : undefined}
-                    className="l-faq-q"
-                  >
-                    <span>{item.question}</span>
-                    <span className="l-faq-toggle" aria-hidden>
-                      <LuPlus size={15} />
-                    </span>
-                  </button>
-                  <Collapse open={isOpen} id={contentId} role="region" aria-labelledby={faqId}>
-                    <div className="l-faq-a">
-                      <p style={{ margin: 0 }}>{item.answer}</p>
-                    </div>
-                  </Collapse>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <FaqSection isAuthenticated={isAuthenticated} />
 
       {/* ── Closing ──────────────────────────────────────────────────── */}
       {!isAuthenticated ? (
