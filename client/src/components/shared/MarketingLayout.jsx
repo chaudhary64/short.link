@@ -6,7 +6,7 @@ import "../../styles/landing.css";
 
 const MarketingLayout = () => {
   const { pathname } = useLocation();
-  /* The landing page restyles the shared nav (fixed, glass, hide-on-scroll).
+  /* The landing page restyles the shared nav (fixed with a translucent backdrop).
      The class is rendered here rather than added to <body> from an effect:
      an effect lands after the first paint, and the nav flipping from sticky to
      fixed mid-frame moved the hero up by its own 73px height (measured CLS

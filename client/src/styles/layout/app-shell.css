@@ -39,9 +39,12 @@
 .side-brand-mark {
   width: 26px;
   height: 26px;
-  border-radius: var(--r-sm);
-  overflow: hidden;
   flex: none;
+}
+
+[data-theme="dark"] .side-brand-mark {
+  --logo-ink: #fff;
+  --logo-teal: #59d9d3;
 }
 
 .side-brand-mark svg {

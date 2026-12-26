@@ -1,37 +1,10 @@
-const Logo = ({ className = "w-8 h-8", type = "dark" }) => {
-  const isLight = type === "light";
-  const bg = isLight ? "#ffffff" : "#111827";
-  const stroke = isLight ? "#111827" : "#ffffff";
+const hook = "M31.5 1H12a10 10 0 0 0-7.07 17.07l4.95-4.95A3 3 0 0 1 12 8h12.5z";
 
+export default function Logo({ className = "w-8 h-8", ...props }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 96 96"
-      xmlns="http://www.w3.org/2000/svg"
-      shapeRendering="geometricPrecision"
-      aria-label="short.link logo"
-    >
-      <rect width="96" height="96" fill={bg} />
-      <path
-        d="M 40 32 H 20 V 48 H 40 V 64 H 20"
-        fill="none"
-        stroke={stroke}
-        strokeWidth="10"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <line
-        x1="56"
-        y1="20"
-        x2="56"
-        y2="64"
-        stroke={stroke}
-        strokeWidth="10"
-        strokeLinecap="square"
-      />
-      <rect x="68" y="56" width="10" height="10" fill="#10b981" />
+    <svg className={className} viewBox="0 0 32 32" aria-hidden="true" {...props}>
+      <path fill="var(--logo-ink, #0b3647)" d={`${hook} M6.5 22l12-12h7l-12 12z`} />
+      <path fill="var(--logo-teal, #148e97)" d={hook} transform="rotate(180 16 16)" />
     </svg>
   );
-};
-
-export default Logo;
+}

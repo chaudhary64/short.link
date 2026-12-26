@@ -1,4 +1,3 @@
-import { LuPause, LuPlay } from "react-icons/lu";
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -195,7 +194,6 @@ export function Marquee({ items, label }) {
   const x = useMotionValue(0);
   const [copies, setCopies] = useState(1);
   const [groupWidth, setGroupWidth] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   /* The strip is one screen-height of the page, so most of the time it is off
      screen with no reason to keep writing a transform every frame. */
@@ -236,7 +234,7 @@ export function Marquee({ items, label }) {
   }, [items, copies]);
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion || hovered || paused || !inView || groupWidth <= 0) return;
+    if (reduceMotion || hovered || !inView || groupWidth <= 0) return;
     /* A backgrounded tab hands back a huge delta; cap it so the strip does
        not jump a whole loop on the first frame after focus returns. */
     let next = x.get() - (Math.min(delta, 64) / 1000) * MARQUEE_SPEED;
@@ -272,16 +270,6 @@ export function Marquee({ items, label }) {
           ))}
         </motion.div>
       </div>
-      {!reduceMotion && (
-        <button
-          type="button"
-          className="l-marquee-toggle"
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Play examples" : "Pause examples"}
-        >
-          {paused ? <LuPlay size={14} /> : <LuPause size={14} />}
-        </button>
-      )}
     </div>
   );
 }

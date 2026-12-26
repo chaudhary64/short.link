@@ -4,6 +4,7 @@ import { LuArrowRight, LuCheck, LuCopy, LuKeyRound, LuTerminal } from "react-ico
 import { SiModelcontextprotocol, SiNodedotjs } from "react-icons/si";
 import { shortLinkUrl } from "../../config/urls";
 import { useToast } from "../../features/toast/useToast.jsx";
+import Logo from "../ui/Logo";
 import Reveal from "./Reveal";
 
 // The three keycaps share a footprint. Project each glyph onto its top face.
@@ -52,10 +53,11 @@ function Keycaps() {
         <path d="M-49.5 0v11q0 2 3.5 4L-8 37q8 4 16 0l38-22q3.5-2 3.5-4V0" fill="#064854" />
         <use href="#key-base" fill="url(#key-teal)" stroke="#076777" />
         <use href="#key-base" transform="scale(.95)" stroke="#89ece5" strokeWidth=".7" />
-        <g transform="matrix(.46 -.265 .46 .265 -42 1)">
-          <path d="M40 32H20V48H40V64H20M56 20V64" stroke="#fff" strokeWidth="10" strokeLinecap="square" />
-          <path d="M68 56h10v10H68z" fill="#7affcf" />
-        </g>
+        <Logo
+          width="32" height="32" className="l-key-logo"
+          transform="matrix(.95 -.55 .95 .55 -30.4 0)"
+          style={{ "--logo-ink": "#fff", "--logo-teal": "#a4fff0" }}
+        />
       </g>
     </svg>
   );

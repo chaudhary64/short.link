@@ -2,7 +2,7 @@ import Spinner from "../components/ui/Spinner.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
-import { animate, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import {
   LuArrowRight, LuCheck, LuClock3, LuCopy, LuFrame, LuLink2, LuMail,
   LuMegaphone, LuPackage, LuReceipt, LuTicket, LuUserRound, LuUtensils,
@@ -16,7 +16,7 @@ import useLenis from "../components/marketing/useLenis";
 import { scrollToY } from "../components/marketing/scroll";
 import { SHORTLINK_HOST, shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
-import { EASE, STAGGER } from "../components/landing/motion";
+import { STAGGER } from "../components/landing/motion";
 import DeveloperSection from "../components/landing/DeveloperSection";
 import GapSection from "../components/landing/GapSection";
 import AnalyticsDemo from "../components/landing/AnalyticsDemo";
@@ -100,53 +100,7 @@ const Home = () => {
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
-  /* The landing page owns its own nav behaviour: the fixed-bar class comes from
-     MarketingLayout, this effect hides the bar on scroll-down and slides it
-     back on scroll-up. The slide is a Motion tween on the element itself - the
-     nav is rendered by MarketingLayout, out of reach of a wrapper - so the
-     movement is retargetable and the reduced-motion branch is a duration, not
-     a stylesheet rule that only knows how to switch motion off wholesale. */
   const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    const nav = document.querySelector(".m-nav");
-    let last = window.scrollY;
-    let hidden = false;
-    let scrolled = null;
-
-    const slide = (next) => {
-      if (!nav || next === hidden) return;
-      hidden = next;
-      animate(nav, { y: hidden ? "-100%" : "0%" }, {
-        duration: reduceMotion ? 0 : 0.5,
-        ease: EASE,
-      });
-    };
-
-    const onScroll = () => {
-      const y = window.scrollY;
-      /* Written only when it flips: the attribute drives a backdrop-filter, and
-         rewriting it on every scroll event invalidates style for the bar. */
-      const nextScrolled = y > 12;
-      if (nav && nextScrolled !== scrolled) {
-        scrolled = nextScrolled;
-        nav.dataset.scrolled = String(nextScrolled);
-      }
-      slide(y > 160 && y > last && !nav?.matches(":focus-within"));
-      last = y;
-    };
-    const showOnFocus = () => slide(false);
-    nav?.addEventListener("focusin", showOnFocus);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (nav) {
-        nav.removeEventListener("focusin", showOnFocus);
-        delete nav.dataset.scrolled;
-        if (hidden) animate(nav, { y: "0%" }, { duration: 0 });
-      }
-    };
-  }, [reduceMotion]);
 
   /* Anchor links from the nav and the footer. */
   useEffect(() => {
@@ -160,7 +114,8 @@ const Home = () => {
       el.tabIndex = -1;
       el.focus({ preventScroll: true });
     }
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
+    const header = document.querySelector(".m-nav");
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight ?? 0));
     scrollToY(top, { immediate: reduceMotion });
   }, [location.key, location.hash, reduceMotion]);
 

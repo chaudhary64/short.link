@@ -18,15 +18,14 @@
   align-items: center;
   gap: 10px;
   font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1.15;
 }
 
 .g-foot-logo {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
 }
 
 .g-foot-brand p {

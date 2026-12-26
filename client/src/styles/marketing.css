@@ -94,10 +94,9 @@ body:has(.m-shell) {
   margin: 0 auto;
   padding: 0 clamp(20px, 4vw, 40px);
 }
-/* In-page anchors must clear the sticky nav: 72px bar + 1px rule, 60px below
-   860px. */
-#shorten {
-  scroll-margin-top: calc(72px + 1px + var(--space-8));
+/* Keep keyboard focus clear of the fixed header. */
+html:has(.m-shell) {
+  scroll-padding-top: 88px;
 }
 /* ── Nav ─────────────────────────────────────────────────────────────── */
 .m-nav {
@@ -109,90 +108,142 @@ body:has(.m-shell) {
   border-bottom: 1px solid var(--line);
 }
 .m-nav-row {
+  position: relative;
   display: flex;
   align-items: center;
   height: 72px;
 }
 .m-nav .m-brand {
-  padding: 9px;
-  margin: -9px 0 -9px -9px;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 23px;
 }
-/* The wordmark drops on very narrow phones, where the auth actions need the
-   room and the mark alone still identifies the page. */
-@media (max-width: 380px) {
-.m-brand-word {
-    display: none;
-  }
-}
-.m-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: var(--r-md);
-  font-size: var(--text-base);
-  font-weight: 500;
-  color: var(--ink-3);
-  text-decoration: none;
-  transition: color var(--dur-2) var(--ease-out),
-    background var(--dur-2) var(--ease-out);
-}
-.m-nav-link:hover {
-  color: var(--ink);
-  background: var(--surface-3);
+.m-nav .m-brand-logo {
+  width: 33px;
+  height: 33px;
 }
 .m-nav-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 12px;
 }
-@media (max-width: 860px) {
-.m-nav .m-btn-sm {
-    height: 44px;
-  }
-/* Two buttons in the bar on a phone, so the sign-in link takes the shape of
-     the ghost variant beside the solid one: same height, padding and radius. */
-.m-nav-link {
-    height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--line-2);
-    background: #ffffff;
-    color: var(--ink);
-  }
-.m-nav-link:hover {
-    border-color: var(--line-strong);
-    background: var(--surface-3);
-  }
+.m-nav-link,
+.l-nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--r-lg);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background var(--dur-2), color var(--dur-2);
+}
+.m-nav-link:hover,
+.l-nav-item:hover,
+.l-nav-item[aria-expanded="true"],
+.l-nav-toggle:hover,
+.l-nav-toggle[aria-expanded="true"] {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
 }
 .m-btn-sm {
-  height: 38px;
-  padding: 0 16px;
-  font-size: var(--text-base);
-}
-.m-account {
-  position: relative;
+  height: 44px;
+  padding: 0 17px;
+  border-radius: var(--r-lg);
+  font-size: 15px;
+  font-weight: 550;
 }
 .m-avatar-btn {
   display: grid;
   place-items: center;
-  padding: 2px;
-  border: 1px solid var(--line-2);
+  width: 44px;
+  height: 44px;
   border-radius: var(--r-full);
-  background: transparent;
-  cursor: pointer;
 }
-.m-popover {
+.m-avatar-btn > div,
+.m-popover-head > div:first-child {
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+.m-avatar-btn:hover,
+.m-avatar-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+}
+.m-nav-panel {
   position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 60;
-  width: 272px;
-  padding: 8px;
-  border: 1px solid var(--line);
+  top: calc(100% + 8px);
+  right: clamp(20px, 4vw, 40px);
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
   border-radius: var(--m-radius-sm);
   background: var(--surface);
   box-shadow: var(--m-shadow-float);
+}
+.m-account .m-nav-panel {
+  width: min(280px, 100% - 40px);
+}
+.m-shell .m-nav-panel :is(a, button):focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 639px) {
+  .m-nav-row {
+    height: 68px;
+  }
+  .m-nav .m-brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .m-nav .m-brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+  .m-nav-actions {
+    gap: 4px;
+  }
+  .m-nav-link,
+  .m-btn-sm {
+    font-size: var(--text-base);
+  }
+  .m-btn-sm {
+    padding-inline: 13px;
+  }
+  .m-btn-sm svg {
+    display: none;
+  }
+}
+@media (max-width: 389px) {
+  .m-nav-link {
+    padding-inline: 6px;
+  }
+  .m-nav-free {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .m-nav .m-brand {
+    font-size: 17px;
+  }
+  .m-nav .m-brand-logo {
+    width: 24px;
+    height: 24px;
+  }
+  .m-btn-sm {
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 500px) {
+  .m-nav .m-nav-row {
+    height: 56px;
+  }
+  .m-nav-panel {
+    max-height: calc(100dvh - 76px);
+  }
 }
 .m-popover-head {
   display: flex;
@@ -249,13 +300,4 @@ body:has(.m-shell) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: var(--r-sm);
-}
-/* ── Responsive ──────────────────────────────────────────────────────── */
-@media (max-width: 860px) {
-  .m-nav-row {
-    height: 60px;
-  }
-  #shorten {
-    scroll-margin-top: calc(60px + 1px + var(--space-6));
-  }
 }

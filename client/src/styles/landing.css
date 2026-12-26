@@ -23,94 +23,193 @@
   }
 }
 
-/* The nav is shared with the app's marketing shell; on this page it becomes a
-   fixed bar that hides on scroll-down and turns to glass on the way up. */
-/* The nav is shared with the other marketing pages, where .m-wrap is capped at
-   1240px with a clamp() gutter. This page's content sits in .l-wrap, whose box is
-   the content width plus both gutters, so the bar has to adopt the same box or
-   the logo and the account actions sit 40px inside the page's own margin. */
+/* Match the bar to the landing page gutters. */
 .l-home .m-nav .m-wrap {
   max-width: calc(var(--l-max) + var(--l-gutter) * 2);
   padding-inline: var(--l-gutter);
 }
-
-/* The slide is a Motion tween (see the nav effect in Home.jsx). What stays here
-   is the glass, which is a colour change and belongs in CSS. */
 .l-home .m-nav {
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: 0 0 auto;
   background: transparent;
   backdrop-filter: none;
   border-bottom-color: transparent;
-  transition: background-color 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+  transition: background-color var(--dur-2), border-color var(--dur-2);
 }
-.l-home .m-nav[data-scrolled="true"] {
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+.l-home .m-nav[data-scrolled] {
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(14px);
   border-bottom-color: var(--line);
 }
-
-.l-home .m-brand {
-  font-size: 20px;
+.l-home .m-nav:has([aria-expanded="true"]) {
+  background-color: var(--surface);
+  backdrop-filter: none;
+  border-bottom-color: var(--line);
 }
-.l-home .m-brand-logo {
-  width: 30px;
-  height: 30px;
+.l-home .m-nav:has([aria-expanded="true"])::before {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 100dvh;
+  background: rgb(9 44 67 / 10%);
+  backdrop-filter: blur(2px);
 }
-.l-home .m-btn-sm {
-  border-radius: var(--r-lg);
-  height: 42px;
+.l-home .m-nav-panel {
+  right: var(--l-gutter);
 }
 .l-nav-links {
   display: none;
+}
+.l-nav-mobile {
+  margin-inline: 6px -10px;
+}
+.l-nav-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-lg);
+}
+.l-nav-toggle[aria-expanded="true"] svg:first-child,
+.l-nav-toggle[aria-expanded="false"] svg:last-child {
+  display: none;
+}
+.l-nav-mobile .m-nav-panel {
+  width: min(400px, 100% - 24px);
+  right: 12px;
+}
+.l-nav-tools a,
+.l-nav-example,
+.l-nav-mobile .l-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background var(--dur-2);
+}
+.l-nav-tools a:hover,
+.l-nav-example:hover,
+.l-nav-mobile .l-nav-item:hover {
+  background: var(--m-mist-2);
+}
+.l-nav-tools svg,
+.l-nav-example > span svg,
+.l-nav-mobile .l-nav-item svg {
+  color: var(--accent-ink);
+}
+.l-nav-product small {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.l-nav-example {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  gap: 0 8px;
+  margin-bottom: 6px;
+  padding-block: 6px;
+  background: var(--m-mist-2);
+}
+.l-nav-example > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: end;
+}
+.l-nav-example small {
+  align-self: start;
+}
+.l-nav-photo {
+  display: grid;
+  place-items: center;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  padding-block: 8px;
+  border-radius: var(--r-md);
+  background: #eee1c9 url("/examples/menu.webp") center / cover;
+  font-size: 3.5px;
 }
 @media (min-width: 960px) {
   .l-home .m-nav-row {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    height: 80px;
+    height: clamp(56px, 12vh, 80px);
   }
   .l-home .m-brand {
     justify-self: start;
   }
+  .l-nav-mobile {
+    display: none;
+  }
   .l-nav-links {
     display: flex;
     align-items: center;
-    gap: clamp(20px, 2.5vw, 40px);
+    gap: clamp(4px, 1.2vw, 20px);
   }
-  .l-nav-links a {
-    padding-block: 12px;
-    color: var(--ink-2);
-    font-size: var(--text-base);
-    font-weight: 500;
-    transition: color 150ms;
-  }
-  .l-nav-links a:hover {
-    color: var(--accent-ink);
-  }
-}
-@media (min-width: 350px) {
-  .l-home .m-brand-word {
-    display: inline;
-  }
-}
-@media (max-width: 639px) {
-  .l-home .m-brand {
-    font-size: 17px;
-  }
-  .l-home .m-brand-logo {
-    width: 26px;
-    height: 26px;
-  }
-  .l-home .m-nav-link {
-    padding-inline: 8px;
-    border: 0;
-    background: transparent;
-  }
-  .l-nav-arrow {
+  .l-nav-links > a svg {
     display: none;
   }
+  .l-nav-item svg {
+    transition: transform var(--dur-2) var(--l-ease);
+  }
+  .l-nav-item[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .l-nav-dropdown .m-nav-panel {
+    left: 50%;
+    right: auto;
+    translate: -40% 0;
+    width: 500px;
+  }
+  .l-nav-product {
+    display: grid;
+    grid-template-columns: 1fr 205px;
+    gap: 12px;
+  }
+  .l-nav-example {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto auto;
+    margin: 0;
+    padding: 8px 8px 12px;
+  }
+  .l-nav-example:hover {
+    background: var(--accent-soft);
+  }
+  .l-nav-example > span,
+  .l-nav-example small {
+    padding-inline: 5px;
+  }
+  .l-nav-photo {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    font-size: 6.5px;
+    margin-bottom: 10px;
+  }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .m-nav-panel {
+    animation: nav-enter 200ms var(--ease-out);
+  }
+  .l-nav-photo .l-table-card {
+    transition: transform 300ms var(--l-ease);
+  }
+  .l-nav-example:is(:hover, :focus-visible) .l-table-card {
+    transform: rotate(-3deg) scale(1.06);
+  }
+}
+@keyframes nav-enter {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
 .l-home :is(button, a):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
@@ -691,32 +790,15 @@
 /* use-case marquee */
 .l-strip {
   width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin-top: clamp(76px, 12svh, 128px);
   padding-block: 30px;
   border-top: 1px solid var(--line);
 }
 .l-marquee {
   display: flex;
-  flex: 1;
   overflow: hidden;
   --gap: 48px;
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.l-marquee-toggle {
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--ink-3);
-  border-radius: 50%;
-  cursor: pointer;
-}
-.l-marquee-toggle:hover {
-  background: var(--surface-3);
 }
 /* Travel is clocked in JS (Marquee) so the pace stays constant in px/s. */
 .l-marquee-track {

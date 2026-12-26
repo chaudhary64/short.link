@@ -96,8 +96,8 @@ body:has(.auth-shell) {
   margin: -9px 0 -9px -9px;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -107,7 +107,6 @@ body:has(.auth-shell) {
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
 }
 
 /* ── Page ──────────────────────────────────────────────────────────────── */
