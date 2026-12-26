@@ -299,7 +299,7 @@
   color: var(--ink);
 }
 .l-btn--light::after {
-  background: #ffffff;
+  background: var(--accent-soft);
 }
 .l-btn--light:hover {
   color: var(--ink);
@@ -2241,127 +2241,161 @@
 /* ── Closing ────────────────────────────────────────────────────────────── */
 .l-close {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  background: var(--ink);
+  background: #081f34;
   color: var(--bg);
 }
-.l-close-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1px, transparent 0);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(70% 60% at 50% 30%, #000 15%, transparent 100%);
-  -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000 15%, transparent 100%);
-}
-/* Heading on the left, the reasons bottom-aligned on the right: the band's top
-   row now reaches the same right edge as the rule and the CTA row under it. */
-.l-close-inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: clamp(32px, 4vw, 64px);
-  padding-block: 72px;
-}
-@media (min-width: 768px) {
-  .l-close-inner {
-    padding-block: 112px 96px;
-  }
-}
 .l-close-copy {
-  min-width: 0;
+  padding-block: clamp(80px, 7.5vw, 120px);
 }
-/* One row across both tracks, carrying the way out and its caveat. */
-.l-close-foot {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 40px;
-  margin-top: clamp(40px, 5vw, 64px);
-  padding-top: clamp(28px, 3.5vw, 40px);
-  border-top: 1px solid color-mix(in srgb, var(--bg) 16%, transparent);
-}
-.l-close h2 {
+.l-close-title {
   margin: 0;
-  max-width: 17ch;
-  font-size: clamp(2.5rem, 6vw, 5.4rem);
-  font-weight: 500;
-  line-height: 0.98;
+  font-size: clamp(2rem, 5.25vw, 4.8rem);
+  font-weight: 520;
+  line-height: 1.05;
   letter-spacing: -0.035em;
 }
-
-.l-close-actions {
+.l-close-note {
+  max-width: min(49ch, 52%);
+  margin: 24px 0 32px;
+  color: var(--m-on-navy);
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.l-close .l-btn {
+  min-height: 54px;
+  padding-inline: 26px;
+  gap: 14px;
+  font-size: var(--text-md);
+  font-weight: 560;
+}
+.l-close .l-btn:focus-visible {
+  outline-color: var(--bg);
+  border-radius: 999px;
+}
+.l-close-points,
+.l-close-points li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 28px;
-  margin-top: 0;
-}
-.l-close-note {
-  /* 54ch keeps the sentence on one line beside the button at desktop widths,
-     so a right-aligned note doesn't leave "dashboard." alone on line two. */
-  max-width: 54ch;
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--surface-3);
-  opacity: 0.8;
-  text-align: right;
-  text-wrap: pretty;
+  gap: 6px;
 }
 .l-close-points {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  margin: 0;
+  gap: 8px 20px;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
+  color: var(--m-on-navy);
+  font-size: var(--text-base);
 }
-/* Below 1200px the heading column would be narrower than the headline needs
-   (835px + 207px of chips + gap), so the band stacks and the heading takes the
-   full measure instead of breaking into three lines. */
-@media (max-width: 1200px) {
-  .l-close-inner {
-    grid-template-columns: 1fr;
-    row-gap: 32px;
-  }
-
-  .l-close-points {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-  }
-
-  .l-close-note {
-    text-align: left;
-  }
+.l-close-points svg {
+  color: #8ce4d5;
+  stroke-width: 2.5;
 }
-.l-close-points li {
-  display: inline-flex;
+.l-close-scene {
+  /* The pin and the image share an anchor at the cabin roof. */
+  --cabin-x: 79%;
+  --cabin-y: 55%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.l-close-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cabin-x) var(--cabin-y);
+  mask-image: linear-gradient(90deg, #0009, #0006 49%, #0007 58%, #000 73%);
+}
+.l-close-pin {
+  position: absolute;
+  left: var(--cabin-x);
+  top: var(--cabin-y);
+  transform: translate(-50%, -100%);
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: min(32%, 320px);
+}
+.l-close-pin span {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid color-mix(in srgb, var(--bg) 24%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 8%, transparent);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--bg) 88%, transparent);
+  gap: 9px;
+  padding: 12px 18px;
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: var(--m-shadow-float);
+  color: var(--ink);
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 560;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
-.l-close-points li::before {
+.l-close-pin svg {
+  flex: none;
+  color: var(--accent-ink);
+}
+.l-close-pin::before,
+.l-close-pin::after {
   content: "";
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--success);
+  background: var(--bg);
+}
+.l-close-pin::before {
+  order: 1;
+  width: 2px;
+  height: clamp(38px, 4vw, 68px);
+}
+.l-close-pin::after {
+  order: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  outline: 5px solid rgb(255 255 255 / 25%);
+}
+@media (max-width: 759px) {
+  .l-close-copy {
+    padding-block: 64px 0;
+    text-align: center;
+  }
+  .l-close-title {
+    font-size: clamp(1.75rem, 8.65vw, 3.4rem);
+  }
+  .l-close-note {
+    margin: 20px auto 26px;
+    max-width: 42ch;
+  }
+  .l-close-points {
+    justify-content: center;
+    font-size: 14px;
+    column-gap: 14px;
+  }
+  .l-close-scene {
+    margin-top: 12px;
+    --cabin-x: 60%;
+    position: relative;
+    height: max(300px, 66vw);
+  }
+  .l-close-scene img {
+    position: absolute;
+    left: var(--cabin-x);
+    transform: translateX(-79%);
+    max-width: none;
+    width: auto;
+    mask-image: linear-gradient(transparent, #000 35%);
+  }
+  .l-close-pin {
+    max-width: 74%;
+  }
+  .l-close-pin span {
+    padding: 9px 14px;
+    border-radius: 12px;
+  }
+  .l-close-pin::before {
+    height: 28px;
+  }
 }
 
 .l-hero-actions {

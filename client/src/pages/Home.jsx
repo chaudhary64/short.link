@@ -14,7 +14,7 @@ import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
 import useLenis from "../components/marketing/useLenis";
 import { scrollToY } from "../components/marketing/scroll";
-import { shortLinkUrl } from "../config/urls";
+import { SHORTLINK_HOST, shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
 import { EASE, STAGGER } from "../components/landing/motion";
 import DeveloperSection from "../components/landing/DeveloperSection";
@@ -428,37 +428,35 @@ const Home = () => {
       {/* ── Closing ──────────────────────────────────────────────────── */}
       {!isAuthenticated ? (
         <section className="l-close" id="start" aria-labelledby="close-title">
-          <div className="l-close-grid" aria-hidden="true" />
-          <div className="l-wrap l-close-inner">
-            <div className="l-close-copy">
-              <Reveal
-                as="h2"
-                id="close-title"
-                text={"Keep the code.\nChange everything else."}
-                className="l-close-title"
-              />
-            </div>
-
-            {/* The reasons sit beside the headline, bottom-aligned, so the
-                heading row reaches the right edge the way the rule below it
-                does instead of trailing off at 935px. */}
+          <div className="l-wrap l-close-copy">
+            <Reveal
+              as="h2"
+              id="close-title"
+              text={"Keep the code.\nChange everything else."}
+              className="l-close-title"
+            />
+            <p className="l-close-note">
+              {guestLink
+                ? "Your guest link expires after 24 hours. Finish signing up in this browser to keep it and its click history."
+                : "Links in your account never expire. To keep a guest link and its click history, sign up in the same browser within 24 hours."}
+            </p>
+            <Link to="/signup" className="l-btn l-btn--light">
+              Create a free account
+              <LuArrowRight size={18} aria-hidden />
+            </Link>
             <ul className="l-close-points">
-              <li>Free to use</li>
-              <li>No card</li>
-              <li>No monthly cap</li>
-              <li>Keep your guest link</li>
+              <li><LuCheck aria-hidden />No credit card</li>
+              <li><LuCheck aria-hidden />No monthly link limit</li>
             </ul>
+          </div>
 
-            <div className="l-close-foot">
-              <div className="l-close-actions">
-                <Link to="/signup" className="l-btn l-btn--light">
-                  Create free account
-                  <LuArrowRight size={15} aria-hidden />
-                </Link>
-              </div>
-              <p className="l-close-note">
-                Sign up in this browser within 24 hours to keep your guest link and its click history.
-              </p>
+          <div className="l-close-scene" aria-hidden={!guestLink}>
+            <img src="/examples/alpine-dusk.webp" alt="" width="2172" height="724" loading="lazy" />
+            <div className="l-close-pin">
+              <span>
+                <LuLink2 size={20} aria-hidden />
+                {guestLink ? `${SHORTLINK_HOST || "short.link"}/${guestLink.short_code}` : "short.link/x7k2"}
+              </span>
             </div>
           </div>
         </section>
