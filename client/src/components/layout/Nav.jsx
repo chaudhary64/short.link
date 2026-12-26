@@ -14,7 +14,7 @@ import {
 import { useToast } from "../../features/toast/useToast.jsx";
 import {
   LuArrowRight, LuChartNoAxesCombined, LuChevronDown, LuCircleHelp,
-  LuClock3, LuCode, LuLink2, LuLogOut, LuMenu, LuSend, LuSettings, LuX,
+  LuClock3, LuCode, LuLink2, LuLogOut, LuSend, LuSettings,
 } from "react-icons/lu";
 import { TableCard } from "../landing/PrintExamples";
 import Logo from "../ui/Logo";
@@ -31,33 +31,64 @@ const sections = [
   [LuCircleHelp, "FAQ", "/#faq"],
 ];
 
-function ProductLinks() {
+// A narrow band keeps long sections active until the next heading comes into view.
+function useCurrentSection(home) {
+  const [current, setCurrent] = useState();
+  useEffect(() => {
+    if (!home) return;
+    const targets = document.querySelectorAll(".l-page > section[id]");
+    let observer;
+    const observe = () => {
+      observer?.disconnect();
+      const height = window.innerHeight;
+      const line = Math.floor(height / 3);
+      observer = new IntersectionObserver((entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible) setCurrent("/#" + visible.target.id);
+      }, { rootMargin: `-${line}px 0px -${height - line - 1}px 0px` });
+      targets.forEach((section) => observer.observe(section));
+    };
+    observe();
+    window.addEventListener("resize", observe);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", observe);
+    };
+  }, [home]);
+  return current;
+}
+
+function SectionLink({ current, to, ...props }) {
+  return <Link to={to} aria-current={current === to ? "location" : undefined} {...props} />;
+}
+
+function ProductLinks({ current }) {
   return (
     <div className="l-nav-product">
       <div className="l-nav-tools">
         {tools.map(([Icon, title, description, to]) => (
-          <Link key={to} to={to}>
+          <SectionLink current={current} key={to} to={to}>
             <Icon size={20} aria-hidden />
             <span>{title}<small>{description}</small></span>
-          </Link>
+          </SectionLink>
         ))}
       </div>
-      <Link className="l-nav-example" to="/#gap">
+      <SectionLink current={current} className="l-nav-example" to="/#gap">
         <div className="l-nav-photo" aria-hidden="true">
           <TableCard link="short.link/menu" />
         </div>
         <span>QR codes <LuArrowRight size={16} aria-hidden /></span>
         <small>Print once. Update anytime.</small>
-      </Link>
+      </SectionLink>
     </div>
   );
 }
 
-function SectionLinks() {
+function SectionLinks({ current }) {
   return sections.map(([Icon, title, to]) => (
-    <Link key={to} to={to} className="l-nav-item">
+    <SectionLink current={current} key={to} to={to} className="l-nav-item">
       <Icon size={20} aria-hidden />{title}
-    </Link>
+    </SectionLink>
   ));
 }
 
@@ -127,6 +158,8 @@ function Disclosure({ className, buttonClass, label, trigger, children }) {
 const Nav = () => {
   const { pathname } = useLocation();
   const home = pathname === "/";
+  const current = useCurrentSection(home);
+  const inProduct = ["/#gap", "/#steps", "/#hop"].includes(current);
   const isAuthenticated = useAuthToken();
   const user = useUserInfo();
   const { logout } = useAuthActions();
@@ -183,12 +216,12 @@ const Nav = () => {
           <nav className="l-nav-links" aria-label="Main">
             <Disclosure
               className="l-nav-dropdown"
-              buttonClass="l-nav-item"
+              buttonClass={inProduct ? "l-nav-item is-current" : "l-nav-item"}
               trigger={<>Product <LuChevronDown size={15} aria-hidden /></>}
             >
-              <ProductLinks />
+              <ProductLinks current={current} />
             </Disclosure>
-            <SectionLinks />
+            <SectionLinks current={current} />
           </nav>
         )}
 
@@ -242,10 +275,10 @@ const Nav = () => {
             <Disclosure
               buttonClass="l-nav-toggle"
               label="Navigation menu"
-              trigger={<><LuMenu size={22} aria-hidden /><LuX size={22} aria-hidden /></>}
+              trigger={<span aria-hidden="true" />}
             >
-              <ProductLinks />
-              <SectionLinks />
+              <ProductLinks current={current} />
+              <SectionLinks current={current} />
             </Disclosure>
           </nav>
         )}
