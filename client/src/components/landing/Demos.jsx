@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { EASE } from "./motion";
 import QRCode from "react-qr-code";
-import Avatar from "../ui/Avatar";
 import {
   LuCheck,
   LuCopy,
   LuGlobe,
   LuLink,
   LuMonitor,
-  LuQrCode,
   LuRefreshCw,
   LuServer,
   LuSmartphone,
@@ -30,132 +28,6 @@ function Chrome({ url, tag }) {
       </span>
       <span className="l-chrome-url">{url}</span>
       {tag ? <span className="l-chrome-tag">{tag}</span> : null}
-    </div>
-  );
-}
-
-/* ── Pinned "gap" vignettes ────────────────────────────────────────────── */
-
-export function MenuVignette() {
-  return (
-    <div className="l-vig l-vig--menu">
-      <div className="l-vig-head">
-        <LuQrCode aria-hidden /> Printed menu · spring
-      </div>
-      <div className="l-vig-body">
-        <p className="l-vig-kicker">Carta</p>
-        <div className="l-menu">
-          <div className="l-menu-row">
-            <span>Beef short rib</span>
-            <b>28</b>
-          </div>
-          <div className="l-menu-row">
-            <span>Spring pea risotto</span>
-            <b>19</b>
-          </div>
-          <div className="l-menu-row">
-            <span>Rhubarb tart</span>
-            <b>11</b>
-          </div>
-        </div>
-        <p className="l-change-note">
-          <LuRefreshCw size={11} aria-hidden />
-          <span>
-            Prices moved to <b>the summer menu</b> · code unchanged
-          </span>
-        </p>
-        <p className="l-vig-code">short.link/menu</p>
-      </div>
-    </div>
-  );
-}
-
-export function PosterVignette() {
-  return (
-    <div className="l-vig l-vig--poster">
-      <div className="l-vig-head l-vig-head--dark">
-        <LuQrCode aria-hidden /> Poster · 500 copies
-      </div>
-      <div className="l-vig-body">
-        <p className="l-vig-kicker l-vig-kicker--dark">Summer sessions</p>
-        <p className="l-poster-title">
-          LISTEN
-          <br />
-          IN THE PARK
-        </p>
-        <p className="l-poster-when">Fri 12 · 19:00</p>
-        <div className="l-poster-foot">
-          <span className="l-poster-qr">
-            <QRCode value="https://short.link/park" size={30} fgColor="#17170f" bgColor="#f6f5f1" />
-          </span>
-          <span className="l-vig-code l-vig-code--dark">short.link/park</span>
-        </div>
-        <p className="l-vig-caption l-vig-caption--dark">Venue changed once. The poster still works.</p>
-      </div>
-    </div>
-  );
-}
-
-export function ReceiptVignette() {
-  return (
-    <div className="l-vig l-vig--receipt">
-      <div className="l-vig-head">
-        <LuQrCode aria-hidden /> Receipt · every order
-      </div>
-      <div className="l-vig-body l-vig-body--receipt">
-        <div className="l-receipt-top">
-          <span>Café Linden</span>
-          <span>ORDER 2204</span>
-        </div>
-        <div className="l-receipt-line">
-          <span>2 × oat latte</span>
-          <span>9.00</span>
-        </div>
-        <div className="l-receipt-line l-receipt-line--muted">
-          <span>2 items · card</span>
-          <span />
-        </div>
-        <div className="l-receipt-line l-receipt-line--total">
-          <span>Total</span>
-          <span>9.00</span>
-        </div>
-        <div className="l-receipt-foot">
-          <span>Survey</span>
-          <span>short.link/2204</span>
-        </div>
-      </div>
-      {/* The card's line about the change stays outside the slip, so it reads as
-          the note beside the artifact rather than as something printed on it. */}
-      <p className="l-vig-caption l-receipt-caption">Survey vendor replaced; the printed line still resolves.</p>
-    </div>
-  );
-}
-
-export function BioVignette() {
-  return (
-    <div className="l-vig">
-      <div className="l-vig-head">
-        <LuLink aria-hidden /> Bio · 12k followers
-      </div>
-      <div className="l-vig-body l-vig-body--bio">
-        <div className="l-bio-id">
-          <Avatar seed="mara.studio" className="l-bio-avatar" />
-          <div>
-            <p className="l-bio-name">mara.studio</p>
-            <p className="l-bio-sub">Design notes, weekly</p>
-          </div>
-        </div>
-        <p className="l-vig-code">short.link/design-notes</p>
-        <div className="l-bio-links">
-          {["Latest issue", "Work", "Shop"].map((label, i) => (
-            <div className="l-bio-link" key={label}>
-              <span>{label}</span>
-              <span className="l-bio-slug">short.link/{["issue", "work", "shop"][i]}</span>
-            </div>
-          ))}
-        </div>
-        <p className="l-vig-caption">Issue pages rotate every week. The code doesn't.</p>
-      </div>
     </div>
   );
 }
@@ -624,5 +496,3 @@ export function DevDemo() {
     </div>
   );
 }
-
-
