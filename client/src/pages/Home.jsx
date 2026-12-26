@@ -22,10 +22,9 @@ import {
   DevDemo,
   QrPrintDemo,
   RepointDemo,
-  TraceDemo,
-  TraceSpecs,
 } from "../components/landing/Demos";
 import GapSection from "../components/landing/GapSection";
+import TraceDemo from "../components/landing/TraceDemo";
 import StepsSection from "../components/landing/StepsSection";
 
 const USE_CASES = [
@@ -446,12 +445,9 @@ const Home = () => {
           <SectionHead
             id="hop-title"
             title="One redirect to your page."
-            lead="Visitors go straight to the destination in one HTTPS redirect. Repeat clicks use the cache, and analytics run in the background."
+            lead="One HTTPS redirect takes visitors straight to your site. We cache the destination for repeat visits and record clicks in the background."
           />
-          <div className="l-preview">
-            <TraceDemo />
-            <TraceSpecs />
-          </div>
+          <TraceDemo />
         </div>
       </section>
 
