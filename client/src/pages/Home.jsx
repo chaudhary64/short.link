@@ -438,7 +438,7 @@ const Home = () => {
 
       <GapSection />
 
-      <StepsSection />
+      <StepsSection isAuthenticated={isAuthenticated} />
 
       {/* ── One hop ──────────────────────────────────────────────────── */}
       <section className="l-section l-section--hair l-section--mist" id="hop" aria-labelledby="hop-title">

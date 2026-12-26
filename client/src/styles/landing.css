@@ -123,8 +123,7 @@
   margin-inline: auto;
   padding-inline: var(--l-gutter);
 }
-.l-section,
-.l-steps {
+.l-section {
   padding-block: clamp(72px, 7.5vw, 112px);
   position: relative;
 }
@@ -1203,354 +1202,148 @@
   }
 }
 
-/* ── Guest bento (the pinned steps section) ─────────────────────────────── */
-/* One set, not five demos side by side: a hero window, two numbers, a diagram
-   and a statement, alternating so no two neighbours are the same kind. Shared
-   radius, gap and padding; the variety is inside the tiles, and only the hero
-   carries window chrome. The tile that owns the step the reader has reached
-   takes the accent border. */
-.l-guest {
+/* Guest link and saved dashboard preview */
+.l-steps-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  --l-guest-pad: 18px;
+  grid-template-columns: 55% minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 7%;
 }
-.l-guest-tile {
-  position: relative;
-  min-height: 168px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  min-width: 0;
-  padding: var(--l-guest-pad);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--l-shadow-row);
-  overflow: hidden;
-  transition: border-color 0.3s;
+.l-steps-copy {
+  grid-area: 2 / 2;
 }
-.l-guest-hero {
-  grid-column: 1 / span 2;
-  grid-row: 1 / span 2;
-  padding-bottom: 0;
-  box-shadow: var(--l-shadow-panel);
+.l-steps-copy .l-lead + .l-lead {
+  margin-top: 12px;
 }
-.l-guest-hero .l-guest-window {
-  flex: 1 1 auto;
-}
-.l-guest-statement {
-  grid-column: 1 / span 2;
-  justify-content: flex-start;
-}
-.l-guest-statement .l-guest-label {
-  margin-top: auto;
-}
-.l-guest-value {
-  margin: 0;
-  font-size: clamp(2.5rem, 4vw, 3.4rem);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.l-guest-value span {
-  margin-left: 3px;
-  font-size: 0.46em;
-  letter-spacing: -0.01em;
-  color: var(--ink-3);
-}
-.l-guest-label {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-}
-
-/* The hero window: the only chrome in the set, bled to the tile's side edges. */
-.l-guest-window {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0 calc(var(--l-guest-pad) * -1);
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-.l-guest-chrome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
-}
-.l-guest-title {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.l-guest-chip {
-  padding: 2px 7px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.l-guest-body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px;
-}
-/* The answer is a pane, not a line: it takes the window's slack so the console
-   has no hole between the result and the two things you can do with it. */
-.l-guest-result {
-  flex: 1 1 auto;
-  align-content: flex-start;
-  padding: 11px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-2);
-}
-.l-guest-actions {
-  display: flex;
-  gap: 7px;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 11px;
-  border-top: 1px solid var(--line);
-}
-.l-guest-act {
-  padding: 4px 9px;
-  border: 1px solid var(--line-2);
-  border-radius: 7px;
-  background: var(--bg);
-  font-size: 11px;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-.l-guest-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 14px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-2);
-}
-.l-guest-expiry {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-  white-space: nowrap;
-}
-.l-guest-field-label {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-}
-.l-guest-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 11px;
-  border: 1px solid var(--line-2);
-  border-radius: 9px;
-  background: var(--surface);
-  box-shadow: 0 1px 1px rgba(25, 24, 16, 0.03);
-}
-.l-guest-url {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12.5px;
-  color: var(--ink-2);
-}
-.l-guest-submit {
-  flex: none;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 11.5px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.l-guest-result {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.35s var(--l-ease), transform 0.35s var(--l-ease);
-}
-.l-guest-dest {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--ink-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.l-guest-result-line {
+.l-steps-actions {
+  grid-area: 3 / 2;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 14px 24px;
+  margin-top: 28px;
 }
-.l-guest-result[data-shown="true"] {
-  opacity: 1;
-  transform: none;
-}
-.l-guest-code {
-  font-family: var(--font-mono);
-  font-size: 13px;
+.l-steps-actions .l-text-link {
+  font-size: var(--text-md);
   font-weight: 500;
+  color: var(--accent-ink);
+}
+.l-steps-copy .l-lead {
+  text-wrap: pretty;
+}
+.l-steps-actions p {
+  width: 100%;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+.l-guest {
+  grid-area: 1 / 1 / -1 / 2;
+  align-self: center;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #d0f5dc;
+}
+.l-guest > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.l-guest-card {
+  position: absolute;
+  top: 9%;
+  left: 7%;
+  display: grid;
+  gap: .65em;
+  width: 50%;
+  padding: 1.1em 1.4em;
+  font-size: 2.42cqw;
+  line-height: 1.25;
+  background: var(--surface);
   color: var(--ink);
+  border-radius: 1em;
+  box-shadow: 0 1px 3px #12382e1a, 0 .8em 1.6em -.5em #12382e38;
 }
-.l-guest-live {
-  display: inline-flex;
+.l-guest-card span {
+  display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: var(--ink-2);
-  white-space: nowrap;
+  gap: .5em;
+  font-weight: 500;
 }
-.l-guest-live i {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--success);
+.l-guest-card svg {
+  width: 1.15em;
+  height: 1.15em;
 }
-.l-guest-note {
-  font-size: 11px;
-  color: var(--ink-4);
+.l-guest-card span:first-child {
+  color: var(--ink-3);
 }
-.l-guest-note::before {
-  content: "·";
-  margin-right: 7px;
-  color: var(--ink-4);
+.l-guest-card strong {
+  font-size: 1.85em;
+  font-weight: 570;
+  letter-spacing: -.03em;
 }
-
-/* Illustration: the picture is the tile, edge to edge, and its own margins keep
-   the drawing off the frame evenly. */
-.l-guest-shot {
-  padding: 0;
-  gap: 0;
+.l-guest-card span:last-child {
+  color: #94460b;
 }
-.l-guest-shot-img {
+.l-guest-saved {
+  inset: auto 7% 9% auto;
+  background: var(--m-navy);
+  color: #fff;
+}
+.l-guest-saved span:first-child {
+  color: var(--m-on-navy);
+}
+.l-guest-saved span:last-child {
+  color: #a7ecdc;
+}
+.l-guest-arrow {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
-  /* the tile's own radius clips the picture; its margins do the padding */
-  object-fit: cover;
-  object-position: center;
+  stroke: var(--accent-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.l-guest-claim {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-.l-guest-sub {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-
-@media (max-width: 1023px) {
-  .l-guest {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .l-guest-hero,
-  .l-guest-statement {
-    grid-column: 1 / span 2;
-  }
-  .l-guest-hero {
-    grid-row: auto;
-  }
-  /* The last number spans the pair so the final row has no hole in it. */
-  .l-guest > :last-child {
-    grid-column: 1 / span 2;
-  }
-}
-@media (max-width: 559px) {
-  .l-guest {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .l-guest-hero,
-  .l-guest-statement,
-  .l-guest > :last-child {
-    grid-column: 1;
-  }
-  /* One tile per row: the desktop 168px floor became something to stretch into,
-     which left a band of nothing above every footer label. */
-  .l-guest-tile {
-    min-height: 0;
-    gap: 10px;
-  }
-  .l-guest-value {
-    font-size: 2.4rem;
-  }
-  .l-guest-shot {
-    aspect-ratio: 16 / 10;
-  }
-}
-
-/* ── Try, then keep ─────────────────────────────────────────────────────── */
-/* Not pinned any more: the section scrolls with the page like every other one,
-   and the rail and the bento are simply the two columns of it. */
-.l-steps {
-  border-top: 1px solid var(--line);
-}
-.l-steps-grid {
-  display: grid;
-  gap: 32px;
-}
-@media (min-width: 1024px) {
+@media (max-width: 959px) {
   .l-steps-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 28px;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    max-width: 750px;
   }
-  .l-steps-rail {
-    grid-column: span 4;
+  .l-guest {
+    width: 100%;
+    margin-top: 24px;
   }
-  .l-steps-demo {
-    grid-column: 5 / span 8;
+  .l-steps-actions {
+    margin-top: 24px;
   }
 }
-.l-steps-note {
-  margin-top: 22px;
-  max-width: 34ch;
-  font-size: var(--text-lg);
-  line-height: 1.6;
+@container (max-width: 460px) {
+  .l-guest-card {
+    top: 7%;
+    width: 56%;
+    left: 5%;
+    font-size: 3.45cqw;
+    padding: .7em .9em;
+    gap: .32em;
+  }
+  .l-guest-card strong {
+    font-size: 1.44em;
+  }
+  .l-guest-saved {
+    inset: auto 5% 7% auto;
+  }
+}
+@media (max-width: 379px) {
+  .l-steps-actions {
+    column-gap: 16px;
+  }
+  .l-steps-actions .l-btn {
+    padding-inline: 16px;
+  }
 }
 
 /* ── Generic demo bits ──────────────────────────────────────────────────── */
