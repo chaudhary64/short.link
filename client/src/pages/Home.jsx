@@ -18,12 +18,12 @@ import { shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
 import { EASE, STAGGER } from "../components/landing/motion";
 import {
-  AnalyticsDemo,
   DevDemo,
   QrPrintDemo,
   RepointDemo,
 } from "../components/landing/Demos";
 import GapSection from "../components/landing/GapSection";
+import AnalyticsDemo from "../components/landing/AnalyticsDemo";
 import TraceDemo from "../components/landing/TraceDemo";
 import StepsSection from "../components/landing/StepsSection";
 
@@ -459,21 +459,7 @@ const Home = () => {
             title="See where clicks come from."
             lead="Explore clicks and unique visitors by country, city, device, browser and operating system. Filter by link and date range."
           />
-          <div className="l-preview">
-            <AnalyticsDemo />
-          </div>
-          <div className="l-spec-grid">
-            {[
-              ["No sampling", "Every click is counted, not a percentage of them."],
-              ["Off the request path", "Logging never holds up the redirect."],
-              ["Any date range", "From and to, per link, down to the day."],
-            ].map(([title, body]) => (
-              <div className="l-spec" key={title}>
-                <b style={{ fontFamily: "var(--font-sans)", fontSize: 13.5, letterSpacing: "-0.01em" }}>{title}</b>
-                <span>{body}</span>
-              </div>
-            ))}
-          </div>
+          <AnalyticsDemo />
         </div>
       </section>
 

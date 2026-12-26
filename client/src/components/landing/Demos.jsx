@@ -5,16 +5,9 @@ import QRCode from "react-qr-code";
 import {
   LuCheck,
   LuCopy,
-  LuGlobe,
   LuLink,
-  LuMonitor,
   LuRefreshCw,
-  LuServer,
-  LuSmartphone,
-  LuTablet,
 } from "react-icons/lu";
-/* Chart values for the analytics preview. Sample data, labelled as such. */
-const BARS = [32, 44, 38, 52, 47, 58, 51, 64, 60, 72, 66, 79, 74, 86, 80, 92];
 
 /* ── Shared shells ─────────────────────────────────────────────────────── */
 
@@ -28,114 +21,6 @@ function Chrome({ url, tag }) {
       </span>
       <span className="l-chrome-url">{url}</span>
       {tag ? <span className="l-chrome-tag">{tag}</span> : null}
-    </div>
-  );
-}
-
-/* ── Analytics preview (sample data, labelled) ─────────────────────────── */
-
-export function AnalyticsDemo() {
-  /* Top four plus the remainder, so the column adds up to a hundred and the
-     reader is not left doing the arithmetic on what is missing. */
-  const countries = [
-    { code: "US", name: "United States", value: 38 },
-    { code: "DE", name: "Germany", value: 14 },
-    { code: "IN", name: "India", value: 9 },
-    { code: "GB", name: "United Kingdom", value: 7 },
-  ];
-  const countriesRest = 100 - countries.reduce((sum, row) => sum + row.value, 0);
-  const devices = [
-    { icon: LuSmartphone, label: "Mobile", value: 68 },
-    { icon: LuMonitor, label: "Desktop", value: 27 },
-    { icon: LuTablet, label: "Tablet", value: 5 },
-  ];
-
-  return (
-    <div className="l-analytics-grid">
-      <div className="l-panel">
-        <div className="l-analytics-head">
-          <div>
-            <span className="l-kicker">Clicks · last 6 months</span>
-            <p className="l-analytics-num" style={{ margin: "6px 0 0" }}>
-              1,284 <small>+18.4%</small>
-            </p>
-          </div>
-          <div className="l-analytics-meta">
-            <span className="l-sample-chip">Sample data</span>
-            <span className="l-tag l-tag--soft">short.link/spring-drop</span>
-          </div>
-        </div>
-        <div className="l-chart" aria-hidden="true">
-          {BARS.map((height, i) => (
-            <span key={i} style={{ height: `${height}%` }} />
-          ))}
-        </div>
-        <div className="l-chart-axis" aria-hidden="true">
-          <span>Sep</span>
-          <span>Oct</span>
-          <span>Nov</span>
-          <span>Dec</span>
-          <span>Jan</span>
-          <span>Feb</span>
-        </div>
-        <div className="l-metric-row">
-          <div className="l-metric">
-            <span className="l-kicker">Visitors</span>
-            <b>892</b>
-          </div>
-          <div className="l-metric">
-            <span className="l-kicker">Countries</span>
-            <b>24</b>
-          </div>
-          <div className="l-metric">
-            <span className="l-kicker">Top device</span>
-            <b>Mobile</b>
-          </div>
-        </div>
-      </div>
-
-      <div className="l-panel l-breakdown">
-        <div className="l-demo-head">
-          <LuGlobe size={12} aria-hidden /> Countries
-        </div>
-        <div className="l-list">
-          {countries.map(({ code, name, value }) => (
-            <div className="l-list-row" key={name}>
-              <span className="l-list-mark">{code}</span>
-              <span className="l-list-name">{name}</span>
-              <span className="l-bar">
-                <i style={{ width: `${value}%` }} />
-              </span>
-              <b>{value}%</b>
-            </div>
-          ))}
-          <div className="l-list-row l-list-row--rest">
-            <span className="l-list-mark" aria-hidden="true" />
-            <span className="l-list-name">Other</span>
-            <span className="l-bar">
-              <i style={{ width: `${countriesRest}%` }} />
-            </span>
-            <b>{countriesRest}%</b>
-          </div>
-        </div>
-        <div className="l-demo-head l-demo-head--sub">
-          <LuServer size={12} aria-hidden /> Devices
-        </div>
-        <div className="l-list">
-          {devices.map(({ icon: Icon, label, value }) => (
-            <div className="l-list-row" key={label}>
-              <span className="l-list-mark">
-                <Icon size={12} aria-hidden />
-              </span>
-              <span className="l-list-name">{label}</span>
-              <span className="l-bar">
-                <i style={{ width: `${value}%` }} />
-              </span>
-              <b>{value}%</b>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
