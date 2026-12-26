@@ -14,7 +14,6 @@ export default function StepsSection() {
       <div className="l-wrap">
         <div className="l-steps-grid">
           <div className="l-steps-rail">
-            <p className="l-eyebrow">Try, then keep</p>
             <Reveal
               as="h2"
               id="steps-title"

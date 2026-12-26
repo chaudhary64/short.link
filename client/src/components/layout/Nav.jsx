@@ -82,6 +82,16 @@ const Nav = () => {
           <span className="m-brand-word">short.link</span>
         </Link>
 
+        {pathname === "/" && (
+          <nav className="l-nav-links" aria-label="On this page">
+            <Link to="/#steps">How it works</Link>
+            <Link to="/#analytics">Analytics</Link>
+            <Link to="/#print">QR codes</Link>
+            <Link to="/#developers">Developers</Link>
+            <Link to="/#faq">FAQ</Link>
+          </nav>
+        )}
+
         <div className="m-nav-actions">
           {isAuthenticated ? (
             <>
@@ -149,6 +159,7 @@ const Nav = () => {
                 className="m-btn m-btn-sm"
               >
                 {onSignup ? "Sign in" : "Create account"}
+                {pathname === "/" && <LuArrowRight className="l-nav-arrow" size={15} aria-hidden />}
               </Link>
             </>
           )}

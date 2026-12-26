@@ -1,16 +1,4 @@
-/* ==========================================================================
-   short.link — landing (v2)
-   A redesigned marketing page layered on the existing tokens.
-
-   Rules this file is built on
-   • One container: 1240px, 20 / 32 / 48 padding.
-   • Type: Geist 500 for display, Geist Mono 11px uppercase .2em for labels.
-   • Surfaces: paper, 1px hairlines, three shadows maximum.
-   • Accent (red) is scarce: one underline, selected states, the step ring.
-   • Every "screenshot" is DOM, never an image.
-   Prefixed .l- so it can never leak into the app or the auth screens.
-   ========================================================================== */
-
+/* Landing page styles inherit the marketing shell's navy and teal palette. */
 .l-home {
   --l-max: 1240px;
   --l-gutter: 20px;
@@ -62,6 +50,72 @@
   border-bottom-color: var(--line);
 }
 
+.l-home .m-brand {
+  font-size: 20px;
+}
+.l-home .m-brand-logo {
+  width: 30px;
+  height: 30px;
+}
+.l-home .m-btn-sm {
+  border-radius: var(--r-lg);
+  height: 42px;
+}
+.l-nav-links {
+  display: none;
+}
+@media (min-width: 960px) {
+  .l-home .m-nav-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    height: 80px;
+  }
+  .l-home .m-brand {
+    justify-self: start;
+  }
+  .l-nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.5vw, 40px);
+  }
+  .l-nav-links a {
+    padding-block: 12px;
+    color: var(--ink-2);
+    font-size: var(--text-base);
+    font-weight: 500;
+    transition: color 150ms;
+  }
+  .l-nav-links a:hover {
+    color: var(--accent-ink);
+  }
+}
+@media (min-width: 350px) {
+  .l-home .m-brand-word {
+    display: inline;
+  }
+}
+@media (max-width: 639px) {
+  .l-home .m-brand {
+    font-size: 17px;
+  }
+  .l-home .m-brand-logo {
+    width: 26px;
+    height: 26px;
+  }
+  .l-home .m-nav-link {
+    padding-inline: 8px;
+    border: 0;
+    background: transparent;
+  }
+  .l-nav-arrow {
+    display: none;
+  }
+}
+.l-home :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 .l-wrap {
   width: 100%;
@@ -69,14 +123,13 @@
   margin-inline: auto;
   padding-inline: var(--l-gutter);
 }
-.l-section {
-  padding-block: 96px;
+.l-section,
+.l-steps {
+  padding-block: clamp(72px, 7.5vw, 112px);
   position: relative;
 }
-@media (min-width: 768px) {
-  .l-section {
-    padding-block: 136px;
-  }
+.l-preview {
+  margin-top: clamp(24px, 3vw, 40px);
 }
 .l-section--hair {
   border-top: 1px solid var(--line);
@@ -95,53 +148,34 @@
 }
 
 /* ── Type ───────────────────────────────────────────────────────────────── */
-.l-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.l-eyebrow::before {
-  content: "";
-  width: 20px;
-  height: 1px;
-  background: color-mix(in srgb, var(--ink-3) 55%, transparent);
-}
-.l-eyebrow--dark {
-  color: var(--surface-3);
-}
-.l-eyebrow--dark::before {
-  background: color-mix(in srgb, var(--surface-3) 55%, transparent);
-}
-
 .l-h1 {
-  margin: 22px 0 0;
-  font-size: clamp(2.8rem, 7.1vw, 6.2rem);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
+  max-width: 10.8em;
+  margin: 0;
+  font-size: clamp(2.5rem, 6.35vw, 5.55rem);
+  font-weight: 560;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
   color: var(--ink);
   text-wrap: balance;
 }
 .l-h1 em {
+  color: var(--accent);
   font-style: normal;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: max(2px, 0.035em);
-  text-underline-offset: 0.12em;
+}
+@media (max-width: 739px) {
+  .l-h1 {
+    font-size: clamp(2.32rem, 11vw, 3.55rem);
+    max-width: 8em;
+  }
 }
 
 .l-h2 {
-  margin: 20px 0 0;
-  font-size: clamp(2rem, 4.2vw, 3.7rem);
-  font-weight: 500;
-  line-height: 1.03;
-  letter-spacing: -0.04em;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 550;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
   color: var(--ink);
   max-width: 22ch;
 }
@@ -179,7 +213,7 @@
     grid-column: span 7;
   }
   .l-head-side {
-    grid-column: 9 / span 4;
+    grid-column: 8 / span 5;
   }
 }
 .l-head-side p {
@@ -190,7 +224,7 @@
 }
 @media (min-width: 768px) {
   .l-head-side p {
-    font-size: 19px;
+    font-size: 18px;
   }
 }
 
@@ -239,14 +273,14 @@
   z-index: -1;
   left: 50%;
   top: 50%;
-  width: 280px;
-  height: 280px;
+  width: max(105%, 160px);
+  aspect-ratio: 1;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-ink);
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.6s var(--l-ease);
 }
-.l-btn:hover::after,
+.l-btn:not(:disabled):hover::after,
 .l-btn:focus-visible::after {
   transform: translate(-50%, -50%) scale(1);
 }
@@ -261,8 +295,6 @@
   color: var(--ink);
   border-color: var(--line-2);
 }
-/* No ripple here: the circle is a fixed 280px, so on a full-width ghost button
-   it grows as a clipped blob in the middle instead of covering the pill. */
 .l-btn--ghost::after {
   content: none;
 }
@@ -396,24 +428,17 @@
 .l-hero {
   position: relative;
   overflow: hidden;
-  padding-top: 132px;
-  padding-bottom: 56px;
+  padding-top: clamp(154px, 19svh, 210px);
   background: var(--bg);
-}
-@media (min-width: 768px) {
-  .l-hero {
-    padding-top: 176px;
-    padding-bottom: 72px;
-  }
 }
 .l-hero-grid {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, rgba(25, 24, 16, 0.07) 1px, transparent 0);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(70% 55% at 50% 30%, #000 10%, transparent 100%);
-  -webkit-mask-image: radial-gradient(70% 55% at 50% 30%, #000 10%, transparent 100%);
+  background-image: radial-gradient(circle, var(--line-2) 0.9px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(transparent 5%, #000 35%, #000 60%, transparent 90%);
+  opacity: 0.36;
 }
 .l-hero-center {
   position: relative;
@@ -422,187 +447,235 @@
   align-items: center;
   text-align: center;
 }
-.l-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  /* A min-height, not a height: below ~380px the label needs two lines, and a
-     fixed 32px box clipped the second one. Single-line pills still measure 32px
-     because the min-height, not the padding, sets the box. */
-  min-height: 32px;
-  max-width: 100%;
-  padding: 4px 14px 4px 4px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  backdrop-filter: blur(8px);
-  font-size: 12.5px;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
-  color: var(--ink-2);
-  text-decoration: none;
-  box-shadow: 0 1px 2px rgba(25, 24, 16, 0.04);
-  transition: border-color 0.3s, color 0.3s, background-color 0.3s;
-}
-/* balance splits the wrap evenly instead of leaving one orphaned word, and
-   min-width:0 lets the text shrink inside the flex row rather than pushing
-   the arrow past the pill's edge. */
-.l-pill-text {
-  min-width: 0;
-  text-wrap: balance;
-}
-.l-pill:hover {
-  border-color: var(--line-2);
-  color: var(--ink);
-  /* Opaque on hover so the dotted hero grid stops showing through the pill
-     it is pointing at. */
-  background: var(--surface);
-}
-/* The arrow is the only affordance the pill has, so it is the thing that
-   answers the pointer: 2px towards the section it leads to, and back on
-   :active so a tap on a touch screen registers. */
-.l-pill:hover svg,
-.l-pill:focus-visible svg {
-  transform: translateX(2px);
-}
-.l-pill:active svg {
-  transform: translateX(0);
-}
-.l-pill b {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 400;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.l-pill svg {
-  flex: none;
-  transition: transform 0.3s var(--l-ease);
-}
-/* WCAG 2.5.5 puts a hand-sized target at 44px; the 32px keyboard-and-mouse box
-   is fine for a pointer, so the extra height is only added where a finger is
-   the input. */
-@media (pointer: coarse) {
-  .l-pill {
-    min-height: 44px;
-  }
-}
-.l-hero .l-h1 {
-  max-width: 19ch;
-}
 .l-hero .l-lead {
-  max-width: 38rem;
+  max-width: 35rem;
+  text-wrap: balance;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+/* Print samples sit in the margins on desktop and share a row on phones. */
+.l-samples {
+  --l-poster: #a7ecdc;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  position: absolute;
+  inset: clamp(126px, 11vw, 156px) var(--l-gutter) auto;
+  font-size: clamp(12px, 1.13vw, 16px);
+  user-select: none;
+}
+.l-slip,
+.l-flyer {
+  width: 10.5em;
+  height: 14.5em;
+  font-family: var(--font-mono);
+  filter: drop-shadow(0 3px 3px rgb(12 39 51 / 8%)) drop-shadow(0 18px 18px rgb(12 39 51 / 12%));
+}
+.l-slip {
+  transform: rotate(-11deg);
+}
+.l-slip-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  height: 100%;
+  color: var(--ink-2);
+  background: #fffdf7;
+  font-size: 0.65em;
+  mask: conic-gradient(from 135deg at top, #000 90deg, transparent 0) top / 1em .5em repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - .9em) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) bottom / 1em .5em repeat-x;
+}
+.l-slip-paper strong {
+  font: 620 1.75em/1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.l-slip-paper svg:first-child {
+  width: 2.5em;
+  height: 2.5em;
+}
+.l-slip-paper svg:last-of-type {
+  width: 5.5em;
+  height: 5.5em;
+}
+.l-slip-order {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 80%;
+  text-align: left;
+  margin-block: 0.4em;
+  padding-block: 0.7em;
+  border-block: 1px dashed var(--line-strong);
+}
+.l-flyer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 1em;
+  transform: translateY(-1.4em) rotate(10deg);
+  text-align: left;
+  background: var(--l-poster);
+  color: var(--m-navy);
+  overflow: hidden;
+}
+.l-flyer-date {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 1.6em;
+  font-size: 0.62em;
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+.l-flyer strong {
+  padding: .3em .44em 0;
+  font: 650 2.25em/.94 var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.l-flyer svg {
+  width: 100%;
+}
+.l-flyer-url {
+  padding: .85em 1.5em;
+  background: var(--m-navy);
+  color: var(--l-poster);
+  font-size: .7em;
+}
+@media (max-width: 1023px) {
+  .l-samples {
+    position: static;
+    width: 24em;
+    font-size: clamp(9px, 2.65vw, 12px);
+    margin-top: 4.5em;
+  }
+  .l-flyer {
+    transform: rotate(10deg);
+  }
 }
 
 /* shortened-link form */
 .l-shorten {
   width: 100%;
-  max-width: 620px;
-  margin-top: 34px;
+  max-width: 640px;
+  margin-top: 36px;
   text-align: left;
+}
+@media (min-width: 1024px) {
+  .l-shorten {
+    max-width: min(640px, 56vw);
+  }
 }
 .l-shorten-card {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  gap: 12px;
+  padding: 9px 9px 9px 20px;
+  border-radius: 18px;
   background: var(--surface);
-  box-shadow: var(--l-shadow-panel);
-  transition: border-color 0.3s, box-shadow 0.3s;
+  box-shadow: 0 0 0 1px var(--line-2), var(--m-shadow-card);
+  transition: box-shadow .2s;
 }
 .l-shorten-card:focus-within {
-  border-color: var(--line-strong);
-  box-shadow: var(--l-shadow-panel), 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent);
+  box-shadow: 0 0 0 2px var(--focus), var(--m-shadow-card);
 }
-.l-shorten-prefix {
-  display: none;
-  align-items: center;
-  align-self: stretch;
-  padding-inline: 12px 13px;
-  border-right: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-4);
-  white-space: nowrap;
+.l-shorten-card:has([aria-invalid]) {
+  box-shadow: 0 0 0 2px var(--danger), var(--m-shadow-card);
 }
-@media (min-width: 640px) {
-  .l-shorten-prefix {
-    display: flex;
-  }
+.l-shorten-icon {
+  flex: none;
+  color: var(--accent-ink);
 }
 .l-shorten input {
   flex: 1;
   min-width: 0;
-  height: 44px;
-  padding-inline: 8px;
+  height: 48px;
   border: 0;
   background: transparent;
   color: var(--ink);
+  caret-color: var(--focus);
   font: inherit;
-  font-size: 15px;
-  letter-spacing: -0.01em;
+  font-size: var(--text-md);
   outline: none;
 }
 .l-shorten input::placeholder {
   color: var(--ink-4);
 }
 .l-shorten .l-btn {
-  height: 44px;
   flex: none;
+  border-radius: 11px;
+  background: var(--m-navy);
+  font-size: var(--text-md);
 }
-.l-shorten-note {
-  margin: 13px 2px 0;
-  justify-content: center;
-  text-align: center;
+.l-shorten-note,
+.l-shorten-error {
   display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  font-size: 12.5px;
+  margin-top: 16px;
+  gap: 4px 24px;
+  font-size: 14px;
   color: var(--ink-3);
 }
-.l-shorten-error {
-  margin: 10px 2px 0;
-  font-size: 12.5px;
-  color: var(--danger);
+.l-shorten-note:empty {
+  display: none;
 }
-.l-trust {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 20px;
-  margin-top: 20px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-4);
-}
-.l-trust span {
+.l-shorten-note :is(span, a, button) {
+  min-height: 28px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.l-trust span::before {
-  content: "";
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--success);
+.l-shorten-note svg {
+  color: var(--accent-ink);
+}
+.l-shorten-note a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.l-shorten-error {
+  min-height: 28px;
+  color: var(--danger);
+}
+@media (max-width: 539px) {
+  .l-shorten-card {
+    padding: 6px 6px 6px 12px;
+    gap: 8px;
+    border-radius: 15px;
+  }
+  .l-shorten input,
+  .l-shorten .l-btn {
+    height: 44px;
+  }
+  .l-shorten .l-btn {
+    font-size: var(--text-base);
+    padding-inline: 14px;
+    gap: 5px;
+  }
+  .l-btn-detail {
+    display: none;
+  }
+  .l-shorten-note {
+    column-gap: 12px;
+    font-size: var(--text-xs);
+  }
+  .l-shorten-icon {
+    width: 18px;
+  }
+}
+@media (max-width: 374px) {
+  .l-shorten-icon {
+    display: none;
+  }
 }
 
 /* result card inside the form */
 .l-result {
   margin-top: 12px;
+  overflow-wrap: anywhere;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
@@ -611,6 +684,7 @@
 }
 .l-result-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -640,10 +714,9 @@
 .l-result-code code {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  user-select: all;
   font-family: var(--font-mono);
-  font-size: 19px;
+  font-size: clamp(14px, 2vw, 18px);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -651,8 +724,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -681,6 +754,7 @@
   border-bottom: 1px solid var(--line-2);
 }
 .l-text-btn {
+  min-height: 32px;
   background: none;
   border: 0;
   padding: 0;
@@ -698,31 +772,32 @@
 /* use-case marquee */
 .l-strip {
   width: 100%;
-  margin-top: 64px;
-  padding-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(76px, 12svh, 128px);
+  padding-block: 30px;
   border-top: 1px solid var(--line);
-}
-@media (min-width: 768px) {
-  .l-strip {
-    margin-top: 88px;
-  }
-}
-.l-strip-label {
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-4);
 }
 .l-marquee {
   display: flex;
-  width: 100%;
+  flex: 1;
   overflow: hidden;
-  margin-top: 18px;
-  --gap: 40px;
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  --gap: 48px;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.l-marquee-toggle {
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ink-3);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.l-marquee-toggle:hover {
+  background: var(--surface-3);
 }
 /* Travel is clocked in JS (Marquee) so the pace stays constant in px/s. */
 .l-marquee-track {
@@ -746,90 +821,64 @@
   align-items: center;
   gap: 9px;
   white-space: nowrap;
-  font-size: 14px;
-  letter-spacing: -0.01em;
+  font-size: 16px;
+  font-weight: 500;
   color: var(--ink-3);
-  transition: color 0.3s, opacity 0.3s;
 }
-.l-strip-item::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
+.l-strip-item svg {
+  color: var(--accent-ink);
 }
-.l-marquee:hover .l-strip-item {
-  opacity: 0.55;
-}
-.l-marquee:hover .l-strip-item:hover {
-  opacity: 1;
-  color: var(--ink);
-}
-
-/* ── Pinned "gap" section ───────────────────────────────────────────────── */
-.l-gap {
-  position: relative;
-  height: 260vh;
-  background: var(--bg);
-}
-@media (min-width: 768px) {
-  .l-gap {
-    height: 300vh;
+@media (max-width: 739px) {
+  .l-strip {
+    margin-top: 52px;
+    padding-block: 16px;
+  }
+  .l-strip-item {
+    font-size: 14px;
+  }
+  .l-marquee {
+    --gap: 28px;
   }
 }
-.l-gap-stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
+
+/* Print and digital examples */
+.l-gap,
+.l-section--mist {
+  background: var(--surface-2);
 }
 .l-gap-grid {
   display: grid;
-  gap: 20px;
+  gap: 36px;
+  align-items: center;
+}
+.l-gap-copy .l-h2 {
+  font-size: clamp(2rem, 3.35vw, 3rem);
+}
+.l-gap-copy .l-lead {
+  max-width: 42ch;
+}
+.l-gap-copy .l-text-link {
+  color: var(--accent-ink);
+  font-weight: 500;
+  font-size: var(--text-md);
+  margin-top: 24px;
+}
+.l-gap-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 @media (min-width: 1024px) {
   .l-gap-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 28px;
-    align-items: start;
   }
   .l-gap-copy {
     grid-column: span 5;
-    padding-top: 8px;
   }
   .l-gap-cards {
-    grid-column: 7 / span 6;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    align-items: stretch;
+    grid-column: 6 / span 7;
   }
-}
-.l-gap-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 30px;
-  padding: 0 11px;
-  margin-top: 22px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--ink-3);
-}
-.l-gap-counter b {
-  font-weight: 500;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-/* No will-change: this is a one-shot entrance, and Motion promotes the layer
-   while it runs. It is revisited in performance.md when a first frame stutters. */
-.l-gap-cards > .l-gap-vignette {
-  height: 100%;
 }
 .l-vig {
   height: 100%;
@@ -865,8 +914,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #17170f;
-  color: #f6f5f1;
+  background: var(--m-navy);
+  color: var(--m-on-navy);
 }
 .l-vig--receipt .l-vig-head {
   border-bottom: 0;
@@ -886,9 +935,9 @@
   padding: 0 12px 12px;
 }
 .l-vig-head--dark {
-  background: #211f17;
-  border-color: #302e24;
-  color: #8b8677;
+  background: var(--ink);
+  border-color: var(--m-navy);
+  color: var(--m-on-navy);
 }
 
 /* One micro label and one caption, so the four cards share a type scale. */
@@ -901,16 +950,16 @@
   color: var(--ink-4);
 }
 .l-vig-kicker--dark {
-  color: #8b8677;
+  color: var(--accent-soft);
 }
 .l-vig-caption {
   margin: 8px 0 0;
-  font-size: 10px;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--ink-3);
 }
 .l-vig-caption--dark {
-  color: #b7b2a2;
+  color: var(--m-on-navy);
 }
 
 /* Menu: leader dots run from the dish to its price. */
@@ -969,7 +1018,7 @@
 .l-vig-code--dark {
   margin: 0;
   padding-bottom: 3px;
-  color: #c9c4b4;
+  color: var(--accent-soft);
 }
 
 /* Poster: display type, the date, then the code and its real QR. */
@@ -987,7 +1036,7 @@
   font-size: 9.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #b7b2a2;
+  color: var(--m-on-navy);
 }
 .l-poster-foot {
   display: flex;
@@ -1138,7 +1187,7 @@
   font-size: clamp(2.5rem, 4vw, 3.4rem);
   font-weight: 500;
   line-height: 0.95;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1413,15 +1462,7 @@
 /* Not pinned any more: the section scrolls with the page like every other one,
    and the rail and the bento are simply the two columns of it. */
 .l-steps {
-  position: relative;
-  padding-block: 96px;
-  background: var(--bg);
   border-top: 1px solid var(--line);
-}
-@media (min-width: 768px) {
-  .l-steps {
-    padding-block: 136px;
-  }
 }
 .l-steps-grid {
   display: grid;
@@ -1443,7 +1484,7 @@
 .l-steps-note {
   margin-top: 22px;
   max-width: 34ch;
-  font-size: 14.5px;
+  font-size: var(--text-lg);
   line-height: 1.6;
 }
 
@@ -1635,7 +1676,7 @@
 .l-spec span {
   display: block;
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--ink-3);
 }
@@ -2140,7 +2181,7 @@
 }
 .l-bento-card h3 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.015em;
 }
@@ -2175,7 +2216,7 @@
   color: #b9d3a8;
 }
 .l-code .c {
-  color: #8b8677;
+  color: var(--line-strong);
 }
 .l-code--flush {
   padding-top: 12px;
@@ -2276,11 +2317,11 @@
 }
 .l-faq-q {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 22px;
+  grid-template-columns: minmax(0, 1fr) 22px;
   align-items: baseline;
   gap: 10px;
   width: 100%;
-  padding: 18px 0;
+  padding: 20px 0;
   border: 0;
   background: none;
   text-align: left;
@@ -2291,10 +2332,9 @@
   color: var(--ink);
   cursor: pointer;
 }
-.l-faq-num {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--ink-4);
+.l-faq-q:hover,
+.l-faq-item.open .l-faq-q {
+  color: var(--accent-ink);
 }
 /* Turns with the panel it belongs to: Collapse runs 220ms. */
 .l-faq-toggle {
@@ -2311,7 +2351,7 @@
   color: var(--ink);
 }
 .l-faq-a {
-  padding: 0 0 20px 42px;
+  padding: 0 12px 20px 0;
   max-width: 62ch;
   font-size: 14px;
   line-height: 1.65;
@@ -2342,11 +2382,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   column-gap: clamp(32px, 4vw, 64px);
-  padding-block: 112px 88px;
+  padding-block: 72px;
 }
 @media (min-width: 768px) {
   .l-close-inner {
-    padding-block: 152px 96px;
+    padding-block: 112px 96px;
   }
 }
 .l-close-copy {
@@ -2365,12 +2405,12 @@
   border-top: 1px solid color-mix(in srgb, var(--bg) 16%, transparent);
 }
 .l-close h2 {
-  margin: 26px 0 0;
-  max-width: 16ch;
+  margin: 0;
+  max-width: 17ch;
   font-size: clamp(2.5rem, 6vw, 5.4rem);
   font-weight: 500;
   line-height: 0.98;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
 }
 
 .l-close-actions {
@@ -2465,35 +2505,14 @@
   }
 }
 
-/* ── Responsive trims ───────────────────────────────────────────────────── */
-@media (max-width: 1023px) {
-  .l-gap {
-    height: auto;
-  }
-  .l-gap-stage {
-    position: static;
-    height: auto;
-    padding-block: 72px;
-  }
-  .l-gap-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .l-steps {
-    padding-block: 72px;
-  }
-}
+/* Responsive trims */
 @media (max-width: 639px) {
   .l-hero {
-    padding-top: 116px;
+    padding-top: 110px;
   }
   .l-marquee {
     mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  }
-  .l-section {
-    padding-block: 72px;
   }
   .l-gap-cards {
     grid-template-columns: 1fr;
@@ -2501,15 +2520,29 @@
   .l-chrome-url {
     display: none;
   }
+  .l-trace-row {
+    grid-template-columns: 1fr auto;
+    gap: 5px 12px;
+  }
+  .l-trace-time {
+    grid-area: 1 / 2;
+  }
+  .l-trace-value {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+  .l-analytics-head {
+    flex-wrap: wrap;
+  }
+  .l-analytics-meta {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
   .l-metric {
     padding-inline: 10px;
   }
   .l-faq-q {
-    grid-template-columns: 24px minmax(0, 1fr) 20px;
-    font-size: 14.5px;
-  }
-  .l-faq-a {
-    padding-left: 34px;
+    font-size: 16px;
   }
   /* Phones keep the same wrapping, one size down, and drop the shell
      continuation marks: the code is already wrapping, so a trailing backslash
@@ -2537,6 +2570,11 @@
      the reset in motion.css covers the shell's CSS transitions. What is left
      here is a strip the reader can scroll by hand instead. */
   .l-marquee {
+    mask-image: none;
     overflow-x: auto;
+    padding-block: 4px;
+  }
+  .l-marquee-set {
+    padding-right: 0;
   }
 }

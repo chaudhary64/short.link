@@ -3,7 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import { animate, useReducedMotion } from "motion/react";
-import { LuArrowRight, LuCheck, LuCopy, LuPlus } from "react-icons/lu";
+import {
+  LuArrowRight, LuCheck, LuClock3, LuCopy, LuFrame, LuLink2, LuMail,
+  LuMegaphone, LuPackage, LuPlus, LuReceipt, LuTicket, LuUserRound, LuUtensils,
+} from "react-icons/lu";
+import PrintExamples from "../components/landing/PrintExamples";
 import Collapse from "../components/ui/Collapse";
 import { createGuestLink } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
@@ -25,14 +29,14 @@ import GapSection from "../components/landing/GapSection";
 import StepsSection from "../components/landing/StepsSection";
 
 const USE_CASES = [
-  "Printed menus",
-  "Posters & flyers",
-  "Newsletter issues",
-  "Bio links",
-  "Product packaging",
-  "Event invites",
-  "Receipts",
-  "Launch campaigns",
+  [LuUtensils, "Printed menus"],
+  [LuFrame, "Posters & flyers"],
+  [LuMail, "Newsletters"],
+  [LuUserRound, "Bio links"],
+  [LuPackage, "Product packaging"],
+  [LuTicket, "Event invites"],
+  [LuReceipt, "Receipts"],
+  [LuMegaphone, "Launch campaigns"],
 ];
 
 const faqData = [
@@ -78,7 +82,7 @@ const GUEST_LINK_TTL_MS = 24 * 60 * 60 * 1000;
 
 const normalizeUrl = (value) => {
   const raw = String(value ?? "").trim();
-  if (!raw) return null;
+  if (!raw || /^(?!https?:)[a-z][a-z\d+.-]*:\/\//i.test(raw)) return null;
   try {
     const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
     return url.hostname.includes(".") ? url.toString() : null;
@@ -89,18 +93,17 @@ const normalizeUrl = (value) => {
 
 const readLiveGuestLink = () => {
   try {
-    const { expires_at: expiresAt } = JSON.parse(localStorage.getItem(GUEST_LINK_KEY)) ?? {};
-    return expiresAt > Date.now();
+    const link = JSON.parse(localStorage.getItem(GUEST_LINK_KEY));
+    return typeof link?.short_code === "string" && link.short_code && link.expires_at > Date.now() ? link : null;
   } catch {
-    return false;
+    return null;
   }
 };
 
-/** Shared section header: mono label, headline, one sentence. */
-const SectionHead = ({ label, title, lead, id, wide = false }) => (
+/** Shared section header: headline and one sentence. */
+const SectionHead = ({ title, lead, id, wide = false }) => (
   <div className="l-head">
     <div className="l-head-main">
-      <p className="l-eyebrow">{label}</p>
       <Reveal as="h2" id={id} className={`l-h2 ${wide ? "l-h2--wide" : ""}`} text={title} />
     </div>
     {lead ? (
@@ -118,16 +121,28 @@ const Home = () => {
   const location = useLocation();
 
   const [createdLink, setCreatedLink] = useState(null);
-  const [createdLinkIsGuest, setCreatedLinkIsGuest] = useState(false);
+  const createdLinkIsGuest = createdLink?.guest === true;
   const [alreadyHadLink, setAlreadyHadLink] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formError, setFormError] = useState("");
   /* Creates the Lenis instance; scrolling goes through scrollToY below, which
      is the one place that knows about it. */
   useLenis();
-  const [hasGuestLink, setHasGuestLink] = useState(readLiveGuestLink);
+  const [guestLink, setGuestLink] = useState(readLiveGuestLink);
   const [openFaq, setOpenFaq] = useState(null);
   const urlRef = useRef(null);
+  const copyTimer = useRef(null);
+
+  useEffect(() => {
+    if (!guestLink) return;
+    const timeout = setTimeout(() => {
+      setGuestLink(null);
+      setCreatedLink((link) => link?.short_code === guestLink.short_code ? null : link);
+    }, guestLink.expires_at - Date.now());
+    return () => clearTimeout(timeout);
+  }, [guestLink]);
+
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   /* The landing page owns its own nav behaviour: the fixed-bar class comes from
      MarketingLayout, this effect hides the bar on scroll-down and slides it
@@ -160,14 +175,17 @@ const Home = () => {
         scrolled = nextScrolled;
         nav.dataset.scrolled = String(nextScrolled);
       }
-      slide(y > 160 && y > last);
+      slide(y > 160 && y > last && !nav?.matches(":focus-within"));
       last = y;
     };
+    const showOnFocus = () => slide(false);
+    nav?.addEventListener("focusin", showOnFocus);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (nav) {
+        nav.removeEventListener("focusin", showOnFocus);
         delete nav.dataset.scrolled;
         if (hidden) animate(nav, { y: "0%" }, { duration: 0 });
       }
@@ -180,9 +198,9 @@ const Home = () => {
     if (!id) return;
     const el = document.getElementById(id);
     if (!el) return;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72);
-    scrollToY(top);
-  }, [location.key, location.hash]);
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
+    scrollToY(top, { immediate: reduceMotion });
+  }, [location.key, location.hash, reduceMotion]);
 
   useEffect(() => {
     if (formError) urlRef.current?.focus({ preventScroll: true });
@@ -192,25 +210,29 @@ const Home = () => {
     mutationFn: createGuestLink,
     onSuccess: (res) => {
       const link = res.data?.link;
-      const isGuest = res.data?.link?.guest === true;
+      if (!link?.short_code) {
+        setFormError("No short link was returned. Please try again.");
+        return;
+      }
       setCreatedLink(link);
-      setCreatedLinkIsGuest(isGuest);
       setAlreadyHadLink(res.data?.alreadyExists === true);
 
-      if (isGuest) {
+      if (link.guest) {
+        // Returning the existing code doesn't restart the guest period.
+        const stored = readLiveGuestLink();
+        const next = {
+          short_code: link.short_code,
+          fingerprint: res.data?.fingerprint,
+          expires_at: stored?.short_code === link.short_code
+            ? stored.expires_at
+            : Date.now() + GUEST_LINK_TTL_MS,
+        };
         try {
-          localStorage.setItem(
-            GUEST_LINK_KEY,
-            JSON.stringify({
-              short_code: link.short_code,
-              fingerprint: res.data?.fingerprint,
-              expires_at: Date.now() + GUEST_LINK_TTL_MS,
-            }),
-          );
-          setHasGuestLink(true);
+          localStorage.setItem(GUEST_LINK_KEY, JSON.stringify(next));
         } catch {
-          void 0;
+          toast.warning("Storage unavailable", "Copy your link before leaving this page.");
         }
+        setGuestLink(next);
         if (res.data?.alreadyExists) {
           toast.info(
             "Already have a guest link",
@@ -249,22 +271,21 @@ const Home = () => {
     }
     setFormError("");
     setCreatedLink(null);
-    setCreatedLinkIsGuest(false);
     setAlreadyHadLink(false);
+    setCopied(false);
     mutation.mutate({ url });
   };
 
-  const handleCopy = async () => {
-    if (!createdLink?.short_code) return;
+  const handleCopy = async (code) => {
     try {
-      await navigator.clipboard.writeText(shortLinkUrl(createdLink.short_code));
+      await navigator.clipboard.writeText(shortLinkUrl(code));
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Copy failed", "Could not copy to clipboard.");
     }
   };
-
 
   return (
     <div className="l-page">
@@ -273,37 +294,29 @@ const Home = () => {
       <section className="l-hero" id="shorten">
         <div className="l-hero-grid" aria-hidden="true" />
         <div className="l-wrap l-hero-center">
-          <Reveal as="div" mount>
-            <a className="l-pill" href="#steps">
-              <b>Guest</b>
-              <span className="l-pill-text">Shorten a link before you have an account</span>
-              <LuArrowRight size={13} aria-hidden />
-            </a>
-          </Reveal>
-
           <Reveal
             as="h1"
             mount
             id="hero-title"
-            delay={STAGGER * 1000}
             className="l-h1"
-            text={"A short link that\noutlives what it's printed on."}
+            highlight="outlives"
+            text="A short link that outlives what it’s printed on."
           />
 
-          <Reveal as="p" mount delay={STAGGER * 2000} className="l-lead">
+          <Reveal as="p" mount delay={STAGGER * 1000} className="l-lead">
             {isAuthenticated
-                ? "Create, manage and track your links from your dashboard."
-                : "Change where a link points after it has been printed, posted or scanned. The code stays the same, so everything already out there keeps working."}
+              ? "Create, manage and track your links from your dashboard."
+              : "Change the destination after you’ve printed, posted or shared your link. The short URL and QR code stay the same."}
           </Reveal>
 
           {!isAuthenticated ? (
-            <Reveal as="div" mount delay={STAGGER * 3000} className="l-shorten">
-              <form onSubmit={handleSubmit}>
+            <Reveal as="div" mount delay={STAGGER * 2000} className="l-shorten">
+              <form onSubmit={handleSubmit} aria-busy={mutation.isPending}>
                 <label className="sr-only" htmlFor="land-url">
                   Long URL to shorten
                 </label>
                 <div className="l-shorten-card">
-                  <span className="l-shorten-prefix">short.link</span>
+                  <LuLink2 className="l-shorten-icon" size={22} aria-hidden />
                   <input
                     id="land-url"
                     ref={urlRef}
@@ -314,11 +327,14 @@ const Home = () => {
                     autoCapitalize="off"
                     spellCheck={false}
                     maxLength={2048}
-                    placeholder="Paste a link — example.com/spring"
+                    placeholder="Paste your long URL"
                     disabled={mutation.isPending}
                     aria-invalid={formError ? "true" : undefined}
-                    aria-describedby={formError ? "land-url-error" : undefined}
-                    onChange={() => formError && setFormError("")}
+                    aria-describedby={formError ? "land-url-error" : "land-url-note"}
+                    onChange={() => {
+                      if (formError) setFormError("");
+                      if (createdLink) setCreatedLink(null);
+                    }}
                   />
                   <button type="submit" className="l-btn" disabled={mutation.isPending}>
                     {mutation.isPending ? (
@@ -328,7 +344,7 @@ const Home = () => {
                       </>
                     ) : (
                       <>
-                        Shorten
+                        <span>Shorten<span className="l-btn-detail"> link</span></span>
                         <LuArrowRight size={15} aria-hidden />
                       </>
                     )}
@@ -340,42 +356,47 @@ const Home = () => {
                     {formError}
                   </p>
                 ) : (
-                  <p className="l-shorten-note">
-                    <span>No account needed</span>
-                    <span>Guest links last 24 hours</span>
-                    <span>Account links don&apos;t expire</span>
-                  </p>
+                  <div className="l-shorten-note" id="land-url-note">
+                    {guestLink && !createdLink && !mutation.isPending ? (
+                      <>
+                        <button type="button" className="l-text-btn" onClick={() => handleCopy(guestLink.short_code)}>
+                          {copied ? "Copied!" : "Copy your guest link"}
+                        </button>
+                        <Link to="/signup">Sign up to keep it and add more</Link>
+                      </>
+                    ) : !createdLink ? (
+                      <>
+                        <span><LuCheck size={15} aria-hidden />No account needed</span>
+                        <Link to="/#steps"><LuClock3 size={14} aria-hidden />Guest links last 24 hours</Link>
+                      </>
+                    ) : null}
+                  </div>
                 )}
               </form>
 
-              {hasGuestLink && !createdLink ? (
-                <p className="l-shorten-note">
-                  You already have a guest link in this browser.{" "}
-                  <Link to="/signup" style={{ color: "var(--ink)" }}>
-                    Create an account
-                  </Link>{" "}
-                  to keep it and add more.
-                </p>
-              ) : null}
-
               {createdLink ? (
-                /* A success state is one of the few places expressive motion is
-                   earned, so the card fades up rather than popping in. It
-                   leaves instantly; a dismissal carries no information. */
                 <Reveal as="div" mount className="l-result" role="status">
                   <div className="l-result-head">
-                    <span className="l-result-title">Link ready</span>
-                    {createdLinkIsGuest ? <span className="l-tag l-tag--warn">Expires in 24 hours</span> : null}
+                    <span className="l-result-title">{alreadyHadLink ? "Existing guest link" : "Link ready"}</span>
+                    {createdLinkIsGuest && !alreadyHadLink ? <span className="l-tag l-tag--warn">Expires in 24 hours</span> : null}
                   </div>
+                  {alreadyHadLink && (
+                    <p className="l-small">Your link still points to {createdLink.original_url}</p>
+                  )}
                   <div className="l-result-code">
                     <code>{shortLinkUrl(createdLink.short_code)}</code>
-                    <button type="button" onClick={handleCopy} className="l-icon-btn" aria-label="Copy short link">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(createdLink.short_code)}
+                      className="l-icon-btn"
+                      aria-label={copied ? "Copied" : "Copy short link"}
+                    >
                       {copied ? <LuCheck size={15} /> : <LuCopy size={15} />}
                     </button>
                   </div>
                   <div className="l-result-foot">
                     {createdLinkIsGuest ? (
-                      <Link to="/signup" className="l-text-link" style={{ borderBottom: 0 }}>
+                      <Link to="/signup" className="l-text-link">
                         {alreadyHadLink ? "Create an account for more links" : "Create a free account to keep it"}
                         <LuArrowRight size={13} aria-hidden />
                       </Link>
@@ -385,19 +406,21 @@ const Home = () => {
                       type="button"
                       className="l-text-btn"
                       onClick={() => {
+                        setCopied(false);
+                        urlRef.current.value = "";
+                        urlRef.current.focus();
                         setCreatedLink(null);
-                        setCreatedLinkIsGuest(false);
                         setAlreadyHadLink(false);
                       }}
                     >
-                      Shorten another URL
+                      {createdLinkIsGuest ? "Dismiss" : "Shorten another URL"}
                     </button>
                   </div>
                 </Reveal>
               ) : null}
             </Reveal>
           ) : (
-            <Reveal as="div" mount delay={STAGGER * 3000} className="l-hero-actions">
+            <Reveal as="div" mount delay={STAGGER * 2000} className="l-hero-actions">
               <Link to="/dashboard" className="l-btn">
                 Open dashboard
                 <LuArrowRight size={15} aria-hidden />
@@ -408,16 +431,8 @@ const Home = () => {
             </Reveal>
           )}
 
-          <ul className="l-trust" aria-label="What the free account includes">
-            <li>Free, not a trial</li>
-            <li>No card</li>
-            <li>No monthly cap</li>
-          </ul>
-
-          <div className="l-strip">
-            <p className="l-strip-label">Codes that end up on</p>
-            <Marquee items={USE_CASES} label="Where short links are used" />
-          </div>
+          <PrintExamples />
+          <Marquee items={USE_CASES} label="Where short links are used" />
         </div>
       </section>
 
@@ -426,21 +441,16 @@ const Home = () => {
       <StepsSection />
 
       {/* ── One hop ──────────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair" id="hop" aria-labelledby="hop-title">
+      <section className="l-section l-section--hair l-section--mist" id="hop" aria-labelledby="hop-title">
         <div className="l-wrap">
           <SectionHead
             id="hop-title"
-            label="One hop"
-            title="A redirect, not a detour."
-            lead="A live link answers with a single 302 over HTTPS and nothing in between. Repeat clicks come from cache; the click is recorded after the visitor has already moved on."
+            title="One redirect to your page."
+            lead="Visitors go straight to the destination in one HTTPS redirect. Repeat clicks use the cache, and analytics run in the background."
           />
-          <div className="l-grid12" style={{ marginTop: 40 }}>
-            <div className="l-span-7" style={{ gridColumn: "span 12" }}>
-              <div style={{ display: "grid", gap: 14 }}>
-                <TraceDemo />
-                <TraceSpecs />
-              </div>
-            </div>
+          <div className="l-preview">
+            <TraceDemo />
+            <TraceSpecs />
           </div>
         </div>
       </section>
@@ -450,14 +460,13 @@ const Home = () => {
         <div className="l-wrap">
           <SectionHead
             id="data-title"
-            label="Analytics"
-            title="See the click, not just the count."
-            lead="Clicks, unique visitors, countries, cities, devices, browsers and operating systems — per link, over any date range, never sampled."
+            title="See where clicks come from."
+            lead="Explore clicks and unique visitors by country, city, device, browser and operating system. Filter by link and date range."
           />
-          <div style={{ marginTop: 40 }}>
+          <div className="l-preview">
             <AnalyticsDemo />
           </div>
-          <div className="l-spec-grid" style={{ marginTop: 14 }}>
+          <div className="l-spec-grid">
             {[
               ["No sampling", "Every click is counted, not a percentage of them."],
               ["Off the request path", "Logging never holds up the redirect."],
@@ -473,16 +482,15 @@ const Home = () => {
       </section>
 
       {/* ── Repoint ──────────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair" id="repoint" aria-labelledby="repoint-title">
+      <section className="l-section l-section--hair l-section--mist" id="repoint" aria-labelledby="repoint-title">
         <div className="l-wrap">
           <SectionHead
             id="repoint-title"
-            label="Editable destination"
             title="The code is the part worth keeping."
-            lead="Shortening is the easy part. Keeping a link useful after it is printed, scanned and reposted is the part that matters — so the destination is editable and the code never changes."
+            lead="Move the slider to see how one short link can point to a different page each season. The code and click history stay with you."
             wide
           />
-          <div style={{ marginTop: 40 }}>
+          <div className="l-preview">
             <RepointDemo />
           </div>
         </div>
@@ -493,23 +501,21 @@ const Home = () => {
         <div className="l-wrap">
           <SectionHead
             id="print-title"
-            label="Print & screen"
-            title="Short enough to print. Durable enough to keep."
-            lead="A code you can read aloud, set in 10-point type or scan from a table card — and repoint later without touching the artwork."
+            title="One QR code, even when the page changes."
+            lead="Download a QR code for any link in your dashboard. Print it on a table card or share it on screen and update the destination anytime."
           />
-          <div style={{ marginTop: 40 }}>
+          <div className="l-preview">
             <QrPrintDemo />
           </div>
         </div>
       </section>
 
       {/* ── Developers ───────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair" id="developers" aria-labelledby="dev-title">
+      <section className="l-section l-section--hair l-section--mist" id="developers" aria-labelledby="dev-title">
         <div className="l-wrap">
           <div className="l-grid12">
             <div className="l-dev-cols">
               <div>
-                <p className="l-eyebrow">For scripts</p>
                 <Reveal as="h2" id="dev-title" className="l-h2" text={"Create links from a script\nor an assistant."} />
                 <p className="l-lead l-dev-lead">
                   Scoped read and write keys, plus an MCP endpoint that exposes the same four commands an assistant
@@ -531,13 +537,12 @@ const Home = () => {
       <section className="l-section l-section--hair" id="faq" aria-labelledby="faq-title">
         <div className="l-wrap l-faq">
           <div className="l-faq-aside">
-            <p className="l-eyebrow">FAQ</p>
             <Reveal as="h2" id="faq-title" className="l-h2" text="Questions, answered." />
             <p className="l-lead" style={{ fontSize: 16, marginTop: 16 }}>
-              Everything about links, analytics and accounts. If something is missing, the product is the answer sheet.
+              How guest links, free accounts and click tracking work.
             </p>
-            <Link to="/signup" className="l-text-link" style={{ marginTop: 20 }}>
-              Create a free account
+            <Link to={isAuthenticated ? "/dashboard" : "/signup"} className="l-text-link" style={{ marginTop: 20 }}>
+              {isAuthenticated ? "Open dashboard" : "Create a free account"}
               <LuArrowRight size={13} aria-hidden />
             </Link>
           </div>
@@ -554,10 +559,9 @@ const Home = () => {
                     onClick={() => setOpenFaq(isOpen ? null : index)}
                     id={faqId}
                     aria-expanded={isOpen}
-                    aria-controls={contentId}
+                    aria-controls={isOpen ? contentId : undefined}
                     className="l-faq-q"
                   >
-                    <span className="l-faq-num">{String(index + 1).padStart(2, "0")}</span>
                     <span>{item.question}</span>
                     <span className="l-faq-toggle" aria-hidden>
                       <LuPlus size={15} />
@@ -581,7 +585,6 @@ const Home = () => {
           <div className="l-close-grid" aria-hidden="true" />
           <div className="l-wrap l-close-inner">
             <div className="l-close-copy">
-              <p className="l-eyebrow l-eyebrow--dark">Ready when you are</p>
               <Reveal
                 as="h2"
                 id="close-title"
@@ -594,10 +597,10 @@ const Home = () => {
                 heading row reaches the right edge the way the rule below it
                 does instead of trailing off at 935px. */}
             <ul className="l-close-points">
-              <li>Free, not a trial</li>
+              <li>Free to use</li>
               <li>No card</li>
               <li>No monthly cap</li>
-              <li>Guest work carries over</li>
+              <li>Keep your guest link</li>
             </ul>
 
             <div className="l-close-foot">
@@ -608,7 +611,7 @@ const Home = () => {
                 </Link>
               </div>
               <p className="l-close-note">
-                Keep your links, drop the 24-hour expiry, and get the dashboard.
+                Sign up in this browser within 24 hours to keep your guest link and its click history.
               </p>
             </div>
           </div>

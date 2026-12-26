@@ -1,3 +1,4 @@
+import { LuPause, LuPlay } from "react-icons/lu";
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -75,6 +76,7 @@ const useLineIndex = (ref, enabled, content) => {
 export default function Reveal({
   as: Tag = "h2",
   text,
+  highlight,
   children,
   className = "",
   delay = 0,
@@ -149,7 +151,7 @@ export default function Reveal({
                       delay: (delay + (lineOf[index] ?? 0) * STAGGER * 1000) / 1000,
                     }}
                   >
-                    {chunk}
+                    {chunk === highlight ? <em>{chunk}</em> : chunk}
                   </motion.span>
                 </span>
               );
@@ -166,13 +168,9 @@ export default function Reveal({
       ref={ref}
       id={id}
       className={className}
-      initial={hasWords ? false : reduceMotion ? { opacity: 0 } : { opacity: 0, y: ENTER_Y }}
+      initial={hasWords || reduceMotion ? false : { opacity: 0, y: ENTER_Y }}
       animate={
-        hasWords
-          ? undefined
-          : reduceMotion
-            ? { opacity: ready ? 1 : 0 }
-            : { opacity: ready ? 1 : 0, y: ready ? 0 : ENTER_Y }
+        hasWords || reduceMotion ? undefined : { opacity: ready ? 1 : 0, y: ready ? 0 : ENTER_Y }
       }
       transition={{ duration: ENTER, ease: EASE, delay: delay / 1000 }}
       {...rest}
@@ -198,6 +196,7 @@ export function Marquee({ items, label }) {
   const [copies, setCopies] = useState(1);
   const [groupWidth, setGroupWidth] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
   /* The strip is one screen-height of the page, so most of the time it is off
      screen with no reason to keep writing a transform every frame. */
   const inView = useInView(trackRef, { margin: "120px 0px 120px 0px" });
@@ -237,7 +236,7 @@ export function Marquee({ items, label }) {
   }, [items, copies]);
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion || paused || !inView || groupWidth <= 0) return;
+    if (reduceMotion || hovered || paused || !inView || groupWidth <= 0) return;
     /* A backgrounded tab hands back a huge delta; cap it so the strip does
        not jump a whole loop on the first frame after focus returns. */
     let next = x.get() - (Math.min(delta, 64) / 1000) * MARQUEE_SPEED;
@@ -248,28 +247,41 @@ export function Marquee({ items, label }) {
   const sets = Array.from({ length: copies }, (_, i) => i);
 
   return (
-    <div
-      className="l-marquee"
-      role="group"
-      aria-label={label}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <motion.div className="l-marquee-track" ref={trackRef} style={{ x }}>
-        {[0, 1].map((copy) => (
-          <div className="l-marquee-group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
-            {sets.map((setIndex) => (
-              <div className="l-marquee-set" key={setIndex} aria-hidden={setIndex > 0 ? "true" : undefined}>
-                {items.map((item, index) => (
-                  <span className="l-strip-item" key={`${setIndex}-${item}-${index}`}>
-                    {item}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        ))}
-      </motion.div>
+    <div className="l-strip">
+      <div
+        className="l-marquee"
+        role="group"
+        aria-label={label}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        <motion.div className="l-marquee-track" ref={trackRef} style={{ x: reduceMotion ? 0 : x }}>
+          {(reduceMotion ? [0] : [0, 1]).map((copy) => (
+            <div className="l-marquee-group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
+              {(reduceMotion ? [0] : sets).map((setIndex) => (
+                <div className="l-marquee-set" key={setIndex} aria-hidden={setIndex > 0 ? "true" : undefined}>
+                  {items.map(([Icon, item], index) => (
+                    <span className="l-strip-item" key={`${setIndex}-${item}-${index}`}>
+                      <Icon size={19} strokeWidth={1.7} aria-hidden />
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </motion.div>
+      </div>
+      {!reduceMotion && (
+        <button
+          type="button"
+          className="l-marquee-toggle"
+          onClick={() => setPaused(!paused)}
+          aria-label={paused ? "Play examples" : "Pause examples"}
+        >
+          {paused ? <LuPlay size={14} /> : <LuPause size={14} />}
+        </button>
+      )}
     </div>
   );
 }
