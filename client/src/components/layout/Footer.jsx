@@ -15,7 +15,7 @@ const columns = [
       { label: "Try it", to: "/#shorten" },
       { label: "How it works", to: "/#steps" },
       { label: "Analytics preview", to: "/#analytics" },
-      { label: "Print & QR", to: "/#print" },
+      { label: "Print & QR", to: "/#gap" },
       { label: "FAQ", to: "/#faq" },
     ],
   },

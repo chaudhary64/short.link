@@ -1,8 +1,7 @@
 import { useState } from "react";
 import QRCode from "react-qr-code";
-import { Link } from "react-router";
 import {
-  LuArrowRight, LuCheck, LuFrame, LuLink2, LuReceipt, LuUserRound, LuUtensils,
+  LuCheck, LuQrCode, LuFrame, LuLink2, LuReceipt, LuUserRound, LuUtensils,
 } from "react-icons/lu";
 import Avatar from "../ui/Avatar";
 import { Poster, Receipt } from "./PrintExamples";
@@ -103,9 +102,10 @@ export default function GapSection() {
             <span><LuCheck size={16} aria-hidden /> Destination updated</span>
           </div>
         </div>
-        <Link className="l-text-link" to="/#repoint">
-          Try changing a destination <LuArrowRight size={16} aria-hidden />
-        </Link>
+        <p className="l-gap-qr">
+          <LuQrCode size={21} aria-hidden />
+          Download a QR code as a PNG for any link in your dashboard.
+        </p>
       </div>
     </section>
   );

@@ -86,7 +86,7 @@ const Nav = () => {
           <nav className="l-nav-links" aria-label="On this page">
             <Link to="/#steps">How it works</Link>
             <Link to="/#analytics">Analytics</Link>
-            <Link to="/#print">QR codes</Link>
+            <Link to="/#gap">QR codes</Link>
             <Link to="/#developers">Developers</Link>
             <Link to="/#faq">FAQ</Link>
           </nav>

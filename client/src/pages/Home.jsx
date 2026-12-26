@@ -17,11 +17,7 @@ import { scrollToY } from "../components/marketing/scroll";
 import { shortLinkUrl } from "../config/urls";
 import Reveal, { Marquee } from "../components/landing/Reveal";
 import { EASE, STAGGER } from "../components/landing/motion";
-import {
-  DevDemo,
-  QrPrintDemo,
-  RepointDemo,
-} from "../components/landing/Demos";
+import { DevDemo } from "../components/landing/Demos";
 import GapSection from "../components/landing/GapSection";
 import AnalyticsDemo from "../components/landing/AnalyticsDemo";
 import TraceDemo from "../components/landing/TraceDemo";
@@ -193,7 +189,8 @@ const Home = () => {
 
   /* Anchor links from the nav and the footer. */
   useEffect(() => {
-    const id = location.hash.slice(1);
+    const hash = location.hash.slice(1);
+    const id = hash === "print" || hash === "repoint" ? "gap" : hash;
     if (!id) return;
     const el = document.getElementById(id);
     if (!el) return;
@@ -457,38 +454,9 @@ const Home = () => {
           <SectionHead
             id="data-title"
             title="See where clicks come from."
-            lead="Explore clicks and unique visitors by country, city, device, browser and operating system. Filter by link and date range."
+            lead="See clicks by country, device and browser. When you change a link's destination, you keep its full click history."
           />
           <AnalyticsDemo />
-        </div>
-      </section>
-
-      {/* ── Repoint ──────────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair l-section--mist" id="repoint" aria-labelledby="repoint-title">
-        <div className="l-wrap">
-          <SectionHead
-            id="repoint-title"
-            title="The code is the part worth keeping."
-            lead="Move the slider to see how one short link can point to a different page each season. The code and click history stay with you."
-            wide
-          />
-          <div className="l-preview">
-            <RepointDemo />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Print / QR ───────────────────────────────────────────────── */}
-      <section className="l-section l-section--hair" id="print" aria-labelledby="print-title">
-        <div className="l-wrap">
-          <SectionHead
-            id="print-title"
-            title="One QR code, even when the page changes."
-            lead="Download a QR code for any link in your dashboard. Print it on a table card or share it on screen and update the destination anytime."
-          />
-          <div className="l-preview">
-            <QrPrintDemo />
-          </div>
         </div>
       </section>
 
