@@ -1,188 +1,224 @@
-/* ==========================================================================
-   short.link — footer
-   Rendered only inside the marketing shell (MarketingLayout), so these are the
-   single source of the footer's look; the older app-shell overrides that used
-   to live in marketing.css are folded in here.
-   ========================================================================== */
-
+/* Marketing footer */
 .g-foot {
-  background: #ffffff;
-  border-top: 1px solid var(--line-2);
   margin-top: auto;
+  border-top: 1px solid var(--line);
+  background: var(--m-mist-2);
+  color: var(--ink);
 }
 
-/* Two tracks: the brand takes the free space, the link columns keep a fixed
-   share. Bottom-aligned, so the wordmark sits on the links' last baseline and
-   the left column doesn't leave a dead quadrant underneath it. */
 .g-foot-main {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) auto;
-  align-items: end;
-  gap: clamp(40px, 6vw, 96px);
-  padding: clamp(48px, 6vw, 72px) 0 clamp(32px, 4vw, 44px);
-}
-
-.g-foot-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 340px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 5%;
+  padding-block: clamp(48px, 5vw, 72px) clamp(36px, 4vw, 56px);
 }
 
 .g-foot-wordmark {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   gap: 10px;
-  color: var(--ink);
-  font-size: clamp(24px, 2.4vw, 30px);
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.035em;
-  line-height: 1;
-  text-decoration: none;
+  line-height: 1.15;
 }
 
 .g-foot-logo {
-  display: block;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
 }
 
-/* Mono caps. The two clauses are separate spans on purpose: the break sits
-   between them at every width instead of wrapping inside one of them. */
-.g-foot-tag {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.7;
-  text-transform: uppercase;
-  color: var(--ink-4);
+.g-foot-brand p {
+  max-width: 31ch;
+  margin: 14px 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
-.g-foot-tag span {
-  display: block;
+/* The perforated paper and the cancellation mark scale together. */
+.g-foot-post {
+  position: relative;
+  width: 226px;
+  max-width: 100%;
+  aspect-ratio: 226 / 96;
+  margin-top: 22px;
+  color: var(--ink-3);
+  filter: drop-shadow(0 3px 3px rgb(12 39 51 / 14%));
+}
+
+.g-foot-stamp {
+  position: absolute;
+  top: 4%;
+  left: 2%;
+  width: 53%;
+  padding: 3.6%;
+  background: #fffef6;
+  transform: rotate(-7deg);
+  mask:
+    radial-gradient(circle at top, transparent 2px, black 2.5px) 0 0 / 6.667% 100%,
+    radial-gradient(circle at bottom, transparent 2px, black 2.5px) 0 0 / 6.667% 100%,
+    radial-gradient(circle at left, transparent 2px, black 2.5px) 0 0 / 100% 9.091%,
+    radial-gradient(circle at right, transparent 2px, black 2.5px) 0 0 / 100% 9.091%;
+  mask-composite: intersect;
+}
+
+.g-foot-post > svg {
+  position: absolute;
+  top: 26%;
+  right: 1%;
+  width: 61%;
+  transform: rotate(7deg);
+  opacity: 0.82;
 }
 
 .g-foot-cols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(112px, 1fr));
-  width: clamp(360px, 46%, 560px);
-  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 64px);
 }
 
-.g-foot-col {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.g-foot-col-head {
-  margin: 0 0 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.g-foot-link {
-  align-self: flex-start;
-  padding: 4px 0;
-  border-bottom: 1px solid transparent;
-  color: var(--ink-3);
-  font-size: var(--text-base);
-  font-weight: 400;
+.g-foot-col h2 {
+  margin: 4px 0 14px;
+  font-size: var(--text-md);
+  font-weight: 600;
   letter-spacing: -0.01em;
-  text-decoration: none;
-  transition: color 0.12s ease, border-color 0.12s ease;
 }
 
-.g-foot-link:hover {
-  color: var(--ink);
-  border-bottom-color: var(--line-strong);
+.g-foot-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.g-foot-col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink-3);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.g-foot-col a:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .g-foot-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: 20px 0 clamp(28px, 3vw, 40px);
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-4);
+  gap: clamp(20px, 3vw, 40px);
+  border-top: 1px solid var(--line-2);
+  padding-block: 20px;
+  color: var(--ink-3);
+  font-size: var(--text-base);
 }
 
-.g-foot-copy {
-  margin: 0;
+.g-foot-bar p {
+  margin: 0 auto 0 0;
 }
 
-/* A real control, not meta text: bordered, same height as the bar's type, and
-   the arrow is secondary to the words. */
-.g-foot-top {
+.g-foot-bar button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
   gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: #ffffff;
-  color: var(--ink-3);
-  font: inherit;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--ink-2);
   cursor: pointer;
-  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
 }
 
-.g-foot-top:hover {
-  background: var(--surface-3);
-  border-color: var(--line-strong);
-  color: var(--ink);
+.g-foot-bar button:hover {
+  color: var(--accent-ink);
 }
 
-.g-foot-top:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+.g-foot-top svg {
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  transition: color 160ms, background-color 160ms;
 }
 
-/* ── Responsive ────────────────────────────────────────────────────────── */
+.g-foot-top:is(:hover, :focus-visible) svg {
+  color: var(--bg);
+  background: var(--accent-ink);
+}
 
-@media (max-width: 860px) {
+@media (max-width: 959px) {
   .g-foot-main {
-    grid-template-columns: 1fr;
-    gap: 36px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
-
   .g-foot-brand {
-    max-width: none;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: start;
+    column-gap: 20px;
   }
-
-  /* Stacked: the columns own the full width instead of the desktop share. */
-  .g-foot-cols {
-    width: 100%;
+  .g-foot-post {
+    grid-area: 1 / 2 / 3;
+    margin: 0;
+  }
+  .g-foot-col h2 {
+    margin-bottom: 8px;
+  }
+  .g-foot-col a {
+    min-height: 44px;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 639px) {
+  .g-foot-main {
+    padding-block: 40px 24px;
+  }
+  .g-foot-brand {
+    grid-template-columns: 1fr 40%;
+    gap: 12px;
+  }
+  .g-foot-wordmark {
+    font-size: 24px;
+    gap: 8px;
+  }
+  .g-foot-logo {
+    width: 30px;
+    height: 30px;
+  }
+  .g-foot-brand p {
+    margin: 0;
+    font-size: var(--text-base);
+  }
   .g-foot-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 24px;
+    gap: 20px 16px;
   }
-
+  .g-foot-col:last-child {
+    grid-column: 1 / -1;
+  }
+  .g-foot-col:last-child ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(14px, 5vw, 30px);
+  }
+  .g-foot-col:last-child ul:has(li:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
   .g-foot-bar {
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 12px;
+    padding-block: 14px 20px;
+  }
+  .g-foot-bar p {
+    max-width: 15ch;
+    font-size: var(--text-sm);
   }
 }

@@ -155,6 +155,11 @@ const Home = () => {
     if (!id) return;
     const el = document.getElementById(id);
     if (!el) return;
+    // Router links scroll without moving the keyboard's starting point for Tab.
+    if (el.matches("section")) {
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+    }
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
     scrollToY(top, { immediate: reduceMotion });
   }, [location.key, location.hash, reduceMotion]);
