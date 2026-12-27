@@ -6,20 +6,20 @@ import { useToast } from "../features/toast/useToast.jsx";
 import "../styles/pages/mcp-guide.css";
 
 const endpoint = shortLinkUrl("mcp");
+const agentPrompt = `Help me connect short.link over Streamable HTTP at ${endpoint}. Configure the Authorization header as Bearer followed by the value of SHORTLINK_KEY. Show me where to store this key privately. Never ask me to paste it in chat. Verify the connection by listing up to five active links with list_links. Ask before making changes.`;
+
 const clients = [
   {
     name: "Claude Code",
     help: "Merge this into .mcp.json in your project root. Restart Claude Code and check /mcp.",
-    config: JSON.stringify({
-      mcpServers: {
-        shortlink: {
-          type: "http",
-          url: endpoint,
-          headers: { Authorization: "Bearer ${SHORTLINK_KEY}" },
-        },
-      },
-    }, null, 2),
-    docs: "https://code.claude.com/docs/en/mcp",
+    config: `{
+  "mcpServers": {
+    "shortlink": {
+      "type": "http", "url": "${endpoint}",
+      "headers": { "Authorization": "Bearer \${SHORTLINK_KEY}" }
+    }
+  }
+}`,
   },
   {
     name: "Codex",
@@ -41,13 +41,33 @@ bearer_token_env_var = "SHORTLINK_KEY"`,
 }`,
     docs: "https://developers.openai.com/api/docs/guides/tools-connectors-mcp",
   },
+  {
+    name: "curl",
+    help: "Run in a Bash shell to list the MCP tools without changing your links.",
+    config: `curl -sS "${endpoint}" \\
+  -H "Authorization: Bearer $SHORTLINK_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Accept: application/json, text/event-stream" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'`,
+  },
+  {
+    name: "Agent prompt",
+    help: "Paste this into an assistant that can configure MCP servers.",
+    config: agentPrompt,
+  },
 ];
 
 function ClientSetup() {
   const [client, setClient] = useState(clients[0]);
   return (
-    <details className="mcp-config">
-      <summary>Setup by client <LuChevronDown /></summary>
+    <section className="panel mcp-setup">
+      <div className="mcp-heading">
+        <div>
+          <h2>Connect your agent</h2>
+          <p>Copy a setup prompt or choose your client below.</p>
+        </div>
+        <Copy value={agentPrompt} label="Copy for your agent" primary>Copy for your agent</Copy>
+      </div>
       <div className="mcp-clients" role="group" aria-label="MCP client">
         {clients.map((item) => (
           <button key={item.name} type="button" aria-pressed={client === item}
@@ -56,13 +76,27 @@ function ClientSetup() {
           </button>
         ))}
       </div>
-      <p>Set <code>SHORTLINK_KEY</code> to your short.link API key in the environment running your client. {client.help}</p>
-      <div className="mcp-snippet">
-        <pre>{client.config}</pre>
-        <Copy value={client.config} label={`Copy ${client.name} configuration`} />
+      <div className="mcp-code">
+        <div className="mcp-heading">
+          <p>{client.help}</p>
+          <Copy value={client.config} label={`Copy ${client.name} example`}>Copy</Copy>
+        </div>
+        <pre>{client.config.split(/(SHORTLINK_KEY)/).map((part, i) =>
+          part === "SHORTLINK_KEY" ? <mark key={i}>{part}</mark> : part
+        )}</pre>
       </div>
-      <a href={client.docs} target="_blank" rel="noreferrer">{client.name} documentation &#8599;</a>
-    </details>
+      <div className="mcp-heading mcp-help">
+        <p>Store your <Link to="/settings#developer">API key</Link> privately as <code>SHORTLINK_KEY</code>. Choose Read for reports and Write to create or edit links.</p>
+        {client.docs && <a href={client.docs} target="_blank" rel="noreferrer">{client.name} docs <LuArrowUpRight /></a>}
+      </div>
+      <h3>Other clients &middot; Streamable HTTP</h3>
+      <dl>
+        <dt>Server URL</dt>
+        <dd><code>{endpoint}</code><Copy value={endpoint} label="Copy server URL" /></dd>
+        <dt>Authorization</dt>
+        <dd><code>Bearer YOUR_API_KEY</code><Copy value="Bearer YOUR_API_KEY" label="Copy authorization template" /></dd>
+      </dl>
+    </section>
   );
 }
 
@@ -90,7 +124,7 @@ const tools = [
   },
 ];
 
-function Copy({ value, label }) {
+function Copy({ value, label, children, primary }) {
   const toast = useToast();
   async function copy() {
     try {
@@ -100,7 +134,7 @@ function Copy({ value, label }) {
       toast.warning("Copy failed", "Select the text and copy it manually.");
     }
   }
-  return <button type="button" className="mcp-copy" title={label} aria-label={label} onClick={copy}><LuCopy /></button>;
+  return <button type="button" className={primary ? "ui-btn mcp-primary" : "mcp-copy"} title={label} aria-label={label} onClick={copy}><LuCopy />{children}</button>;
 }
 
 export default function McpGuide() {
@@ -111,33 +145,15 @@ export default function McpGuide() {
           <h1 className="page-title">MCP Guide</h1>
           <p className="page-desc">Connect an AI assistant to short.link with the Model Context Protocol (MCP).</p>
         </div>
-        <Link to="/settings#developer" className="ui-btn ui-btn--sm">
+        <Link to="/settings#developer" className="ui-btn ui-btn--secondary ui-btn--sm">
           <LuKeyRound /> Manage API keys <LuArrowUpRight />
         </Link>
       </header>
       <div className="mcp-grid">
-        <section className="panel">
-          <h2>Connect your assistant</h2>
-          <ol>
-            <li>
-              <h3>Create an API key</h3>
-              <p>In <Link to="/settings#developer">API keys</Link>, choose Read for reports. Add Write to create or edit links. Copy the key when it appears. It’s shown only once.</p>
-            </li>
-            <li>
-              <h3>Add a remote MCP server</h3>
-              <p>Choose Streamable HTTP in your client and enter this server URL.</p>
-              <div className="mcp-snippet"><code>{endpoint}</code><Copy value={endpoint} label="Copy server URL" /></div>
-              <p>For manual setup, set the Authorization header to <code>Bearer YOUR_API_KEY</code>. Replace the placeholder in your client’s private settings only.</p>
-              <ClientSetup />
-            </li>
-            <li>
-              <h3>Test the connection</h3>
-              <p>Connect to short.link. With Read access, ask “Show my active short links.” Review the tool request before approving it.</p>
-            </li>
-          </ol>
-        </section>
+        <ClientSetup />
         <section className="panel">
           <h2>Available tools <span>{tools.length}</span></h2>
+          <div className="mcp-tools">
           {tools.map(({ name, icon: Icon, scope, summary, prompt, note }) => (
             <details key={name} className="mcp-tool">
               <summary>
@@ -151,6 +167,7 @@ export default function McpGuide() {
               {note && <p>{note}</p>}
             </details>
           ))}
+          </div>
         </section>
       </div>
     </div>
