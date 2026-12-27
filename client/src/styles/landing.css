@@ -575,26 +575,93 @@
   color: var(--ink-3);
 }
 
-/* Print samples sit in the margins on desktop and share a row on phones. */
+/* Print samples share a row below the form until both margins can fit them. */
 .l-samples {
-  --l-poster: var(--mint);
+  --sample-width: min(33vw, 152px);
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: min(11vw, 52px);
+  width: 100%;
+  margin-top: 38px;
   pointer-events: none;
-  position: absolute;
-  inset: clamp(126px, 11vw, 156px) var(--l-gutter) auto;
-  font-size: clamp(12px, 1.13vw, 16px);
   user-select: none;
 }
+.l-sample-coffee,
+.l-sample-ticket {
+  width: var(--sample-width);
+  filter: drop-shadow(0 4px 3px rgb(12 39 51 / 9%)) drop-shadow(0 18px 16px rgb(12 39 51 / 13%));
+}
+.l-sample-coffee {
+  height: auto;
+  transform: rotate(-10deg);
+}
+.l-sample-ticket {
+  position: relative;
+  container-type: inline-size;
+  pointer-events: auto;
+  transform: rotate(10deg);
+}
+.l-sample-ticket:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .l-sample-ticket {
+    transition: transform var(--dur-3) var(--l-ease);
+  }
+  .l-sample-ticket:is(:hover, :focus-visible) {
+    transform: translateY(-4px) rotate(6deg);
+  }
+}
+.l-sample-ticket img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.l-ticket-stub {
+  position: absolute;
+  inset: 72% 0 1%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7%;
+  color: #071f33;
+  text-align: left;
+  font: 750 9.6cqw/1.1 var(--font-display);
+  letter-spacing: -.04em;
+}
+.l-ticket-stub svg {
+  width: 33%;
+  height: auto;
+}
+.l-ticket-stub small {
+  display: block;
+  margin-top: .55em;
+  font: 600 5.8cqw/1 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+@media (min-width: 1024px) {
+  .l-samples {
+    --sample-width: min(14vw, 194px);
+    position: absolute;
+    inset: min(8.5vw, 116px) calc(var(--l-gutter) - 12px) auto;
+    justify-content: space-between;
+    width: auto;
+    margin-top: 0;
+  }
+  .l-hero-actions ~ .l-strip {
+    margin-top: 156px;
+  }
+}
+
+/* Receipt and poster in the interactive destination demo. */
 .l-slip,
 .l-flyer {
   width: 10.5em;
   height: 14.5em;
   font-family: var(--font-mono);
-  filter: drop-shadow(0 3px 3px rgb(12 39 51 / 8%)) drop-shadow(0 18px 18px rgb(12 39 51 / 12%));
-}
-.l-slip {
-  transform: rotate(-11deg);
 }
 .l-slip-paper {
   display: flex;
@@ -636,7 +703,6 @@
   flex-direction: column;
   justify-content: space-between;
   padding-top: 1em;
-  transform: translateY(-1.4em) rotate(10deg);
   text-align: left;
   background: var(--l-poster);
   color: var(--m-navy);
@@ -663,17 +729,6 @@
   background: var(--m-navy);
   color: var(--l-poster);
   font-size: .7em;
-}
-@media (max-width: 1023px) {
-  .l-samples {
-    position: static;
-    width: 24em;
-    font-size: clamp(9px, 2.65vw, 12px);
-    margin-top: 4.5em;
-  }
-  .l-flyer {
-    transform: rotate(10deg);
-  }
 }
 
 /* shortened-link form */
@@ -1065,7 +1120,6 @@
 }
 .l-scene .l-flyer {
   transform: rotate(-4deg);
-  filter: none;
   box-shadow: 1px 3px 6px #48291155;
 }
 .l-scene .l-slip {
@@ -1458,7 +1512,7 @@
   aspect-ratio: 3;
   overflow: hidden;
   border-radius: 20px;
-  background: #b3ddff;
+  background: #b2f3d4;
 }
 .l-flight > img,
 .l-flight > svg,
@@ -1553,10 +1607,10 @@
   position: absolute;
   inset: auto 0 0;
   padding: 18% 6% 5%;
-  color: white;
-  background: linear-gradient(transparent, rgb(5 27 31 / 65%));
-  font: italic 3.45cqw/1.1 Georgia, serif;
-  letter-spacing: -0.03em;
+  color: #fff5d8;
+  background: linear-gradient(transparent, rgb(2 34 53 / 82%));
+  font: 800 3.45cqw/1.1 var(--font-display);
+  letter-spacing: -0.045em;
 }
 @media (prefers-reduced-motion: no-preference) {
   .l-flight[data-visible="true"] .l-flight-plane {
@@ -1678,7 +1732,8 @@
     display: block;
   }
   .l-flight-plane {
-    offset-distance: 62%;
+    offset-distance: 69%;
+    translate: 0 22px;
   }
   .l-flight-link {
     top: 15%;
@@ -2473,8 +2528,9 @@
 }
 .l-close-scene {
   /* The pin and the image share an anchor at the cabin roof. */
-  --cabin-x: 79%;
-  --cabin-y: 55%;
+  --roof-x: 76.6%;
+  --cabin-x: var(--roof-x);
+  --cabin-y: 57.5%;
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -2485,7 +2541,7 @@
   height: 100%;
   object-fit: cover;
   object-position: var(--cabin-x) var(--cabin-y);
-  mask-image: linear-gradient(90deg, #0009, #0006 49%, #0007 58%, #000 73%);
+  mask-image: linear-gradient(90deg, #0008, #0004 48%, #0005 57%, #000 71%);
 }
 .l-close-pin {
   position: absolute;
@@ -2558,7 +2614,7 @@
   .l-close-scene img {
     position: absolute;
     left: var(--cabin-x);
-    transform: translateX(-79%);
+    transform: translateX(calc(-1 * var(--roof-x)));
     max-width: none;
     width: auto;
     mask-image: linear-gradient(transparent, #000 35%);

@@ -10,7 +10,7 @@ function GuestIllustration() {
       role="img"
       aria-label="Example of short.link/x7k2 moving from a 24-hour guest link to a saved dashboard link with the same address."
     >
-      <img src="/examples/guest-link.webp" alt="" width="1536" height="1024" loading="lazy" />
+      <img src="/examples/guest-link.webp" alt="" width="1200" height="800" loading="lazy" />
       <Reveal as="div" className="l-guest-card">
         <span><LuUserRound />Guest link</span>
         <strong>short.link/x7k2</strong>

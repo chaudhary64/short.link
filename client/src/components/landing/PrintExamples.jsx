@@ -1,5 +1,6 @@
 import QRCode from "react-qr-code";
 import { LuCoffee } from "react-icons/lu";
+import { Link } from "react-router";
 
 export function TableCard({ link }) {
   return (
@@ -56,10 +57,27 @@ export function Poster() {
 }
 
 export default function PrintExamples() {
+  const demoPath = "/#gap";
+
   return (
-    <div className="l-samples" aria-hidden="true">
-      <Receipt />
-      <Poster />
+    <div className="l-samples">
+      <img
+        className="l-sample-coffee"
+        src="/examples/linden-coffee.webp"
+        width="480" height="720"
+        alt="Linden coffee bag printed with short.link/brew"
+      />
+      <Link className="l-sample-ticket" to={demoPath} aria-label="Try changing a printed link’s destination">
+        <img src="/examples/alpine-ticket.webp" width="480" height="792" alt="Alpine Sessions festival ticket" />
+        <span className="l-ticket-stub" aria-hidden="true">
+          <QRCode
+            value={`${window.location.origin}${demoPath}`}
+            fgColor="currentColor"
+            bgColor="transparent"
+          />
+          <span>Day pass<small>Admit one</small></span>
+        </span>
+      </Link>
     </div>
   );
 }

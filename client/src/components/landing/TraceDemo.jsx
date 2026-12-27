@@ -11,18 +11,18 @@ function FlightPath({ compact = false }) {
     <svg className={id} viewBox={compact ? "0 0 360 400" : "0 0 1200 400"} fill="none">
       <path
         id={id}
-        d={compact ? "M99 64 C90 229 330 27 293 198" : "M330 167 C460 17 638 63 792 190"}
+        d={compact ? "M99 64 C90 237 307 66 293 198" : "M330 167 C460 17 638 63 792 190"}
         stroke="#125772"
         strokeWidth="2.5"
         strokeDasharray="6 10"
         strokeLinecap="round"
       />
       <g className="l-flight-plane" style={{ offsetPath: `url(#${id})` }}>
-        <g transform={compact ? "scale(0.62)" : undefined}>
-          <path fill="#bf5512" d="M-28 0L58 -17L-8 40Z" />
-          <path fill="#ffdf77" d="M-65 -22L58 -17L-28 1Z" />
-          <path fill="#e48213" d="M-8 40L-11 7L58 -17Z" />
-          <path fill="#ffbd32" d="M-11 7L58 -17L-50 34Z" />
+        <g transform={compact ? "scale(0.56)" : undefined}>
+          <path fill="#a53817" d="M-28 0L58 -17L-8 40Z" />
+          <path fill="#ffbc62" d="M-65 -22L58 -17L-28 1Z" />
+          <path fill="#e5500a" d="M-8 40L-11 7L58 -17Z" />
+          <path fill="#ff8024" d="M-11 7L58 -17L-50 34Z" />
         </g>
       </g>
     </svg>
@@ -52,7 +52,7 @@ function RedirectIllustration() {
           <LuLockKeyhole />example.com
         </div>
         <div className="l-flight-photo">
-          <img src="/examples/trail.webp" width="900" height="506" loading="lazy" alt="" />
+          <img src="/examples/dolomites-guide.webp" width="900" height="506" loading="lazy" alt="" />
           <span>The Dolomites</span>
         </div>
       </div>
