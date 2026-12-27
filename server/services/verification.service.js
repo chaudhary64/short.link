@@ -38,7 +38,7 @@ export async function sendVerificationCode(email, user) {
   await storeOtp(email, otp, user.id);
   await sendEmail({
     to: email,
-    subject: "Your Short.link Verification Code",
+    subject: "Your short.link verification code",
     template: "verify-account",
     data: { name: user.name, otp },
   });

@@ -13,7 +13,7 @@ A minimal, fast short.link frontend built with React + Vite.
 | [Redux Toolkit](https://redux-toolkit.js.org)    | Client state (auth token, user info)   |
 | [Axios](https://axios-http.com)                  | HTTP client with auth interceptor      |
 | [Tailwind CSS v4](https://tailwindcss.com)       | Utility-first styling                  |
-| [Geist](https://fonts.google.com/specimen/Geist) | UI font (with Geist Mono, via Google Fonts) |
+| [Geist](https://fonts.google.com/specimen/Geist) | Self-hosted with Geist Mono and Inter Tight |
 
 ---
 
@@ -44,153 +44,18 @@ VITE_GOOGLE_CLIENT_ID=YOUR_GOOGLE_OAUTH_CLIENT_ID
 
 ## Project Structure
 
-```
-src/
-├── api/                       # Axios instance & endpoint modules
-│   ├── axios.js               # Configured instance with auth interceptor
-│   ├── auth.js                # Login, signup, update user endpoints
-│   ├── keys.js                # Create, list & revoke API keys
-│   ├── links.js               # Create, fetch & update links
-│   ├── analytics.js           # Click analytics endpoints
-│   └── refresh.js             # Silent token refresh
-│
-├── components/
-│   ├── analytics/             # Charts, world map, click timeline, skeleton
-│   │   ├── AnalyticsSkeleton.jsx, ClickTimeline.jsx, WorldMap.jsx
-│   │   ├── charts.jsx, CountryFlag.jsx, DeviceIcons.jsx, Favicon.jsx
-│   ├── app/                   # Authenticated frame
-│   │   ├── AppShell.jsx       # Sidebar + topbar shell for signed-in routes
-│   │   └── AccountMenu.jsx
-│   ├── dashboard/             # Link management pieces
-│   │   ├── LinkManagement.jsx # Table/list container + row actions
-│   │   ├── LinksTable.jsx, LinksMobileList.jsx, LinksFilterBar.jsx
-│   ├── layout/                # Nav.jsx, Footer.jsx
-│   ├── links/                 # CreateLinkSheet.jsx — new-link drawer
-│   ├── settings/              # ApiKeysPanel.jsx — developer keys
-│   ├── shared/                # Route-level wrappers
-│   │   ├── Layout.jsx         # Nav + <Outlet> + Footer; runs token refresh
-│   │   ├── MarketingLayout.jsx, AuthLayout.jsx
-│   │   ├── ProtectedRoute.jsx, GuestRoute.jsx
-│   │   └── ScrollToTop.jsx, KeyboardShortcuts.jsx
-│   └── ui/                    # Reusable design system components
-│       ├── Button.jsx, Card.jsx, Chip.jsx, StatCard.jsx
-│       ├── Sheet.jsx, ModalSheet.jsx, DeleteLinkModal.jsx, QRCodeModal.jsx
-│       ├── Menu.jsx, SearchableSelect.jsx, SegmentedToggle.jsx, StatusSwitch.jsx
-│       ├── Collapse.jsx, InfoTooltip.jsx, Avatar.jsx, Logo.jsx, PageHeader.jsx
-│       └── Toast.jsx, Loading.jsx, PasswordStrength.jsx, AliasAvailabilityHint.jsx
-│
-├── config/                    # Shared client configuration
-│
-├── features/                  # Domain slices (Redux + hooks)
-│   ├── auth/                  # authSlice.js + useAuthActions.js
-│   ├── user/                  # userSlice.js + useUserActions.js
-│   ├── theme/                 # theme.js (read/resolve/apply) + ThemeProvider.jsx
-│   │                          # (app-only switch) + useRouteTheme.js
-│   └── toast/                 # ToastProvider + useToast() hook
-│
-├── pages/
-│   ├── Home.jsx               # Marketing landing page with the shortener form
-│   ├── Dashboard.jsx          # Overview: stats + recent links
-│   ├── Links.jsx              # Full link management
-│   ├── Analytics.jsx          # Click analytics per link
-│   ├── Settings.jsx           # Profile, security & sessions
-│   ├── Login.jsx / Signup.jsx / ForgotPassword.jsx / Verify.jsx
-│   └── NotFound.jsx, ErrorPage.jsx
-│
-├── router/                    # router.jsx (all routes) + lazyPages.js
-├── store/                     # store.js — Redux store (auth + user reducers)
-├── hooks/                     # useCountUp, useScrollSpy, useDragToDismiss,
-│                              # useAnalyticsFilters, useAliasAvailability, useStickyFallback
-├── utils/                     # format, exportCsv, countryCodes, dashboardUtils,
-│                              # keyboard, motion, timeline
-│
-├── styles/
-│   ├── tokens.css             # Design tokens: colour, type, space, radius, motion
-│   ├── base.css               # Box-sizing, scrollbars, small text utilities
-│   ├── layout/                # app-shell, page-frame, footer
-│   ├── primitives/            # Shared .g-* / .ui-* kit: buttons, forms, tables…
-│   ├── pages/                 # Page-specific rules only
-│   ├── responsive.css         # All @media breakpoints
-│   ├── motion.css             # prefers-reduced-motion opt-outs
-│   ├── auth.css               # Login / signup / verify pages
-│   ├── errors.css             # Error surface — static, ships in the entry bundle
-│   └── marketing.css          # Landing page + 404 (lazy, own chunk)
-│
-├── index.css                  # Single stylesheet entry: the ordered @import list
-└── main.jsx                   # Entry point: providers, router, theme, toasts
-```
-
----
+- `src/pages/` contains the marketing, account and workspace pages.
+- `src/router/` defines public and protected routes.
+- `src/components/` groups the landing page, app shell, analytics and shared UI components.
+- `src/hooks/` provides useAliasAvailability, useAnalyticsFilters and useDragToDismiss.
+- `src/features/`, `src/store/` and `src/api/` handle state and requests.
+- `src/styles/` contains design tokens, layout rules and page styles.
 
 ## Design System
 
-The UI is driven by CSS custom properties in `src/styles/tokens.css` — one file defines colour, type, space, radius, elevation and motion for both themes. Components reference tokens (`var(--r-lg)`, `var(--ink-3)`) instead of hard-coded values.
+Use the navy and teal palette in `src/styles/tokens.css`. Inter Tight is used for display text, Geist for body text and Geist Mono for code. The shared logo lives in `src/components/ui/Logo.jsx`.
 
-- **Two themes, one token set** — light is the default; `[data-theme="dark"]` redefines the same variables. The attribute on `<html>` is owned by the route, not by a component tree: the pre-paint script in `index.html` sets it before React runs, `features/theme/useRouteTheme.js` keeps it in step on every navigation (`Layout`), and only the app wraps itself in `ThemeProvider` — the one place that offers the switch. Public routes (landing, 404, auth, error surface) never mount a provider and are always light. Preference (`light` / `dark` / `system`) persists in `localStorage` under `shortlink-theme`.
-- **Rounded surfaces** — the radius scale runs `--r-xs` 3px → `--r-sm` 5px → `--r-md` 7px → `--r-lg` 10px → `--r-xl` 14px → `--r-full` 999px. Panels and feature cards use `--r-lg`, controls use `--r-sm`, chips and toggles use `--r-full`.
-- **Warm paper palette** — `--bg` `#f6f5f1`, white surfaces, ink `#191810`, hairline `--line` / `--line-2`. A single accent red (`--accent` `#d63a25`; `#f2705a` in dark) carries emphasis, while `--success`, `--warning`, `--danger` and `--info` are reserved for status.
-- **Type** — Geist, with Geist Mono for numerals and code-ish labels. The scale spans `--text-2xs` 10.5px to `--text-3xl` 32px, with tracked uppercase labels via `--tracking-label`.
-- **Space** — a 4px rhythm, `--space-1` through `--space-20`.
-- **Motion** — `--dur-1`…`--dur-4` and `--ease-out` / `--ease-in-out`. `MotionConfig reducedMotion="user"` plus the `prefers-reduced-motion` block in `index.css` disable animation for users who ask for it.
-- **Elevation** — `--shadow-xs`…`--shadow-overlay`; panels rely on hairlines first, shadows second.
-
-`src/index.css` is the only stylesheet `main.jsx` imports; it pulls every other
-file in one explicit order, documented in `src/styles/README.md`. Two files are
-deliberately outside that order and imported from JavaScript instead:
-`styles/marketing.css` is reachable only from lazy route components so it never
-ships with the dashboard (~25 kB), and `styles/errors.css` is static so the
-error page renders with no extra request even when something else failed to
-load.
-
-### UI Components (`src/components/ui/`)
-
-#### `Button`
-
-```jsx
-<Button variant="primary" size="large" tooltip="Shorten this link">
-  Shorten
-</Button>
-```
-
-Props: `variant` (`primary` | `secondary` | `ghost` | `destructive`), `size` (`small` | `medium` | `large`), `disabled`, `tooltip`, `as` (polymorphic).
-
-#### `Card`
-
-```jsx
-<Card title="Recent clicks" right={<Chip status="active">Live</Chip>}>
-  ...
-</Card>
-```
-
-Props: `title`, `icon`, `right`, `className`, `titleClassName`, `children`. Renders the `g-panel` head/body structure.
-
-#### `Chip`
-
-```jsx
-<Chip status="active">Active</Chip>
-```
-
-Props: `status` (`active` | `disabled` | `warning` | `error` | `default`), `dot`, `pulse`, `size` (`md` | `sm`). The `active` dot pulses unless `pulse` is false.
-
-#### `Sheet`
-
-```jsx
-<Sheet open={open} onClose={close} title="Create link" footer={<Button>Save</Button>}>
-  ...
-</Sheet>
-```
-
-Right-hand drawer rendered in a portal. Traps focus while open, closes on Escape or backdrop click, and restores focus on exit.
-
-#### `StatCard`
-
-```jsx
-<StatCard title="Clicks" value={1_204} delta={12.4} info="Total redirects" spark={<Sparkline />} />
-```
-
-Props: `title`, `value`, `description`, `delta`, `spark`, `sparkMax`, `info`, `titleClassName`.
-
----
+Shared controls in `src/components/ui/` include Button, Sheet, ModalSheet, Skeleton, Spinner, StatePanel and Toast. See each component for its supported props.
 
 ## Toast Notifications
 

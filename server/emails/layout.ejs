@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title %></title>
+</head>
+<body style="margin:0;background:#eef3f4;font-family:Arial,sans-serif;color:#0b3647">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all"><%= body %></div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#eef3f4">
+    <tr><td align="center" style="padding:36px 14px">
+      <!--[if mso]><table role="presentation" width="540"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff"
+             style="max-width:540px;border-radius:20px;border:1px solid #d3e2e5">
+        <tr><td style="padding:30px 7% 24px;border-bottom:1px solid #e1ebed">
+          <table role="presentation" cellspacing="0" cellpadding="0">
+            <tr>
+              <td><img src="<%= logoUrl %>" width="34" height="34" alt="" style="display:block"></td>
+              <td style="padding-left:9px;font:bold 23px Arial,sans-serif;letter-spacing:-1px;color:#0b3647">short&#8203;.link</td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:30px 7%;font:16px/25px Arial,sans-serif;color:#385564">
+          <h1 style="margin:0 0 22px;font:bold 28px/34px Arial,sans-serif;letter-spacing:-1px;color:#0b3647"><%= title %></h1>
+          <p style="margin:0 0 10px">Hi <%= name %>,</p>
+          <p style="margin:0 0 24px"><%= body %></p>
+          <% if (url) { %>
+            <table role="presentation" cellspacing="0" cellpadding="0">
+              <tr><td bgcolor="#0b3647" style="border-radius:12px;mso-padding-alt:14px 24px">
+                <a href="<%= url %>" style="display:inline-block;padding:14px 24px;font:bold 16px/20px Arial,sans-serif;color:#ffffff;text-decoration:none"><%= cta %> &nbsp; &#8594;</a>
+              </td></tr>
+            </table>
+            <p style="margin:20px 0 0;font-size:13px;line-height:20px">If the button doesn't work, copy this link into your browser.</p>
+            <a href="<%= url %>" style="color:#086d75;font-size:13px;line-height:20px;word-break:break-all;overflow-wrap:anywhere"><%= url %></a>
+          <% } else { %>
+            <div style="padding:18px 0;text-align:center;border:1px solid #b6e3dd;border-radius:12px;background:#e7f8f5;color:#0b3647;font:bold 32px/40px monospace;letter-spacing:5px"><%= code %></div>
+          <% } %>
+          <p style="margin:26px 0 0;padding-top:20px;border-top:1px solid #e1ebed;color:#506975;font-size:14px;line-height:21px"><%= note %></p>
+        </td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+      <p style="margin:20px 0 0;font:13px Arial,sans-serif;color:#506975">&copy; <%= currentYear %> short&#8203;.link</p>
+    </td></tr>
+  </table>
+</body>
+</html>

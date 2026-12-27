@@ -23,7 +23,7 @@ const forgotPasswordController = async (req, res) => {
 
     await sendEmail({
       to: user.email,
-      subject: "Reset Password",
+      subject: "Reset your short.link password",
       template: "reset-password",
       data: {
         name: user.name,

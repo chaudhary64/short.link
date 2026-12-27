@@ -6,15 +6,11 @@ const renderResetPasswordController = async (req, res) => {
 
     const userId = await redisClient.get(`reset_token:${token}`);
 
-    if (!userId) {
-      return res
-        .status(400)
-        .send(
-          "Invalid or expired token. Please request a new password reset link.",
-        );
-    }
-
-    res.render("forgot-password", { token });
+    res.set("Cache-Control", "no-store");
+    res.status(userId ? 200 : 400).render("forgot-password", {
+      token: userId ? token : null,
+      clientUrl: process.env.CLIENT_URL?.split(",")[0]?.trim().replace(/\/+$/, "") || "",
+    });
   } catch (err) {
     console.error("Redis Error:", err);
     res.status(500).send("Internal server error.");

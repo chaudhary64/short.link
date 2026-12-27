@@ -68,7 +68,7 @@ const googleController = async (req, res) => {
 
         sendEmail({
           to: user.email,
-          subject: "Welcome to Short.link!",
+          subject: "Welcome to short.link",
           template: "welcome",
           data: {
             name: user.name,

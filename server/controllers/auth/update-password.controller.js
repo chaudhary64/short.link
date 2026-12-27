@@ -15,6 +15,10 @@ const updatePasswordController = async (req, res) => {
     const userId = await redisClient.get(`reset_token:${token}`);
 
     if (!userId) {
+      // An open form may expire before submission. Show the same recovery page as GET.
+      if (req.is("application/x-www-form-urlencoded") && req.accepts("html")) {
+        return res.redirect(303, `/api/auth/reset-password/${encodeURIComponent(token)}`);
+      }
       return res.status(400).json({
         message: "Invalid or expired reset token. Please request a new one.",
       });
