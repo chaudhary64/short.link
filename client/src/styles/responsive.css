@@ -66,6 +66,7 @@
     transform: none;
   }
 
+  .topbar-logo,
   .topbar-burger {
     display: inline-flex;
   }

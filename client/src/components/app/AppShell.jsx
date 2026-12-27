@@ -124,6 +124,9 @@ const AppShell = () => {
 
         <div className="shell-body">
           <header className="topbar">
+            <Link to="/dashboard" className="topbar-logo side-brand-mark" aria-label="short.link overview">
+              <Logo />
+            </Link>
             <nav className="topbar-crumb" aria-label="Breadcrumb">
               <span>Workspace</span>
               <span aria-hidden>/</span>

@@ -274,6 +274,10 @@
   border-bottom: 1px solid var(--line);
 }
 
+.topbar-logo {
+  display: none;
+}
+
 .topbar-burger {
   display: none;
   align-items: center;
