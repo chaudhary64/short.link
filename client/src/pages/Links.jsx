@@ -1,9 +1,10 @@
+import { StatePanel, LoadError } from "../components/ui/StatePanel";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import LoadingLabel from "../components/ui/LoadingLabel.jsx";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LuDownload, LuPlus, LuRotateCw } from "react-icons/lu";
+import { LuDownload, LuPlus } from "react-icons/lu";
 import { createLink, getAllLinks } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
@@ -53,13 +54,13 @@ const LinksPage = () => {
   const accessToken = useAuthToken();
   const [params, setParams] = useSearchParams();
   const [createOpen, setCreateOpen] = useState(params.get("create") === "1");
+  const [statusFilter, setStatusFilter] = useState("all");
   const searchQuery = params.get("q") ?? "";
 
   const {
     data: linkInfo,
     isLoading,
     isError,
-    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -88,7 +89,7 @@ const LinksPage = () => {
       if (event.key.toLowerCase() !== "n" || event.metaKey || event.ctrlKey) {
         return;
       }
-      if (isTypingTarget(event.target)) return;
+      if (document.querySelector('[aria-modal="true"]') || isTypingTarget(event.target)) return;
       event.preventDefault();
       setCreateOpen(true);
     };
@@ -99,10 +100,12 @@ const LinksPage = () => {
   const { mutate: createNewLink, isPending: isCreatingLink } = useMutation({
     mutationFn: createLink,
     onSuccess: () => {
-      toast.success("Link created", "It is live and tracking clicks.");
+      toast.success("Link created", "It is active and tracking clicks.");
       queryClient.invalidateQueries({ queryKey: ["LINKS_INFO"] });
       queryClient.invalidateQueries({ queryKey: ["OVERVIEW"] });
       queryClient.invalidateQueries({ queryKey: ["OVERVIEW_TOP_LINKS"] });
+      setSearch("");
+      setStatusFilter("all");
       setCreateOpen(false);
     },
     onError: (err) => {
@@ -113,6 +116,7 @@ const LinksPage = () => {
     },
   });
 
+  const isEmpty = !isLoading && !isError && links.length === 0;
   const activeCount = links.filter((link) => link.status === "active").length;
   const pausedCount = links.length - activeCount;
 
@@ -127,59 +131,42 @@ const LinksPage = () => {
     <div className="page">
       <header className="page-head">
         <div>
-          <div className="page-eyebrow">Inventory</div>
           <h1 className="page-title">Links</h1>
           <p className="page-desc">
-            {isLoading ? (
+            {isEmpty ? "Manage destinations and download QR codes." : isError ? "Link counts unavailable" : isLoading ? (
               <LoadingLabel size={12}>Loading your links…</LoadingLabel>
             ) : (
               `${links.length} ${
                 links.length === 1 ? "link" : "links"
-              } · ${activeCount} live · ${pausedCount} paused`
+              } · ${activeCount} active · ${pausedCount} paused`
             )}
           </p>
         </div>
-        <div className="page-actions">
-          <button
-            type="button"
-            className="ui-btn ui-btn--secondary ui-btn--sm"
-            onClick={() => exportLinksCsv(links)}
-            disabled={!links.length}
-          >
-            <LuDownload className="w-3.5 h-3.5" aria-hidden />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn--sm"
-            onClick={() => setCreateOpen(true)}
-          >
-            <LuPlus className="w-3.5 h-3.5" aria-hidden />
-            New link
-          </button>
-        </div>
-      </header>
-
-      {isError && (
-        <div className="empty" role="alert">
-          <div className="empty-glyph">!</div>
-          <h2 className="empty-title">Could not load your links</h2>
-          <p className="empty-sub">
-            {error?.response?.data?.message ||
-              "The request failed before it reached your workspace."}
-          </p>
-          <div className="empty-actions">
+        {!isEmpty && (
+          <div className="page-actions">
             <button
               type="button"
               className="ui-btn ui-btn--secondary ui-btn--sm"
-              onClick={() => refetch()}
-              disabled={isFetching}
+              onClick={() => exportLinksCsv(links)}
+              disabled={!links.length}
             >
-              <LuRotateCw className="w-3 h-3" aria-hidden />
-              {isFetching ? "Retrying…" : "Try again"}
+              <LuDownload className="w-3.5 h-3.5" aria-hidden />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="ui-btn ui-btn--sm"
+              onClick={() => setCreateOpen(true)}
+            >
+              <LuPlus className="w-3.5 h-3.5" aria-hidden />
+              New link
             </button>
           </div>
-        </div>
+        )}
+      </header>
+
+      {isError && (
+        <LoadError title="Could not load your links" onRetry={refetch} busy={isFetching} />
       )}
 
       {!isError && isLoading && (
@@ -207,25 +194,16 @@ const LinksPage = () => {
         </div>
       )}
 
-      {!isError && !isLoading && links.length === 0 && (
-        <div className="empty">
-          <div className="empty-glyph">+</div>
-          <h2 className="empty-title">No links yet</h2>
-          <p className="empty-sub">
-            A short link is a permanent address you can pause, retarget and
-            measure. Nothing appears here until you create one.
-          </p>
-          <div className="empty-actions">
-            <button
-              type="button"
-              className="ui-btn ui-btn--sm"
-              onClick={() => setCreateOpen(true)}
-            >
-              <LuPlus className="w-3.5 h-3.5" aria-hidden />
-              Create a link
+      {isEmpty && (
+        <StatePanel
+          title="No links yet"
+          body="Create a short link, then download its QR code. You can change the destination later without reprinting it."
+          action={
+            <button type="button" className="ui-btn" onClick={() => setCreateOpen(true)}>
+              <LuPlus size={16} aria-hidden /> Create a link
             </button>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {!isError && !isLoading && links.length > 0 && (
@@ -233,6 +211,8 @@ const LinksPage = () => {
           links={links}
           searchQuery={searchQuery}
           onSearchChange={setSearch}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
         />
       )}
 

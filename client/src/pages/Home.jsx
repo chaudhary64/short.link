@@ -15,7 +15,7 @@ import { useToast } from "../features/toast/useToast.jsx";
 import useLenis from "../components/marketing/useLenis";
 import { scrollToY } from "../components/marketing/scroll";
 import { SHORTLINK_HOST, shortLinkUrl } from "../config/urls";
-import Reveal, { Marquee } from "../components/landing/Reveal";
+import Reveal from "../components/landing/Reveal";
 import { STAGGER } from "../components/landing/motion";
 import DeveloperSection from "../components/landing/DeveloperSection";
 import GapSection from "../components/landing/GapSection";
@@ -51,7 +51,7 @@ const normalizeUrl = (value) => {
 const readLiveGuestLink = () => {
   try {
     const link = JSON.parse(localStorage.getItem(GUEST_LINK_KEY));
-    return typeof link?.short_code === "string" && link.short_code && link.expires_at > Date.now() ? link : null;
+    return typeof link?.short_code === "string" && link.short_code && link.knownStart === true && link.expires_at > Date.now() ? link : null;
   } catch {
     return null;
   }
@@ -87,10 +87,15 @@ const Home = () => {
   useLenis();
   const [guestLink, setGuestLink] = useState(readLiveGuestLink);
   const urlRef = useRef(null);
+  const expiryLabel = guestLink?.knownStart
+    ? `Expires around ${new Date(guestLink.expires_at).toLocaleString(undefined, {
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+      })}`
+    : "Expires 24 hours after creation";
   const copyTimer = useRef(null);
 
   useEffect(() => {
-    if (!guestLink) return;
+    if (!guestLink?.expires_at) return;
     const timeout = setTimeout(() => {
       setGuestLink(null);
       setCreatedLink((link) => link?.short_code === guestLink.short_code ? null : link);
@@ -137,12 +142,22 @@ const Home = () => {
       if (link.guest) {
         // Returning the existing code doesn't restart the guest period.
         const stored = readLiveGuestLink();
+        const serverDeadline = res.data.expiresAt;
+        const fallback = res.data.alreadyExists
+          ? (stored?.short_code === link.short_code ? stored.expires_at : null)
+          : Date.now() + GUEST_LINK_TTL_MS;
+        const deadline = Number.isFinite(serverDeadline) ? serverDeadline : fallback;
+        if (deadline !== null && deadline <= Date.now()) {
+          setCreatedLink(null);
+          setGuestLink(null);
+          setFormError("This guest link has expired. Shorten the URL again.");
+          return;
+        }
         const next = {
           short_code: link.short_code,
-          fingerprint: res.data?.fingerprint,
-          expires_at: stored?.short_code === link.short_code
-            ? stored.expires_at
-            : Date.now() + GUEST_LINK_TTL_MS,
+          fingerprint: res.data.fingerprint,
+          knownStart: deadline !== null,
+          expires_at: deadline,
         };
         try {
           localStorage.setItem(GUEST_LINK_KEY, JSON.stringify(next));
@@ -211,23 +226,18 @@ const Home = () => {
       <section className="l-hero" id="shorten">
         <div className="l-hero-grid" aria-hidden="true" />
         <div className="l-wrap l-hero-center">
-          <Reveal
-            as="h1"
-            mount
-            id="hero-title"
-            className="l-h1"
-            highlight="outlives"
-            text="A short link that outlives what it’s printed on."
-          />
+          <h1 id="hero-title" className="l-h1">
+            A short link that <em>outlives</em> what it’s printed on.
+          </h1>
 
-          <Reveal as="p" mount delay={STAGGER * 1000} className="l-lead">
+          <p className="l-lead">
             {isAuthenticated
               ? "Create, manage and track your links from your dashboard."
               : "Change the destination after you’ve printed, posted or shared your link. The short URL and QR code stay the same."}
-          </Reveal>
+          </p>
 
           {!isAuthenticated ? (
-            <Reveal as="div" mount delay={STAGGER * 2000} className="l-shorten">
+            <div className="l-shorten">
               <form onSubmit={handleSubmit} aria-busy={mutation.isPending}>
                 <label className="sr-only" htmlFor="land-url">
                   Long URL to shorten
@@ -279,12 +289,13 @@ const Home = () => {
                         <button type="button" className="l-text-btn" onClick={() => handleCopy(guestLink.short_code)}>
                           {copied ? "Copied!" : "Copy your guest link"}
                         </button>
-                        <Link to="/signup">Sign up to keep it and add more</Link>
+                        <span>{expiryLabel}</span>
+                        <Link to="/signup">Sign up in this browser to keep it</Link>
                       </>
                     ) : !createdLink ? (
                       <>
-                        <span><LuCheck size={15} aria-hidden />No account needed</span>
-                        <Link to="/#steps"><LuClock3 size={14} aria-hidden />Guest links last 24 hours</Link>
+                        <span><LuClock3 size={14} aria-hidden />Guest links last 24 hours.</span>
+                        <Link to="/signup">Create a free account to keep yours.</Link>
                       </>
                     ) : null}
                   </div>
@@ -295,7 +306,7 @@ const Home = () => {
                 <Reveal as="div" mount className="l-result" role="status">
                   <div className="l-result-head">
                     <span className="l-result-title">{alreadyHadLink ? "Existing guest link" : "Link ready"}</span>
-                    {createdLinkIsGuest && !alreadyHadLink ? <span className="l-tag l-tag--warn">Expires in 24 hours</span> : null}
+                    {createdLinkIsGuest ? <span className="l-tag l-tag--warn">{expiryLabel}</span> : null}
                   </div>
                   {alreadyHadLink && (
                     <p className="l-small">Your link still points to {createdLink.original_url}</p>
@@ -305,16 +316,17 @@ const Home = () => {
                     <button
                       type="button"
                       onClick={() => handleCopy(createdLink.short_code)}
-                      className="l-icon-btn"
+                      className="l-icon-btn l-copy-btn"
                       aria-label={copied ? "Copied" : "Copy short link"}
                     >
                       {copied ? <LuCheck size={15} /> : <LuCopy size={15} />}
+                      {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
                   <div className="l-result-foot">
                     {createdLinkIsGuest ? (
                       <Link to="/signup" className="l-text-link">
-                        {alreadyHadLink ? "Create an account for more links" : "Create a free account to keep it"}
+                        Sign up in this browser to keep it
                         <LuArrowRight size={13} aria-hidden />
                       </Link>
                     ) : null}
@@ -335,7 +347,7 @@ const Home = () => {
                   </div>
                 </Reveal>
               ) : null}
-            </Reveal>
+            </div>
           ) : (
             <Reveal as="div" mount delay={STAGGER * 2000} className="l-hero-actions">
               <Link to="/dashboard" className="l-btn">
@@ -349,7 +361,14 @@ const Home = () => {
           )}
 
           <PrintExamples />
-          <Marquee items={USE_CASES} label="Where short links are used" />
+          <div className="l-strip" role="group" aria-label="Where short links are used" tabIndex={0}>
+            {USE_CASES.map(([Icon, item]) => (
+              <span className="l-strip-item" key={item}>
+                <Icon size={19} strokeWidth={1.7} aria-hidden />
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 

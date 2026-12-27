@@ -7,14 +7,20 @@ const NotFound = () => {
 
   return (
     <div className="err-wrap">
+      <div className="err-postcard" aria-hidden="true">
+        <img
+          src="/examples/alpine-stamp.webp"
+          alt=""
+          width="420"
+          height="280"
+        />
+        <span>404</span>
+      </div>
       <p className="m-eyebrow">Error 404</p>
-      <p className="err-code" aria-hidden>
-        4<span>0</span>4
-      </p>
-      <h1 className="err-title">This page doesn&apos;t exist.</h1>
+      <h1 className="err-title">Page not found</h1>
       <p className="err-body">
-        The address may be mistyped, or the page was moved. Nothing is broken —
-        your links and analytics are untouched.
+        Check the spelling of the address. If you followed a shared link, ask
+        the sender for a new one.
       </p>
       <div className="err-actions">
         <Link to="/" className="m-btn">

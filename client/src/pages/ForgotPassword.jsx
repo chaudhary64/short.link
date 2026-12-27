@@ -1,6 +1,6 @@
 import Spinner from "../components/ui/Spinner.jsx";
 import { Link } from "react-router";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useMutation } from "@tanstack/react-query";
 import { LuCheck } from "react-icons/lu";
 import Button from "../components/ui/Button";
@@ -9,6 +9,7 @@ import { useToast } from "../features/toast/useToast.jsx";
 import { useState } from "react";
 
 const ForgotPassword = () => {
+  const reduceMotion = useReducedMotion();
   const toast = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
@@ -40,7 +41,7 @@ const ForgotPassword = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}

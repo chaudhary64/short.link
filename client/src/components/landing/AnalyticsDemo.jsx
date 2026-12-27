@@ -44,7 +44,7 @@ function ClickMap({ active, report }) {
     <div className="l-geo" aria-hidden="true">
       <img width="992" height="480" loading="lazy" src="/examples/world-dots.svg" alt="" />
       <svg viewBox="0 0 992 480" fill="#80f0d3">
-        {MARKERS.map(([x, y]) => <circle key={x} cx={x} cy={y} r="6" />)}
+        {MARKERS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" />)}
         {COUNTRIES.map(({ x, y, code }, i) => (
           <g key={code} fill={active === i ? "#ffc85a" : undefined}>
             <circle cx={x} cy={y} r={active === i ? 28 : 16} opacity=".25" />

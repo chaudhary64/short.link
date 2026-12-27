@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { createPortal } from "react-dom";
 import { LuX } from "react-icons/lu";
 
@@ -9,6 +9,8 @@ import { LuX } from "react-icons/lu";
 const Sheet = ({ open, onClose, title, description, footer, children }) => {
   const panelRef = useRef(null);
   const restoreRef = useRef(null);
+
+  const dismiss = useEffectEvent(onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -24,13 +26,13 @@ const Sheet = ({ open, onClose, title, description, footer, children }) => {
         ) ?? [],
       ).filter((el) => el.offsetParent !== null);
 
-    const first = focusable()[0];
+    const first = panel.querySelector("textarea, input:not([disabled])") ?? focusable()[0];
     (first ?? panel)?.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.stopPropagation();
-        onClose();
+        dismiss();
         return;
       }
       if (event.key !== "Tab") return;
@@ -55,7 +57,7 @@ const Sheet = ({ open, onClose, title, description, footer, children }) => {
         restoreRef.current.focus({ preventScroll: true });
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

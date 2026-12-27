@@ -20,9 +20,9 @@
 }
 
 .settings-nav .side-link {
-  width: 100%;
+  width: auto;
+  min-height: 38px;
   border: 0;
-  background: transparent;
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -39,24 +39,26 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
   border-top: 1px solid var(--line);
 }
 
-.settings-row:last-child {
-  border-bottom: 0;
+.panel-head + .settings-row {
+  border-top: 0;
 }
 
+.settings-detail {
+  min-width: 0;
+  flex: 1;
+}
 .settings-row-icon {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
   flex: none;
-  border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--ink-3);
 }
 
 .settings-row-title {
@@ -86,7 +88,7 @@
   gap: 6px;
   margin: 4px 0 0;
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   letter-spacing: 0.03em;
   color: var(--ink-4);
 }
@@ -120,12 +122,6 @@
   margin-top: var(--space-2);
 }
 
-.stack-sm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .inline-note {
   display: flex;
   align-items: flex-start;
@@ -147,6 +143,144 @@
   text-align: center;
 }
 
+.settings-nav .side-link[aria-current],
+.settings-nav .side-link[aria-current] .icon {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.settings-nav .side-link:last-child {
+  margin-top: 12px;
+  color: var(--danger);
+}
+.settings-nav .side-link:last-child[aria-current] {
+  background: var(--danger-soft);
+}
+.settings-sections .panel-head {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.settings-sections .panel-title {
+  font-size: var(--text-lg);
+}
+.settings-sections .panel-sub,
+.settings-hint,
+.settings-error {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.settings-error {
+  color: var(--danger);
+}
+.settings-sections .ui-btn--sm {
+  min-height: 34px;
+  font-size: var(--text-sm);
+}
+.settings-row-icon {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 0;
+}
+.profile-block,
+.settings-key-name {
+  overflow-wrap: anywhere;
+}
+.settings-form {
+  max-width: 480px;
+  gap: var(--space-4);
+}
+.settings-password {
+  padding: 0 var(--space-4) var(--space-4);
+}
+.settings-form .ui-label {
+  font-size: var(--text-md);
+}
+.settings-form .ui-input,
+#delete-confirm {
+  height: 42px;
+  font-size: 16px;
+  min-width: 0;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.settings-actions .ui-input {
+  flex: 1 1 180px;
+  background: var(--surface-2);
+}
+.settings-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.settings-token {
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  user-select: all;
+  line-height: 1.7;
+}
+.settings-prefix {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.settings-key-meta {
+  gap: 4px 16px;
+}
+.settings-key-meta code {
+  color: var(--accent-ink);
+}
+.settings-scopes {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.settings-scope {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.settings-scope input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--accent-ink);
+}
+.settings-scope:has(:checked) {
+  border-color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.settings-revoke {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.settings-revoke:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.settings-danger {
+  margin-top: 12px;
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+}
+.settings-danger .panel-head {
+  background: var(--danger-soft);
+}
+.settings-danger .panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--danger);
+}
 @media (max-width: 900px) {
   .settings-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -158,11 +292,73 @@
     flex-wrap: wrap;
   }
 
+  .settings-nav .side-link:last-child {
+    margin-top: 0;
+  }
   .settings-nav .side-group {
     display: none;
   }
 }
 
+@media (max-width: 640px) {
+  .settings-layout {
+    gap: 16px;
+  }
+  .settings-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .settings-nav .side-link {
+    height: auto;
+    min-height: 44px;
+    gap: 6px;
+    font-size: var(--text-sm);
+  }
+  .settings-sections .panel-sub {
+    order: 3;
+    width: 100%;
+  }
+  .settings-row {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .settings-row > .settings-detail {
+    flex-basis: calc(100% - 48px);
+  }
+  .settings-row > .ui-btn,
+  .settings-row > .badge {
+    margin-left: 42px;
+  }
+  .settings-danger .settings-row > .ui-btn {
+    margin-left: 0;
+  }
+  .settings-row-icon {
+    align-self: flex-start;
+  }
+  .settings-prefix {
+    order: 1;
+    width: 100%;
+  }
+  .sheet:has(.settings-form, .settings-token) .ui-btn,
+  .settings-sections .ui-btn,
+  .settings-actions button,
+  .settings-sections .segmented button {
+    min-height: 42px;
+  }
+  .profile-block {
+    align-items: flex-start;
+  }
+  .profile-block > div:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .settings-key-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .g-toast-region {
   position: fixed;
   right: var(--space-4);
@@ -180,6 +376,7 @@
   gap: var(--space-2);
   padding: var(--space-2-5) var(--space-3);
   border: 1px solid var(--line-2);
+  border-left: 3px solid var(--toast-color);
   border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
@@ -221,17 +418,5 @@
   left: 0;
   bottom: 0;
   height: 2px;
-  background: var(--ink-3);
-}
-
-.g-toast-success .g-toast-progress {
-  background: var(--success);
-}
-
-.g-toast-warning .g-toast-progress {
-  background: var(--warning);
-}
-
-.g-toast-info .g-toast-progress {
-  background: var(--info);
+  background: var(--toast-color);
 }

@@ -1,9 +1,10 @@
+import { StatePanel } from "../ui/StatePanel";
+import { Link } from "react-router";
 import LoadingLabel from "../ui/LoadingLabel.jsx";
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
   LuArrowRight,
   LuChevronRight,
-  LuClock,
   LuCrosshair,
   LuSearch,
   LuX,
@@ -241,7 +242,7 @@ const ClickTimeline = ({
             </>
           )}
         </p>
-        {search.trim() && (
+        {searching && itemCount > 0 && (
           <button
             type="button"
             onClick={clearSearch}
@@ -276,19 +277,18 @@ const ClickTimeline = ({
           ))}
         </div>
       ) : itemCount === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-center">
-          <LuClock className="w-6 h-6 text-[var(--ink-4)]" />
-          <p className="text-xs text-[var(--ink-3)]">
-            {search.trim()
-              ? "No clicks match your search."
-              : "No clicks in this period."}
-          </p>
-          {search.trim() && (
-            <button type="button" onClick={clearSearch} className="g-tab-clear">
-              CLEAR ×
-            </button>
+        <StatePanel
+          compact
+          kind="search"
+          title={searching ? "No clicks match your search" : selectedDay ? "No clicks on this day" : "No clicks in this period"}
+          action={searching ? (
+            <button type="button" onClick={clearSearch} className="ui-btn ui-btn--secondary">Clear search</button>
+          ) : selectedDay ? (
+            <button type="button" onClick={() => onSelectDay(null)} className="ui-btn ui-btn--secondary">Show all days</button>
+          ) : (
+            <Link className="ui-btn ui-btn--secondary" to="/links">View links</Link>
           )}
-        </div>
+        />
       ) : (
         <div
           className="feed-scroll flex flex-col gap-2 max-h-80 sm:max-h-96 overflow-y-auto overscroll-contain pr-2"

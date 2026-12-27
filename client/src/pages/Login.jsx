@@ -1,12 +1,13 @@
 import Spinner from "../components/ui/Spinner.jsx";
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useMutation } from "@tanstack/react-query";
 import { LuEye, LuEyeOff } from "react-icons/lu";
 import Button from "../components/ui/Button";
 import GoogleIcon from "../components/ui/GoogleIcon";
 import { LoginUser, GoogleLoginUser } from "../api/auth";
+import { saveGuestLink } from "../features/auth/saveGuestLink";
 import { convertGuestLink } from "../api/links";
 import { useToast } from "../features/toast/useToast.jsx";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -14,6 +15,7 @@ import { useAuthActions } from "../features/auth/useAuthActions";
 import { useUserActions } from "../features/user/useUserActions";
 
 const Login = () => {
+  const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const toast = useToast();
   const { setAccessToken } = useAuthActions();
@@ -24,48 +26,13 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
 
-  const tryConvertGuestLink = async () => {
-    try {
-      const guestDataRaw = localStorage.getItem("guest_link");
-      if (!guestDataRaw) return;
-
-      const { short_code, fingerprint } = JSON.parse(guestDataRaw);
-      if (!short_code || !fingerprint) {
-        localStorage.removeItem("guest_link");
-        return;
-      }
-
-      await convertGuestLink({ shortCode: short_code, fingerprint });
-      toast.success(
-        "Link converted!",
-        "Your temporary link is now permanent. See it in your dashboard.",
-      );
-      localStorage.removeItem("guest_link");
-    } catch (err) {
-      const isExpired =
-        err?.response?.status === 404 || err instanceof SyntaxError;
-      if (isExpired) {
-        localStorage.removeItem("guest_link");
-        toast.info(
-          "Guest link expired",
-          "Your temporary link has expired. Create a new one from the dashboard.",
-        );
-      } else {
-        toast.warning(
-          "Couldn't convert link",
-          "Your temporary link is safe — it will be converted automatically on your next sign-in.",
-        );
-      }
-    }
-  };
-
   const loginMutation = useMutation({
     mutationFn: LoginUser,
     onSuccess: async ({ data }) => {
       setAccessToken(data.accessToken);
       setUserInfo(data.user);
       toast.success("Welcome back!", "You have successfully logged in.");
-      await tryConvertGuestLink();
+      await saveGuestLink(convertGuestLink, toast);
       navigate("/dashboard");
     },
     onError: (err) => {
@@ -91,7 +58,7 @@ const Login = () => {
       setAccessToken(data.accessToken);
       setUserInfo(data.user);
       toast.success("Welcome!", "You have successfully logged in with Google.");
-      await tryConvertGuestLink();
+      await saveGuestLink(convertGuestLink, toast);
       navigate("/dashboard");
     },
     onError: (err) => {
@@ -144,7 +111,7 @@ const Login = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}

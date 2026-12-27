@@ -77,3 +77,21 @@
   color: var(--ink-3);
   background: var(--surface-3);
 }
+
+.overview-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent-ink);
+}
+.overview-link:hover {
+  text-decoration: underline;
+}
+.page-head .segmented button {
+  height: 34px;
+}
+
+.page:has(.links-manager, .metric-grid) .page-actions .ui-btn {
+  min-height: 40px;
+  font-size: 13px;
+}

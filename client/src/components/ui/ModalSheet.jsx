@@ -65,7 +65,7 @@ const ModalSheet = ({
     const dialog = sheetRef.current;
     if (!dialog) return;
     const previouslyFocused = document.activeElement;
-    if (previouslyFocused === document.body) {
+    if (!dialog.contains(previouslyFocused)) {
       dialog.focus({ preventScroll: true });
     }
 
@@ -82,7 +82,7 @@ const ModalSheet = ({
       if (!els.length) return;
       const first = els[0];
       const last = els[els.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {

@@ -1,35 +1,56 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const useScrollSpy = (initialSection = "", deps = []) => {
+const TOP_OFFSET = 80;
+
+export const useScrollSpy = (initialSection = "") => {
   const [activeSection, setActiveSection] = useState(initialSection);
   const sectionRefs = useRef({});
+  const bottomTarget = useRef(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+    const update = () => {
+      const sections = Object.values(sectionRefs.current).filter(Boolean);
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 1;
+      // Several short sections can share the same final scroll position.
+      if (atBottom) {
+        setActiveSection(
+          bottomTarget.current ?? sections.at(-1)?.id ?? initialSection,
+        );
+        return;
+      }
+      bottomTarget.current = null;
+      const current = sections.findLast(
+        (el) => el.getBoundingClientRect().top <= TOP_OFFSET + 1,
+      );
+      setActiveSection(current?.id ?? initialSection);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    Object.values(sectionRefs.current).forEach(
+      (el) => el && observer.observe(el),
     );
-
-    const refs = sectionRefs.current;
-    Object.values(refs).forEach((el) => {
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deps is intentionally dynamic
-  }, deps);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [initialSection]);
 
   const scrollToSection = useCallback((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
+    const el = sectionRefs.current[id];
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - TOP_OFFSET;
+    bottomTarget.current =
+      top >= document.documentElement.scrollHeight - window.innerHeight - 1
+        ? id
+        : null;
+    setActiveSection(id);
+    window.scrollTo({ top, behavior: "instant" });
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
   }, []);
 
   const registerSection = useCallback(

@@ -14,8 +14,8 @@
   margin-right: 6px;
 }
 
-.g-sq-yellow {
-  outline: 1px solid var(--line);
+.g-sq-active {
+  background: var(--success);
 }
 
 .g-status {
@@ -28,7 +28,7 @@
 }
 
 .g-status:focus-visible {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -324,10 +324,10 @@
 }
 
 .g-sq-red {
-  background: var(--accent);
+  background: var(--danger);
 }
 
-.g-sq-yellow {
+.g-sq-paused {
   background: var(--warning);
 }
 

@@ -3,6 +3,7 @@ import { redisClient } from "../../db/index.js";
 import crypto from "crypto";
 import {
   createGuestDoc,
+  guestDocKey,
   resolveGuestDoc,
   GUEST_TTL_SECONDS,
 } from "../../services/guest.service.js";
@@ -18,6 +19,14 @@ function generateFingerprint(req) {
   return crypto.createHash("sha256").update(raw).digest("hex").substring(0, 16);
 }
 
+// Read the redirect document's deadline, including after legacy migration.
+async function guestExpiry(code) {
+  const expiresAt = await redisClient.pExpireTime(guestDocKey(code));
+  const remaining = expiresAt - Date.now();
+  if (!(remaining > 0)) return null;
+  return { expiresAt, expiresIn: Math.ceil(remaining / 1000) + "s" };
+}
+
 export default async function createGuestLinkController(req, res) {
   try {
     const { originalUrl } = req.body;
@@ -27,7 +36,8 @@ export default async function createGuestLinkController(req, res) {
     const existingShortCode = await redisClient.get(guestKey);
     if (existingShortCode) {
       const existingDoc = await resolveGuestDoc(existingShortCode);
-      if (existingDoc) {
+      const expiry = existingDoc && await guestExpiry(existingShortCode);
+      if (expiry) {
         return res.status(200).json({
           message:
             "You already have an active guest link. Create a free account for unlimited links.",
@@ -37,7 +47,7 @@ export default async function createGuestLinkController(req, res) {
             views: Number(existingDoc.views) || 0,
             guest: true,
           },
-          expiresIn: "24h",
+          ...expiry,
           alreadyExists: true,
           fingerprint,
         });
@@ -68,7 +78,8 @@ export default async function createGuestLinkController(req, res) {
         }
       }
 
-      if (winnerCode && winnerDoc) {
+      const expiry = winnerDoc && await guestExpiry(winnerCode);
+      if (expiry) {
         return res.status(200).json({
           message:
             "You already have an active guest link. Create a free account for unlimited links.",
@@ -78,7 +89,7 @@ export default async function createGuestLinkController(req, res) {
             views: Number(winnerDoc.views) || 0,
             guest: true,
           },
-          expiresIn: "24h",
+          ...expiry,
           alreadyExists: true,
           fingerprint,
         });
@@ -94,6 +105,8 @@ export default async function createGuestLinkController(req, res) {
       throw error;
     }
 
+    const expiry = await guestExpiry(short_code);
+    if (!expiry) throw new Error("Guest deadline unavailable");
     res.status(201).json({
       message:
         "Link created successfully! It will expire in 24 hours. Create a free account to keep it forever.",
@@ -103,6 +116,7 @@ export default async function createGuestLinkController(req, res) {
         views: 0,
         guest: true,
       },
+      expiresAt: expiry.expiresAt,
       expiresIn: "24h",
       fingerprint,
     });

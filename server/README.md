@@ -12,8 +12,12 @@ Base URL: `http://localhost:3000`
 
 - Node.js 24
 - PostgreSQL (e.g. Neon)
-- Redis
+- Redis 7 or later with JSON support (guest deadlines use PEXPIRETIME)
 - pnpm
+
+Guest responses from `POST /api/links/guest` include `expiresAt` in Unix milliseconds.
+Use this deadline for countdowns. New links return `expiresIn: "24h"` and existing
+links return the remaining seconds rounded up, for example `"3600s"`.
 
 ### Setup
 

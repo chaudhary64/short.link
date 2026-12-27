@@ -16,7 +16,7 @@ const LinksFilterBar = ({
   useEffect(() => {
     const handler = (e) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isTypingTarget(e.target)) return;
+      if (document.querySelector('[aria-modal="true"]') || isTypingTarget(e.target)) return;
       e.preventDefault();
       searchRef.current?.focus();
     };
@@ -41,7 +41,8 @@ const LinksFilterBar = ({
               e.currentTarget.blur();
             }
           }}
-          placeholder="find a link"
+          aria-label="Search links"
+          placeholder="Search links or destinations"
         />
         {searchQuery ? (
           <button
@@ -59,7 +60,7 @@ const LinksFilterBar = ({
         )}
       </div>
 
-      <div className="g-tabs">
+      <div className="g-tabs" role="group" aria-label="Link status">
         {["all", "active", "disabled"].map((s) => (
           <button
             key={s}
@@ -67,7 +68,7 @@ const LinksFilterBar = ({
             onClick={() => setStatusFilter(s)}
             aria-pressed={statusFilter === s}
           >
-            {s.toUpperCase()} {statusCounts[s]}
+            {s === "disabled" ? "Paused" : s === "active" ? "Active" : "All"} {statusCounts[s]}
           </button>
         ))}
         {hasActiveFilters && (

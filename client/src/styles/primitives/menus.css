@@ -80,14 +80,18 @@
 .menu-item:focus-visible {
   background: var(--surface-3);
   color: var(--ink);
-  outline: none;
+}
+
+.menu-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .menu-item[data-danger="true"] {
   color: var(--danger);
 }
 
-.menu-item[data-danger="true"]:hover {
+.menu-item[data-danger="true"]:is(:hover, :focus-visible) {
   background: var(--danger-soft);
 }
 

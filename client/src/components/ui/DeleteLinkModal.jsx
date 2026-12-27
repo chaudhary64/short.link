@@ -52,7 +52,7 @@ const DeleteLinkModal = ({ open, onClose, link, isDeleting, onConfirm }) => {
       </p>
 
       {link.original_url && (
-        <p className="g-modal-sub border border-[var(--line-2)] px-3 py-2 truncate">
+        <p className="g-modal-sub border border-[var(--line-2)] px-3 py-2 link-address">
           <span className="text-[var(--ink)] font-semibold">Redirects to: </span>
           {link.original_url}
         </p>

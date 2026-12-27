@@ -1,17 +1,18 @@
 import {
   useState,
+  useId,
   useEffect,
   useMemo,
   useRef,
   useCallback,
 } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "motion/react";
 import useDragToDismiss from "../../hooks/useDragToDismiss";
 import { LuChevronDown, LuSearch, LuX } from "react-icons/lu";
 import {
-  Bar,
-  BarChart as RechartsBarChart,
+  Area,
+  Line,
+  ComposedChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -22,87 +23,89 @@ import {
   YAxis,
 } from "recharts";
 
-const ACCENT = "var(--ink)";
-const ACCENT_ON = "var(--accent)";
-const GRID = "rgba(20,20,20,0.18)";
-const TICK = { fontSize: 10, fill: "var(--ink-3)", fontFamily: "Inter, sans-serif" };
+const tick = { fontSize: 12, fill: "var(--ink-3)", fontFamily: "var(--font-sans)" };
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const measures = [
+  { key: "clicks", label: "Clicks" },
+  { key: "visitors", label: "Unique visitors" },
+];
 
-const ChartTooltip = ({ active, payload, label, unit = "clicks" }) => {
+function TrafficTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
-  const p = payload[0];
-  const heading = p.payload?.color ? p.name : label;
-  const value = Number(p.value ?? 0);
-  const unitLabel = value === 1 ? unit.replace(/s$/, "") : unit;
-
+  const point = payload[0].payload;
   return (
-    <div className="g-chart-tip">
-      {heading != null && heading !== "" && (
-        <div className="g-tip-head">{heading}</div>
-      )}
-      <div className="flex items-center gap-1.5">
-        {p.payload?.color && (
-          <span
-            className="w-2 h-2 shrink-0"
-            style={{ backgroundColor: p.payload.color }}
-          />
-        )}
-        <span className="font-bold tabular-nums">{value.toLocaleString()}</span>
-        <span className="text-[var(--ink-3)]">{unitLabel}</span>
-      </div>
+    <div className="g-chart-tip" role="status">
+      <div className="g-tip-head">{point.period}</div>
+      {point.days > 1 && <div>Daily averages</div>}
+      {measures.filter(({ key }) => payload.some(item => item.dataKey === key)).map(({ key, label }) => (
+        <div className="traffic-reading" key={key}>
+          <span className="traffic-key" data-series={key} />
+          {label}
+          <strong>{point[key].toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong>
+        </div>
+      ))}
     </div>
   );
-};
+}
 
-export function BarChart({
-  data,
-  color = ACCENT,
-  height = 160,
-  unit = "clicks",
-  showAxis = false,
-}) {
-  if (!data.length) {
-    return (
-      <div className="flex items-center justify-center" style={{ height }}>
-        <p className="text-xs text-[var(--ink-3)]">No data in this period</p>
-      </div>
-    );
-  }
-
+export function TrafficChart({ data }) {
+  const gradient = useId();
+  const [hidden, setHidden] = useState(null);
+  const span = data[0]?.days ?? 1;
+  const single = data.length === 1;
   return (
-    <div className="w-full" style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <RechartsBarChart
-          data={data}
-          margin={{ top: 10, right: 4, bottom: 8, left: 4 }}
-        >
-          <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis
-            dataKey="label"
-            tick={TICK}
-            tickLine={false}
-            axisLine={false}
-            interval="preserveStartEnd"
-            tickMargin={6}
-          />
-          {showAxis ? (
-            <YAxis tick={TICK} tickLine={false} axisLine={false} width={34} />
-          ) : (
-            <YAxis hide />
-          )}
-          <Tooltip
-            content={<ChartTooltip unit={unit} />}
-            cursor={{ fill: "rgba(20,20,20,0.06)" }}
-          />
-          <Bar
-            dataKey="value"
-            fill={color}
-            radius={[0, 0, 0, 0]}
-            maxBarSize={28}
-            activeBar={{ fill: ACCENT_ON }}
-          />
-        </RechartsBarChart>
-      </ResponsiveContainer>
-    </div>
+    <section className="panel traffic" aria-label="Traffic">
+      <div className="panel-head">
+        <div>
+          <h2 className="panel-title">Traffic</h2>
+          <p className="panel-sub">
+            {span === 1 ? "Daily counts" : "Daily averages in " + span + "-day groups"}
+          </p>
+        </div>
+        <div className="traffic-legend" role="group" aria-label="Visible series">
+          {measures.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={hidden !== key}
+              onClick={() => setHidden(hidden === key ? null : key)}
+            >
+              <span className="traffic-key" data-series={key} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="traffic-plot">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={data} margin={{ top: 12, right: 20, bottom: 8, left: 0 }}
+            accessibilityLayer title="Daily clicks and unique visitors">
+            <defs>
+              <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.23} />
+                <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+            <XAxis dataKey="label" tick={tick} axisLine={false} tickLine={false}
+              minTickGap={32} tickMargin={10} interval="preserveStartEnd" />
+            <YAxis tick={tick} axisLine={false} tickLine={false} width={50}
+              tickFormatter={compact.format} allowDecimals={span > 1} />
+            <Tooltip content={<TrafficTooltip />} isAnimationActive={false}
+              cursor={{ stroke: "var(--ink-4)", strokeDasharray: "3 4" }} />
+            <Area dataKey="clicks" name="Clicks" hide={hidden === "clicks"}
+              stroke="var(--chart-1)" strokeWidth={2.5} fill={"url(#" + gradient + ")"}
+              dot={single ? { r: 5, fill: "var(--chart-1)" } : false}
+              activeDot={{ r: 5, fill: "var(--chart-1)", stroke: "var(--surface)" }}
+              isAnimationActive={false} />
+            <Line dataKey="visitors" name="Unique visitors" hide={hidden === "visitors"}
+              stroke="var(--chart-2)" strokeDasharray="6 4" strokeWidth={2}
+              dot={single ? { r: 3, fill: "var(--chart-2)" } : false}
+              activeDot={{ r: 4, stroke: "var(--surface)" }} isAnimationActive={false} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
   );
 }
 
@@ -120,7 +123,7 @@ const BreakdownRow = ({
     onMouseLeave={onLeave}
     className={`g-break-row flex items-center gap-3 px-3.5 py-2.5 ${isActive ? "active" : ""}`}
   >
-    <span className="w-6 h-6 border border-current bg-current/10 flex items-center justify-center shrink-0">
+    <span className="w-6 h-6 rounded-md bg-[var(--surface-2)] flex items-center justify-center shrink-0">
       {iconFor ? (
         iconFor(it.label)
       ) : (
@@ -136,13 +139,7 @@ const BreakdownRow = ({
         </span>
       </div>
       <div className="h-1 bg-current/10 mt-1">
-        <motion.div
-          initial={{ width: 0 }}
-          whileInView={{ width: `${(it.value / max) * 100}%` }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="g-bar h-full"
-          style={{ backgroundColor: it.color }}
+        <div className="g-bar h-full" style={{ backgroundColor: it.color, width: `${(it.value / max) * 100}%` }}
         />
       </div>
     </div>
@@ -150,30 +147,10 @@ const BreakdownRow = ({
 );
 
 const BreakdownDonut = ({ items, sum, hovered, setHovered }) => {
-  const handleMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = e.clientX - cx;
-    const dy = e.clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    const radius = rect.width / 2;
-    if (!items.length || dist < radius * 0.64 || dist > radius * 0.86) {
-      setHovered((prev) => (prev === null ? prev : null));
-      return;
-    }
-    const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 450) % 360;
-    const next = Math.min(
-      items.length - 1,
-      Math.floor((deg / 360) * items.length),
-    );
-    setHovered((prev) => (prev === next ? prev : next));
-  };
-
+  const selected = items[hovered];
   return (
     <div
       className="relative w-32 h-32 shrink-0"
-      onMouseMove={handleMove}
       onMouseLeave={() => setHovered(null)}
     >
       {items.length > 0 ? (
@@ -183,6 +160,8 @@ const BreakdownDonut = ({ items, sum, hovered, setHovered }) => {
               data={items}
               dataKey="value"
               nameKey="label"
+              onMouseEnter={(_, index) => setHovered(index)}
+              onMouseLeave={() => setHovered(null)}
               innerRadius="64%"
               outerRadius="86%"
               cornerRadius={0}
@@ -206,11 +185,11 @@ const BreakdownDonut = ({ items, sum, hovered, setHovered }) => {
       )}
       {items.length > 0 && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-1 text-center">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-3)]">
-            Total
+          <span className="text-xs text-[var(--ink-3)] truncate max-w-20">
+            {selected ? selected.label : "Total"}
           </span>
-          <span className="text-xl font-extrabold text-[var(--ink)] tabular-nums tracking-[-0.03em]">
-            {sum.toLocaleString()}
+          <span className="text-base font-semibold text-[var(--ink)] tabular-nums">
+            {compact.format(selected?.value ?? sum)}
           </span>
         </div>
       )}
@@ -449,7 +428,7 @@ function BreakdownModal({
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 h-6 border border-current bg-current/10 flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-md bg-[var(--surface-2)] flex items-center justify-center shrink-0">
                           {iconFor ? (
                             iconFor(row.label)
                           ) : (
@@ -468,15 +447,7 @@ function BreakdownModal({
                       </span>
                       <span className="flex items-center gap-2">
                         <div className="flex-1 h-1.5 bg-current/10 overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${(row.value / max) * 100}%` }}
-                            transition={{
-                              duration: 0.7,
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
-                            className="g-bar h-full"
-                            style={{ backgroundColor: row.color }}
+                          <div className="g-bar h-full" style={{ backgroundColor: row.color, width: `${(row.value / max) * 100}%` }}
                           />
                         </div>
                         <span className="text-[11px] g-muted tabular-nums w-9 text-right shrink-0">
@@ -509,7 +480,6 @@ export function DonutBreakdown({
   title = "Breakdown",
   icon,
   collapseAfter = 3,
-  palette,
 }) {
   const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
@@ -517,19 +487,9 @@ export function DonutBreakdown({
   const val = (d) => d.value ?? d.clicks ?? 0;
   const sum = data.reduce((acc, d) => acc + val(d), 0);
 
-  const defaultPalette = [
-    "var(--ink)",
-    "var(--chart-1)",
-    "var(--info)",
-    "var(--warning)",
-    "var(--success)",
-    "var(--chart-3)",
-    "var(--ink)",
-    "var(--chart-1)",
-    "var(--info)",
-    "var(--warning)",
-  ];
-  const colors = palette || defaultPalette;
+  if (!sum) return <p className="empty-sub">No breakdown available for this period.</p>;
+
+  const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
   const items = data.map((d, i) => ({
     id: i,
@@ -542,7 +502,7 @@ export function DonutBreakdown({
 
   return (
     <>
-      <div className="flex flex-col xl:flex-row items-center gap-4 xl:gap-5 overflow-hidden">
+      <div className="flex flex-col breakdown-layout items-center gap-4 xl:gap-5 overflow-hidden">
         <BreakdownDonut
           items={items}
           sum={sum}
@@ -550,7 +510,7 @@ export function DonutBreakdown({
           setHovered={setHovered}
         />
 
-        <div className="w-full xl:flex-1 min-w-0 flex flex-col gap-1.5">
+        <div className="w-full breakdown-list min-w-0 flex flex-col gap-1.5">
           {visible.map((it, i) => {
             const pct = sum > 0 ? Math.round((it.value / sum) * 100) : 0;
             const isActive = hovered === i;

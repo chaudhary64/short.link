@@ -8,35 +8,6 @@
    ------------------------------------------------------------------------ */
 
 .auth-shell {
-  /* The landing palette, redeclared because marketing.css only ships with the
-     marketing routes and tokens.css carries the app's red accent. Values are
-     taken from .m-shell, not guessed. */
-  --font-sans: "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --m-navy: #0b3647;
-  --m-navy-2: #0f4357;
-  --m-mist: #eef3f4;
-  --m-mist-2: #f5f8f9;
-
-  --surface: #ffffff;
-  --surface-2: var(--m-mist-2);
-  --surface-3: var(--m-mist);
-
-  --ink: #0c2733;
-  --ink-3: #52666f;
-  --ink-4: #5d6f77;
-
-  --line: #dde6e9;
-  --line-2: #c5d3d8;
-  --line-strong: #a9bcc3;
-
-  --accent: #2b8a96;
-  --accent-soft: #e4f1f2;
-  --accent-ink: #1f6f79;
-  --focus: #2b8a96;
-
   --m-radius-panel: 32px;
   --m-shadow-card: 0 1px 2px rgba(12, 39, 51, 0.04),
     0 12px 40px -12px rgba(12, 39, 51, 0.16);
@@ -153,6 +124,7 @@ body:has(.auth-shell) {
 }
 
 .auth-title {
+  font-family: var(--font-display);
   margin: 0;
   font-size: clamp(28px, 3vw, 34px);
   font-weight: 600;
@@ -202,18 +174,14 @@ body:has(.auth-shell) {
   gap: 12px;
 }
 
-/* Labels are the mono caps the landing page uses for every annotation, not
-   sentence-case form labels. */
 .auth-form .g-flabel,
 .auth-form .g-field > .g-flabel,
 .auth-form .g-field > span.g-flabel {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-4);
+  color: var(--ink-2);
 }
 
 /* ── Inputs ────────────────────────────────────────────────────────────── */
@@ -223,7 +191,7 @@ body:has(.auth-shell) {
   width: 100%;
   height: 48px;
   padding: 0 14px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--control-border);
   border-radius: var(--r-md);
   background: var(--surface);
   font-family: inherit;
@@ -244,7 +212,7 @@ body:has(.auth-shell) {
 
 .auth-form .g-input:hover,
 .auth-form .g-select:hover {
-  border-color: var(--line-strong);
+  border-color: var(--accent-ink);
 }
 
 .auth-form .g-input:focus,
@@ -255,7 +223,8 @@ body:has(.auth-shell) {
 }
 
 .auth-form .g-input-err,
-.auth-form .g-input-err:hover {
+.auth-form .g-input-err:hover,
+.auth-form .g-input-err:focus {
   border-color: var(--danger);
 }
 

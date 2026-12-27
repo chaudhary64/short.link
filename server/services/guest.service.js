@@ -40,12 +40,14 @@ export async function migrateLegacyGuest(shortCode) {
   const legacyUrl = await redisClient.get(`guest_link:${shortCode}`);
   if (!legacyUrl) return null;
 
-  const [views, rawTimes, minuteCounts, ttl] = await Promise.all([
+  const [views, rawTimes, minuteCounts, expiresAt] = await Promise.all([
     redisClient.get(`guest_views:${shortCode}`),
     redisClient.lRange(`guest_clicks:${shortCode}`, 0, -1),
     redisClient.hGetAll(`guest_clicks_min:${shortCode}`),
-    redisClient.ttl(`guest_link:${shortCode}`),
+    redisClient.pExpireTime(`guest_link:${shortCode}`),
   ]);
+
+  if (expiresAt === -2 || (expiresAt >= 0 && expiresAt <= Date.now())) return null;
 
   const doc = {
     url: legacyUrl,
@@ -64,8 +66,8 @@ export async function migrateLegacyGuest(shortCode) {
 
   const key = guestDocKey(shortCode);
   await redisClient.json.set(key, "$", doc);
-  const remaining = ttl > 0 && ttl <= GUEST_TTL_SECONDS ? ttl : GUEST_TTL_SECONDS;
-  await redisClient.expire(key, remaining);
+  const limit = Date.now() + GUEST_TTL_SECONDS * 1000;
+  await redisClient.pExpireAt(key, expiresAt === -1 ? limit : Math.min(expiresAt, limit));
   await redisClient.unlink(legacyKeys(shortCode));
   return legacyUrl;
 }

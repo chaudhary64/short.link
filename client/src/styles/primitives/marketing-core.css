@@ -61,10 +61,10 @@
   gap: 8px;
   height: 40px;
   padding: 0 18px;
-  border: 1px solid var(--m-navy);
+  border: 1px solid var(--primary);
   border-radius: var(--r-md);
-  background: var(--m-navy);
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: 500;
@@ -77,8 +77,8 @@
     transform var(--dur-2) var(--ease-out);
 }
 .m-btn:hover {
-  background: var(--m-navy-2);
-  border-color: var(--m-navy-2);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .m-btn-ghost {
   background: transparent;

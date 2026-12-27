@@ -1,4 +1,4 @@
-import { Link, useRouteError } from "react-router";
+import { Link } from "react-router";
 import { useLayoutEffect } from "react";
 import { applyTheme } from "../features/theme/theme";
 import "../styles/errors.css";
@@ -10,14 +10,8 @@ const ErrorPage = () => {
      The error surface is public and light-only, so it claims the palette
      itself, with the plain module and no provider to mount. */
   useLayoutEffect(() => {
-    applyTheme("light");
+    applyTheme("light", false);
   }, []);
-
-  const error = useRouteError();
-  const message =
-    error instanceof Error
-      ? error.message
-      : "Something went wrong on this page.";
 
   return (
     <div className="err-shell">
@@ -27,15 +21,13 @@ const ErrorPage = () => {
       </Link>
 
       <div className="err-wrap">
-        <p className="m-eyebrow">Unexpected error</p>
-        <p className="err-code" aria-hidden>
-          !
-        </p>
-        <h1 className="err-title">This page hit a problem.</h1>
-        <p className="err-body">
-          {message} Reloading usually clears it; if it keeps happening, the
-          dashboard and your links are still available.
-        </p>
+        <div role="alert">
+          <p className="m-eyebrow">Unexpected error</p>
+          <h1 className="err-title">We couldn’t open this page</h1>
+          <p className="err-body">
+            Reload the page to try again. If it still won’t open, go back to the home page.
+          </p>
+        </div>
         <div className="err-actions">
           <button
             type="button"

@@ -1,3 +1,4 @@
+import { LoadError, StatePanel } from "../ui/StatePanel";
 import Skeleton from "../ui/Skeleton.jsx";
 import Spinner from "../ui/Spinner.jsx";
 import { useState } from "react";
@@ -22,18 +23,6 @@ const SCOPES = [
 const scopeLabel = (scope) =>
   SCOPES.find((option) => option.value === scope)?.label ?? scope;
 
-const tokenStyle = {
-  display: "block",
-  padding: "10px 12px",
-  background: "var(--surface-2)",
-  border: "1px solid var(--line-2)",
-  borderRadius: "var(--r-sm)",
-  fontFamily: "var(--font-mono)",
-  fontSize: "var(--text-sm)",
-  color: "var(--ink)",
-  wordBreak: "break-all",
-};
-
 function RevokeModal({ apiKey, onClose, onConfirm, isPending }) {
   if (!apiKey) return null;
 
@@ -49,7 +38,7 @@ function RevokeModal({ apiKey, onClose, onConfirm, isPending }) {
           </div>
           <div>
             <h3 className="g-modal-title">Revoke this key?</h3>
-            <p className="g-modal-sub">{apiKey.name}</p>
+            <p className="g-modal-sub settings-key-name">{apiKey.name}</p>
           </div>
         </div>
       }
@@ -75,8 +64,8 @@ function RevokeModal({ apiKey, onClose, onConfirm, isPending }) {
       }
     >
       <div className="g-modal-sub leading-relaxed">
-        Anything using <code style={tokenStyle}>{apiKey.prefix}…</code> stops
-        working immediately. This cannot be undone.
+        Anything using <code className="settings-code">{apiKey.prefix}…</code>{" "}
+        stops working immediately. This cannot be undone.
       </div>
     </ModalSheet>
   );
@@ -97,6 +86,7 @@ export default function ApiKeysPanel() {
     data: keysData,
     isLoading,
     isError,
+    isFetching,
     refetch,
   } = useQuery({
     queryKey: ["API_KEYS"],
@@ -116,6 +106,8 @@ export default function ApiKeysPanel() {
   // Dropping the token on close keeps the plaintext key in state only while the
   // sheet is actually showing it.
   const closeCreate = () => {
+    if (createMutation.isPending) return;
+    createMutation.reset();
     setIsCreateOpen(false);
     setCreatedToken("");
     setCreateStep("form");
@@ -123,6 +115,7 @@ export default function ApiKeysPanel() {
 
   const createMutation = useMutation({
     mutationFn: createApiKey,
+    gcTime: 0,
     onSuccess: (res) => {
       setCreatedToken(res?.data?.token ?? "");
       setCreateStep("token");
@@ -172,11 +165,23 @@ export default function ApiKeysPanel() {
     }
   };
 
+  const createButton = (
+    <button
+      type="button"
+      className="ui-btn"
+      style={{ marginLeft: "auto" }}
+      onClick={openCreate}
+    >
+      <LuKeyRound className="w-3.5 h-3.5" />
+      Create key
+    </button>
+  );
+
   const canCreate = name.trim().length > 0 && scopes.length > 0;
 
   const submit = (event) => {
     event.preventDefault();
-    if (!canCreate) return;
+    if (!canCreate || createMutation.isPending) return;
     createMutation.mutate({ name: name.trim(), scopes });
   };
 
@@ -184,7 +189,7 @@ export default function ApiKeysPanel() {
     <>
       <RevokeModal
         apiKey={revokingKey}
-        onClose={() => setRevokingKey(null)}
+        onClose={() => !revokeMutation.isPending && setRevokingKey(null)}
         onConfirm={() => revokeMutation.mutate(revokingKey.id)}
         isPending={revokeMutation.isPending}
       />
@@ -200,26 +205,23 @@ export default function ApiKeysPanel() {
         }
         footer={
           createStep === "token" ? (
-            <button
-              type="button"
-              className="ui-btn ui-btn--sm"
-              onClick={closeCreate}
-            >
+            <button type="button" className="ui-btn" onClick={closeCreate}>
               Done
             </button>
           ) : (
             <>
               <button
                 type="button"
-                className="ui-btn ui-btn--secondary ui-btn--sm"
+                className="ui-btn ui-btn--secondary"
                 onClick={closeCreate}
+                disabled={createMutation.isPending}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 form="create-api-key-form"
-                className="ui-btn ui-btn--sm"
+                className="ui-btn"
                 disabled={!canCreate || createMutation.isPending}
               >
                 {createMutation.isPending ? (
@@ -236,7 +238,11 @@ export default function ApiKeysPanel() {
         }
       >
         {createStep === "form" ? (
-          <form id="create-api-key-form" className="g-form" onSubmit={submit}>
+          <form
+            id="create-api-key-form"
+            className="g-form settings-form"
+            onSubmit={submit}
+          >
             <div className="ui-field">
               <label className="ui-label" htmlFor="api-key-name">
                 Name
@@ -249,70 +255,55 @@ export default function ApiKeysPanel() {
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Claude Desktop"
                 maxLength={80}
-                autoFocus
+                required
+                disabled={createMutation.isPending}
               />
-              <p className="metric-meta">
-                So you can tell keys apart. Not used for anything else.
+              <p className="settings-hint">
+                Choose a name you’ll recognize later.
               </p>
             </div>
 
-            <div className="ui-field">
-              <span className="ui-label">Scopes</span>
-              <div style={{ display: "grid", gap: 8 }}>
-                {SCOPES.map((scope) => (
-                  <label
-                    key={scope.value}
-                    style={{
-                      display: "flex",
-                      gap: 10,
-                      alignItems: "flex-start",
-                      padding: "10px 12px",
-                      border: "1px solid var(--line)",
-                      borderRadius: "var(--r-sm)",
-                      background: "var(--surface-2)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={scopes.includes(scope.value)}
-                      onChange={() => toggleScope(scope.value)}
-                      style={{
-                        marginTop: 2,
-                        accentColor: "var(--accent)",
-                        width: 15,
-                        height: 15,
-                      }}
-                    />
-                    <span style={{ minWidth: 0 }}>
-                      <span className="settings-row-title">{scope.label}</span>
-                      <span className="settings-row-desc">{scope.hint}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
+            <fieldset
+              disabled={createMutation.isPending}
+              className="settings-scopes"
+            >
+              <legend className="ui-label">Permissions</legend>
+              {SCOPES.map((scope) => (
+                <label key={scope.value} className="settings-scope">
+                  <input
+                    type="checkbox"
+                    checked={scopes.includes(scope.value)}
+                    onChange={() => toggleScope(scope.value)}
+                  />
+                  <span>
+                    <span className="settings-row-title">{scope.label}</span>
+                    <span className="settings-row-desc">{scope.hint}</span>
+                  </span>
+                </label>
+              ))}{" "}
               {scopes.length === 0 && (
-                <p className="metric-meta" style={{ color: "var(--danger)" }}>
-                  Choose at least one scope.
+                <p className="settings-error" role="alert">
+                  Choose at least one permission.
                 </p>
               )}
-            </div>
+            </fieldset>
           </form>
         ) : (
           <div className="ui-field">
             <span className="ui-label">Your new API key</span>
-            <code style={tokenStyle}>{createdToken}</code>
+            <code className="settings-token settings-code">{createdToken}</code>
             <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
               <button
                 type="button"
-                className="ui-btn ui-btn--secondary ui-btn--sm"
+                className="ui-btn"
+                autoFocus
                 onClick={copyToken}
               >
                 <LuCopy className="w-3.5 h-3.5" />
                 Copy key
               </button>
             </div>
-            <p className="metric-meta">
+            <p className="settings-hint">
               Store it somewhere safe. If you lose it, revoke it and create a
               new one.
             </p>
@@ -323,15 +314,7 @@ export default function ApiKeysPanel() {
       <div className="panel-head">
         <h2 className="panel-title">API keys</h2>
         <span className="panel-sub">Credentials for scripts and agents</span>
-        <button
-          type="button"
-          className="ui-btn ui-btn--secondary ui-btn--sm"
-          style={{ marginLeft: "auto" }}
-          onClick={openCreate}
-        >
-          <LuKeyRound className="w-3.5 h-3.5" />
-          Create key
-        </button>
+        {(isLoading || isError || apiKeys.length > 0) && createButton}
       </div>
 
       {isLoading &&
@@ -346,27 +329,21 @@ export default function ApiKeysPanel() {
         ))}
 
       {!isLoading && isError && (
-        <div className="settings-row">
-          <p className="settings-row-desc">
-            Could not load API keys.{" "}
-            <button
-              type="button"
-              className="g-tab-clear"
-              onClick={() => refetch()}
-            >
-              Try again
-            </button>
-          </p>
-        </div>
+        <LoadError
+          compact
+          title="Could not load API keys"
+          busy={isFetching}
+          onRetry={refetch}
+        />
       )}
 
       {!isLoading && !isError && apiKeys.length === 0 && (
-        <div className="settings-row">
-          <p className="settings-row-desc">
-            No API keys yet. Create one to let a script or agent shorten links
-            as you.
-          </p>
-        </div>
+        <StatePanel
+          compact
+          title="No API keys yet"
+          body="Give a script or agent permission to read analytics or manage links."
+          action={createButton}
+        />
       )}
 
       {!isLoading &&
@@ -379,41 +356,38 @@ export default function ApiKeysPanel() {
               <span className="settings-row-icon">
                 <LuKeyRound className="w-4 h-4" />
               </span>
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="settings-detail">
                 <p className="settings-row-title">
                   {apiKey.name}
-                  <code
-                    style={{
-                      marginLeft: 8,
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "var(--text-xs)",
-                      color: "var(--ink-4)",
-                    }}
-                  >
+                  <code className="settings-code settings-prefix">
                     {apiKey.prefix}…
                   </code>
                   <span
                     className="badge"
-                    data-tone={revoked ? "danger" : "active"}
-                    style={{ marginLeft: 8 }}
+                    data-tone={revoked ? "paused" : "active"}
                   >
                     {revoked ? "Revoked" : "Active"}
                   </span>
                 </p>
-                <p className="settings-row-desc">
-                  {apiKey.scopes.map(scopeLabel).join(" · ")}
-                  <span aria-hidden>·</span>
-                  Created {formatDateTime(apiKey.created_at)}
-                  <span aria-hidden>·</span>
-                  {apiKey.last_used_at
-                    ? `Last used ${formatDateTime(apiKey.last_used_at)}`
-                    : "Never used"}
-                </p>
+                <div className="settings-row-desc settings-key-meta">
+                  <code className="settings-code">
+                    {apiKey.scopes.map(scopeLabel).join(" · ")}
+                  </code>
+                  <span>Created {formatDateTime(apiKey.created_at)}</span>
+                  <span>
+                    {revoked
+                      ? "Revoked " + formatDateTime(apiKey.revoked_at)
+                      : apiKey.last_used_at
+                        ? "Last used " + formatDateTime(apiKey.last_used_at)
+                        : "Never used"}
+                  </span>
+                </div>
               </div>
               {!revoked && (
                 <button
                   type="button"
-                  className="ui-btn ui-btn--danger ui-btn--sm"
+                  className="ui-btn ui-btn--secondary settings-revoke"
+                  aria-label={`Revoke ${apiKey.name}`}
                   onClick={() => setRevokingKey(apiKey)}
                 >
                   Revoke

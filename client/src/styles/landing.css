@@ -328,10 +328,15 @@
 }
 
 /* ── Type ───────────────────────────────────────────────────────────────── */
+.l-h1,
+.l-h2,
+.l-close-title {
+  font-family: var(--font-display);
+}
 .l-h1 {
   max-width: 10.8em;
   margin: 0;
-  font-size: clamp(2.5rem, 6.35vw, 5.55rem);
+  font-size: clamp(2.5rem, 6.35vw, 5.5rem);
   font-weight: 560;
   line-height: 1.04;
   letter-spacing: -0.032em;
@@ -344,7 +349,7 @@
 }
 @media (max-width: 739px) {
   .l-h1 {
-    font-size: clamp(2.32rem, 11vw, 3.55rem);
+    font-size: clamp(2.375rem, 11vw, 3.25rem);
     max-width: 8em;
   }
 }
@@ -532,6 +537,10 @@
   color: var(--ink-3);
 }
 .l-tag--warn {
+  height: auto;
+  min-height: 22px;
+  white-space: normal;
+  font-size: 12px;
   background: var(--warning-soft);
   color: var(--warning);
 }
@@ -568,7 +577,7 @@
 
 /* Print samples sit in the margins on desktop and share a row on phones. */
 .l-samples {
-  --l-poster: #a7ecdc;
+  --l-poster: var(--mint);
   display: flex;
   justify-content: space-between;
   pointer-events: none;
@@ -686,7 +695,7 @@
   padding: 9px 9px 9px 20px;
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line-2), var(--m-shadow-card);
+  box-shadow: 0 0 0 1px var(--control-border), var(--m-shadow-card);
   transition: box-shadow .2s;
 }
 .l-shorten-card:focus-within {
@@ -744,6 +753,10 @@
 .l-shorten-note svg {
   color: var(--accent-ink);
 }
+.l-shorten-note a {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
 .l-shorten-note a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -756,7 +769,6 @@
   .l-shorten-card {
     padding: 6px 6px 6px 12px;
     gap: 8px;
-    border-radius: 15px;
   }
   .l-shorten input,
   .l-shorten .l-btn {
@@ -772,7 +784,7 @@
   }
   .l-shorten-note {
     column-gap: 12px;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   .l-shorten-icon {
     width: 18px;
@@ -849,6 +861,28 @@
   border-color: var(--ink-4);
   color: var(--ink);
 }
+.l-copy-btn {
+  width: auto;
+  padding-inline: 12px;
+  gap: 6px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 15px;
+  font-weight: 500;
+}
+.l-copy-btn:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+@media (max-width: 399px) {
+  .l-result-code {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.l-result > .l-small {
+  margin-top: 8px;
+}
 .l-result-foot {
   display: flex;
   flex-wrap: wrap;
@@ -881,37 +915,23 @@
   color: var(--ink);
 }
 
-/* use-case marquee */
+/* Scrollable use cases */
 .l-strip {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  justify-content: space-between;
   width: 100%;
   margin-top: clamp(76px, 12svh, 128px);
   padding-block: 30px;
   border-top: 1px solid var(--line);
 }
-.l-marquee {
-  display: flex;
-  overflow: hidden;
-  --gap: 48px;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-/* Travel is clocked in JS (Marquee) so the pace stays constant in px/s. */
-.l-marquee-track {
-  display: flex;
-  flex: none;
-  width: max-content;
-  will-change: transform;
-}
-.l-marquee-group,
-.l-marquee-set {
-  display: flex;
-  flex: none;
-  align-items: center;
-}
-.l-marquee-set {
-  gap: var(--gap);
-  padding-right: var(--gap);
+.l-strip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 .l-strip-item {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -927,12 +947,10 @@
   .l-strip {
     margin-top: 52px;
     padding-block: 16px;
+    gap: 28px;
   }
   .l-strip-item {
     font-size: 14px;
-  }
-  .l-marquee {
-    --gap: 28px;
   }
 }
 
@@ -1165,7 +1183,7 @@
   font: clamp(12px, 2.13cqw, 15px)/1.4 var(--font-mono);
 }
 .l-route strong,
-.l-route > span {
+.l-route button {
   display: flex;
   align-items: center;
   gap: .6em;
@@ -1182,49 +1200,35 @@
   color: var(--accent-ink);
   font-size: 1.22em;
 }
-.l-route del,
-.l-route ins {
-  position: relative;
-  display: block;
-  padding-left: 1.55em;
-}
-.l-route del {
+.l-route p {
+  margin: 0 0 .75em;
   color: var(--ink-3);
-  text-decoration-color: var(--ink-4);
-  padding-bottom: .77em;
+  overflow-wrap: anywhere;
 }
-.l-route ins {
-  text-decoration: none;
-  font-weight: 550;
+.l-route p span {
+  display: block;
+  font: 500 13px/1.4 var(--font-sans);
 }
-.l-route del::after {
-  content: "";
-  position: absolute;
-  top: .7em;
-  left: .38em;
-  height: 100%;
-  border-left: 1px dashed var(--line-strong);
-}
-.l-route :is(del, ins)::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: .32em;
-  width: .76em;
-  height: .76em;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  background: var(--surface);
-  z-index: 1;
-}
-.l-route ins::before {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-.l-route > span {
+.l-route .is-current {
   color: var(--accent-ink);
-  margin-top: 1.1em;
-  font-size: .92em;
+  font-weight: 600;
+}
+.l-route button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: max(14px, 1em);
+  cursor: pointer;
+}
+.l-route button:hover {
+  background: var(--accent-ink);
+}
+.l-route button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .l-scene-art {
@@ -1270,7 +1274,7 @@
     padding-block: 9px;
   }
 }
-@container (max-width: 490px) {
+@container (max-width: 475px) {
   .l-scene-art {
     font-size: 3.9cqw;
     top: 35cqw;
@@ -1279,25 +1283,22 @@
   .l-route {
     bottom: 15px;
     right: 5%;
-    width: max(205px, 58%);
+    width: max(210px, 58%);
     padding: .95em 1.1em;
   }
   .l-route strong {
     padding-bottom: .5em;
     margin-bottom: .6em;
   }
-  .l-route > span {
-    margin-top: .75em;
-  }
 }
-@media (max-width: 530px) {
+@media (max-width: 590px) {
   .l-scene {
     aspect-ratio: auto;
   }
   .l-scene::before {
     content: "";
     display: block;
-    padding-top: calc(68% + 150px);
+    padding-top: calc(68% + 222px);
   }
   .l-scene > img {
     object-position: 84% center;
@@ -2585,24 +2586,5 @@
 @media (max-width: 639px) {
   .l-hero {
     padding-top: 110px;
-  }
-  .l-marquee {
-    mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* Motion stands the reveals, the vignettes and the marquee down on its own
-     (MotionConfig reducedMotion="user" plus useReducedMotion in Marquee), and
-     the reset in motion.css covers the shell's CSS transitions. What is left
-     here is a strip the reader can scroll by hand instead. */
-  .l-marquee {
-    mask-image: none;
-    overflow-x: auto;
-    padding-block: 4px;
-  }
-  .l-marquee-set {
-    padding-right: 0;
   }
 }

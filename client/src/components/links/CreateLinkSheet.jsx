@@ -5,19 +5,7 @@ import Sheet from "../ui/Sheet";
 import useAliasAvailability from "../../hooks/useAliasAvailability";
 import { sanitizeShortCode } from "../../utils/format";
 import { SHORTLINK_HOST } from "../../config/urls";
-
-const normalizeUrl = (value) => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  try {
-    const parsed = new URL(candidate);
-    if (!parsed.hostname.includes(".")) return null;
-    return { href: parsed.href, host: parsed.hostname };
-  } catch {
-    return null;
-  }
-};
+import { normalizeUrl } from "../../utils/linkDestination";
 
 const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
   const [url, setUrl] = useState("");
@@ -99,7 +87,6 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
             onBlur={() => setTouched(true)}
             aria-invalid={showUrlError}
             aria-describedby="new-destination-hint"
-            autoFocus
           />
           <p
             id="new-destination-hint"

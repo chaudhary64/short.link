@@ -1,9 +1,10 @@
 import Spinner from "../components/ui/Spinner.jsx";
 import { Link, useNavigate, useSearchParams, Navigate } from "react-router";
 import { useState, useRef, useEffect } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Button from "../components/ui/Button";
 import { VerifyOtp, resendVerificationCode } from "../api/auth";
+import { saveGuestLink } from "../features/auth/saveGuestLink";
 import { convertGuestLink } from "../api/links";
 import { useMutation } from "@tanstack/react-query";
 import { useAuthActions } from "../features/auth/useAuthActions";
@@ -13,6 +14,7 @@ import { useToast } from "../features/toast/useToast.jsx";
 const OTP_LENGTH = 6;
 
 const Verify = () => {
+  const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const email = (searchParams.get("email") || "").trim();
@@ -23,50 +25,10 @@ const Verify = () => {
 
   const [otpDigits, setOtpDigits] = useState(Array(OTP_LENGTH).fill(""));
   const otpRefs = useRef([]);
-  const [isConvertingLink, setIsConvertingLink] = useState(false);
 
   useEffect(() => {
     otpRefs.current[0]?.focus();
   }, []);
-
-  const tryConvertGuestLink = async () => {
-    try {
-      const guestDataRaw = localStorage.getItem("guest_link");
-      if (!guestDataRaw) return;
-
-      setIsConvertingLink(true);
-      const { short_code, fingerprint } = JSON.parse(guestDataRaw);
-
-      if (!short_code || !fingerprint) {
-        localStorage.removeItem("guest_link");
-        return;
-      }
-
-      await convertGuestLink({ shortCode: short_code, fingerprint });
-      toast.success(
-        "Link converted!",
-        "Your temporary link is now permanent. See it in your dashboard.",
-      );
-      localStorage.removeItem("guest_link");
-    } catch (err) {
-      const isExpired =
-        err?.response?.status === 404 || err instanceof SyntaxError;
-      if (isExpired) {
-        localStorage.removeItem("guest_link");
-        toast.info(
-          "Guest link expired",
-          "Your temporary link has expired. Create a new one from the dashboard.",
-        );
-      } else {
-        toast.warning(
-          "Couldn't convert link",
-          "Your temporary link is safe — it will be converted automatically on your next sign-in.",
-        );
-      }
-    } finally {
-      setIsConvertingLink(false);
-    }
-  };
 
   const verifyOtpMutation = useMutation({
     mutationFn: VerifyOtp,
@@ -75,7 +37,7 @@ const Verify = () => {
       setAccessToken(data.accessToken);
       setUserInfo(data.user);
 
-      await tryConvertGuestLink();
+      await saveGuestLink(convertGuestLink, toast);
 
       navigate("/dashboard");
     },
@@ -164,11 +126,11 @@ const Verify = () => {
   }
 
   const busy =
-    verifyOtpMutation.isPending || isConvertingLink || resendMutation.isPending;
+    verifyOtpMutation.isPending || resendMutation.isPending;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}

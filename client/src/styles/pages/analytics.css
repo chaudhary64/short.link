@@ -17,30 +17,16 @@
   transition: background 0.1s ease, color 0.1s ease;
 }
 
-.g-break-row:hover, .g-break-row.active {
-  background: var(--ink);
-}
-
-.g-break-row:hover, .g-break-row:hover *, .g-break-row.active, .g-break-row.active * {
-  color: var(--bg);
-}
-
-.g-break-row:hover .g-bar, .g-break-row.active .g-bar {
-  background: var(--bg);
-}
-
-.g-chart-tip {
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.g-break-row:is(:hover, .active) {
+  background: var(--accent-soft);
+  border-radius: 8px;
 }
 
 .g-chart-tip .g-tip-head {
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(245, 243, 238, 0.65);
-  margin-bottom: 2px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
 }
 
 .g-chart-tip {
@@ -52,4 +38,167 @@
   font-size: var(--text-xs);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
+}
+
+.analytics-page .panel-head {
+  flex-wrap: wrap;
+}
+.analytics-page .g-filter-grid {
+  padding: 0;
+  border: 0;
+}
+.analytics-page .tab[aria-selected="true"] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.analytics-page .split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+}
+.analytics-links {
+  min-width: 820px;
+}
+.analytics-map {
+  width: 100%;
+  height: clamp(245px, 30vw, 420px);
+}
+.traffic-legend, .traffic-legend button, .traffic-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.traffic-legend {
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.traffic-legend button {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.traffic-legend button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.traffic-legend button:hover {
+  border-color: var(--accent);
+}
+.traffic-legend button[aria-pressed="false"] {
+  text-decoration: line-through;
+}
+.traffic-key {
+  width: 20px;
+  border-top: 3px solid var(--chart-1);
+}
+.traffic-key[data-series="visitors"] {
+  border-top: 2px dashed var(--chart-2);
+}
+.traffic-plot {
+  height: clamp(240px, 30vh, 340px);
+  margin: 12px 8px 6px 0;
+}
+.traffic-reading {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.traffic-reading strong {
+  margin-left: auto;
+  padding-left: 12px;
+}
+.breakdown-panel {
+  container-type: inline-size;
+}
+@container (min-width: 400px) {
+  .breakdown-layout {
+    flex-direction: row;
+  }
+  .breakdown-list {
+    flex: 1;
+  }
+}
+@media (max-width: 1100px) {
+  .analytics-page .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .traffic-legend {
+    margin-left: 0;
+  }
+  .analytics-page .page-actions .segmented {
+    flex-wrap: wrap;
+  }
+}
+
+.analytics-filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.analytics-filter-toggle svg {
+  color: var(--accent-ink);
+}
+.analytics-filter-toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.analytics-page [aria-label="Filters"] .panel-head {
+  padding-block: 7px;
+}
+.analytics-page [aria-label="Filters"]:has([hidden]) .panel-head {
+  border-bottom: 0;
+}
+.analytics-links .ui-code {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 560px) {
+  .analytics-page .tabs {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .analytics-page .tab {
+    flex-direction: column;
+    padding: 5px 2px 9px;
+    height: auto;
+    font-size: 12px;
+  }
+  .analytics-page .tab[aria-current="page"]::after {
+    inset-inline: 0;
+    bottom: 0;
+  }
+  .analytics-page .panel-head {
+    gap: 8px;
+  }
+  .traffic-legend button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
+
+.analytics-links th:nth-child(3),
+.analytics-links th:nth-child(4) {
+  width: 92px;
+}
+.analytics-links th:last-child {
+  width: 180px;
+}
+.analytics-page .delta[data-tone="down"] {
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+@media (max-width: 560px) {
+  .analytics-links :is(th, td):first-child {
+    display: none;
+  }
+  .analytics-links th:nth-child(2) {
+    width: 132px;
+  }
 }

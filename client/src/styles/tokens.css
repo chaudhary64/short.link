@@ -12,15 +12,20 @@
     sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Marketing navy. Raised out of .m-shell because the same two values paint
-     .m-btn, which now ships in the entry stylesheet for the error surface. */
+  --font-display: "Inter Tight", var(--font-sans);
+
+  --m-mist: #eef3f4;
+  --m-mist-2: #f5f8f9;
+  --m-on-navy: #e7f1f3;
+  --teal: #2b8a96;
+  --mint: #a7ecdc;
   --m-navy: #0b3647;
   --m-navy-2: #0f4357;
 
   --text-2xs: 10.5px;
   --text-xs: 11.5px;
-  --text-sm: 12.5px;
-  --text-base: 13.5px;
+  --text-sm: 13px;
+  --text-base: 14px;
   --text-md: 15px;
   --text-lg: 17px;
   --text-xl: 21px;
@@ -55,62 +60,66 @@
   /* ── Radius ───────────────────────────────────────────────────────────── */
   --r-xs: 3px;
   --r-sm: 5px;
-  --r-md: 7px;
+  --r-md: 8px;
   --r-lg: 10px;
   --r-xl: 14px;
   --r-full: 999px;
 
   /* ── Surfaces ─────────────────────────────────────────────────────────── */
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --surface-2: #faf9f5;
-  --surface-3: #f2f0e9;
-  --surface-inverse: #17170f;
+  --bg: #fff;
+  --surface: #fff;
+  --surface-2: var(--m-mist-2);
+  --surface-3: var(--m-mist);
+  --surface-inverse: var(--m-navy);
 
-  /* ── Ink ──────────────────────────────────────────────────────────────── */
-  --ink: #191810;
-  --ink-2: #43413a;
-  --ink-3: #5d5a53;
-  --ink-4: #6d6959;
-  --ink-inverse: #f7f6f2;
+  --ink: #0c2733;
+  --ink-2: #2c434d;
+  --ink-3: #52666f;
+  --ink-4: #5d6f77;
+  --ink-inverse: #fff;
 
-  /* ── Lines ────────────────────────────────────────────────────────────── */
-  --line: #e5e2d8;
-  --line-2: #d8d4c7;
-  --line-strong: #b9b4a5;
+  --line: #dde6e9;
+  --line-2: #c5d3d8;
+  --line-strong: #a9bcc3;
+  --control-border: #748a93;
 
-  /* ── Brand / status ───────────────────────────────────────────────────── */
-  --accent: #d63a25;
-  --accent-soft: #fbeae6;
-  --accent-ink: #8f2314;
+  --primary: var(--m-navy);
+  --primary-hover: var(--m-navy-2);
+  --on-primary: #fff;
+  --accent: var(--teal);
+  --accent-soft: #e4f1f2;
+  --accent-ink: #1f6f79;
+  --focus: var(--teal);
 
   --success: #16794c;
   --success-soft: #e6f4ec;
-  --warning: #a9640b;
+  --warning: #8a5108;
   --warning-soft: #fbf0dd;
   --danger: #c02a1b;
   --danger-soft: #fbe9e6;
+  --on-danger: #fff;
   --info: #2456c4;
   --info-soft: #e9eefc;
 
-  --focus: #2f6fed;
+  --chart-1: var(--accent-ink);
+  --chart-2: #58697f;
+  --map-1: #addbd8;
+  --map-2: #75bfbc;
+  --map-3: #439d9f;
+  --map-4: #22797f;
+  --map-5: #0b505e;
+  --chart-3: #647983;
+  --chart-4: #90a7b0;
+  --chart-grid: var(--line);
 
-  /* Chart scales */
-  --chart-1: #d63a25;
-  --chart-2: #191810;
-  --chart-3: #8b8677;
-  --chart-4: #c2bdb0;
-  --chart-grid: #e8e5db;
-
-  /* ── Elevation ────────────────────────────────────────────────────────── */
-  --shadow-xs: 0 1px 1px rgba(25, 24, 16, 0.04);
-  --shadow-sm: 0 1px 2px rgba(25, 24, 16, 0.06), 0 1px 1px rgba(25, 24, 16, 0.03);
-  --shadow-md: 0 4px 8px -2px rgba(25, 24, 16, 0.09),
-    0 2px 4px -2px rgba(25, 24, 16, 0.05);
-  --shadow-lg: 0 16px 32px -12px rgba(25, 24, 16, 0.18),
-    0 4px 10px -6px rgba(25, 24, 16, 0.1);
-  --shadow-overlay: 0 24px 60px -20px rgba(17, 16, 10, 0.3),
-    0 8px 20px -12px rgba(17, 16, 10, 0.2);
+  --shadow-xs: 0 1px 1px rgba(12, 39, 51, 0.04);
+  --shadow-sm: 0 1px 2px rgba(12, 39, 51, 0.06), 0 1px 1px rgba(12, 39, 51, 0.03);
+  --shadow-md: 0 4px 8px -2px rgba(12, 39, 51, 0.09),
+    0 2px 4px -2px rgba(12, 39, 51, 0.05);
+  --shadow-lg: 0 16px 32px -12px rgba(12, 39, 51, 0.18),
+    0 4px 10px -6px rgba(12, 39, 51, 0.1);
+  --shadow-overlay: 0 24px 60px -20px rgba(12, 39, 51, 0.3),
+    0 8px 20px -12px rgba(12, 39, 51, 0.2);
 
   /* ── Motion ───────────────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -137,45 +146,56 @@
   }
 }
 
-[data-theme="dark"] {
+:root[data-app] {
+  --bg: var(--m-mist-2);
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0e0e0c;
-  --surface: #151513;
-  --surface-2: #1a1a17;
-  --surface-3: #201f1b;
-  --surface-inverse: #f2f0e8;
+  --bg: #08171e;
+  --surface: #102a35;
+  --surface-2: #12303c;
+  --surface-3: #163642;
+  --surface-inverse: var(--m-on-navy);
 
-  --ink: #f2f0e8;
-  --ink-2: #cdc9bf;
-  --ink-3: #a09b8f;
-  --ink-4: #8d8776;
-  --ink-inverse: #17170f;
+  --ink: var(--m-on-navy);
+  --ink-2: #d4e5eb;
+  --ink-3: #b5cbd2;
+  --ink-4: #93adb6;
+  --ink-inverse: #08171e;
 
-  --line: #27261f;
-  --line-2: #34322a;
-  --line-strong: #4a483d;
+  --line: #254550;
+  --line-2: #365765;
+  --line-strong: #527480;
+  --control-border: #789aa6;
 
-  --accent: #f2705a;
-  --accent-soft: #2a1712;
-  --accent-ink: #ffb3a4;
+  --primary: var(--mint);
+  --primary-hover: #c3f5ea;
+  --on-primary: var(--m-navy);
+  --accent: #7cdbcc;
+  --accent-soft: #123f45;
+  --accent-ink: var(--accent);
+  --focus: var(--accent);
 
   --success: #4cba85;
   --success-soft: #10261c;
   --warning: #dda23c;
   --warning-soft: #2a1f0d;
-  --danger: #f0705c;
+  --danger: #ff9285;
+  --on-danger: #32100d;
   --danger-soft: #2a1411;
   --info: #7ba0ff;
   --info-soft: #131c33;
 
-  --focus: #7ba0ff;
-
-  --chart-1: #f2705a;
-  --chart-2: #e8e5da;
-  --chart-3: #9b9587;
-  --chart-4: #55524a;
-  --chart-grid: #262520;
+  --chart-2: #afbed0;
+  --map-1: #245760;
+  --map-2: #31797e;
+  --map-3: #42a09e;
+  --map-4: #6acbc0;
+  --map-5: #a7ecdc;
+  --chart-3: #93adb6;
+  --chart-4: #668b99;
 
   --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);

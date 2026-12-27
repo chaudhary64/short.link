@@ -8,13 +8,7 @@ import { buildCountryNameToCode } from "../../utils/countryCodes";
 import CountryFlag from "./CountryFlag";
 import { LuExpand, LuMinus, LuPlus } from "react-icons/lu";
 
-const RAMP = [
-  "var(--chart-4)",
-  "var(--chart-3)",
-  "var(--chart-1)",
-  "var(--accent)",
-  "var(--accent-ink)",
-];
+const RAMP = [1, 2, 3, 4, 5].map(i => "var(--map-" + i + ")");
 
 function featureBounds(f) {
   const g = f.geometry;
@@ -100,7 +94,7 @@ const WorldMapChart = ({ countries = [] }) => {
       const code = String(c?.country ?? "")
         .toUpperCase()
         .trim();
-      if (!/^[A-Z]{2}$/.test(code)) continue;
+      if (!/^[A-Z]{2}$/.test(code) || !(c.clicks > 0)) continue;
       byCode.set(code, (byCode.get(code) ?? 0) + (c.clicks ?? 0));
     }
     return byCode;
@@ -122,7 +116,6 @@ const WorldMapChart = ({ countries = [] }) => {
     return m;
   }, [worldFeatures]);
 
-  const maxClicks = Math.max(...data.values(), 1);
 
   const chartData = useMemo(
     () =>
@@ -132,29 +125,18 @@ const WorldMapChart = ({ countries = [] }) => {
     [data, codeToName],
   );
 
-  const colorScale = useMemo(
-    () => scaleQuantize().domain([0, maxClicks]).range(RAMP),
-    [maxClicks],
-  );
-
-  const legendRanges = useMemo(() => {
-    const step = maxClicks / RAMP.length;
-    return RAMP.map((color, i) => {
-      const from = Math.round(step * i);
-      const to = i === RAMP.length - 1 ? maxClicks : Math.round(step * (i + 1));
-      return {
-        color,
-        from,
-        to,
-        label:
-          i === 0
-            ? `${from}`
-            : i === RAMP.length - 1
-              ? `${to}+`
-              : `${from}–${to}`,
-      };
-    });
+  const maxClicks = Math.max(...chartData.map(row => row.value), 1);
+  const colorScale = useMemo(() => {
+    const colors = RAMP.slice(-Math.min(maxClicks, RAMP.length));
+    return scaleQuantize().domain([1, maxClicks + 1]).range(colors);
   }, [maxClicks]);
+
+  const legendRanges = colorScale.range().map(color => {
+    const [low, high] = colorScale.invertExtent(color);
+    const from = Math.ceil(low).toLocaleString();
+    const to = (Math.ceil(high) - 1).toLocaleString();
+    return { color, label: from === to ? from : from + "–" + to };
+  });
 
   const onFeatureClick = useCallback(
     (feature) => {
@@ -180,15 +162,16 @@ const WorldMapChart = ({ countries = [] }) => {
     [nameToBounds, baseScale],
   );
 
-  const zoomBy = useCallback(
-    (factor) => {
-      interactedRef.current = true;
-      setScale((s) =>
-        Math.max(baseScale, Math.min(baseScale * 24, s * factor)),
-      );
-    },
-    [baseScale],
-  );
+  const zoomBy = (factor) => {
+    const nextScale = Math.max(baseScale, Math.min(baseScale * 24, scale * factor));
+    const ratio = nextScale / scale;
+    interactedRef.current = nextScale !== baseScale;
+    // Scale about the visible center, including after selecting a country.
+    setTranslation(nextScale === baseScale
+      ? baseTranslation
+      : translation.map(value => 0.5 + (value - 0.5) * ratio));
+    setScale(nextScale);
+  };
   const resetView = useCallback(() => {
     interactedRef.current = false;
     setScale(baseScale);
@@ -201,18 +184,18 @@ const WorldMapChart = ({ countries = [] }) => {
       const code = nameToCode.get(name);
       const value = feature?.value;
       return (
-        <div className="flex flex-col gap-0.5 rounded-lg bg-[var(--surface-inverse)] px-2.5 py-1.5 text-xs text-[var(--ink-inverse)] shadow-lg">
+        <div role="tooltip" className="flex flex-col gap-0.5 w-max rounded-lg bg-[var(--surface-inverse)] px-2.5 py-1.5 text-xs text-[var(--ink-inverse)] shadow-lg">
           <span className="font-semibold flex items-center gap-1.5">
             <CountryFlag code={code} className="w-4 h-3" />
             {name}
           </span>
           {value != null ? (
-            <span className="text-[11px] text-[var(--ink-inverse)]/75">
+            <span className="text-xs text-[var(--ink-inverse)]">
               {Number(value).toLocaleString()}{" "}
               {Number(value) === 1 ? "click" : "clicks"}
             </span>
           ) : (
-            <span className="text-[11px] text-[var(--ink-inverse)]/75">No clicks</span>
+            <span className="text-xs text-[var(--ink-inverse)]">Outside this list</span>
           )}
         </div>
       );
@@ -223,12 +206,12 @@ const WorldMapChart = ({ countries = [] }) => {
   return (
     <div className="w-full">
       <div className="relative" ref={wrapRef}>
-        <div className="h-[340px] w-full sm:h-[460px] lg:h-[520px]">
+        <div className="analytics-map">
           <ResponsiveChoropleth
             data={chartData}
             features={worldFeatures}
             match="id"
-            domain={[0, maxClicks]}
+            domain={[1, maxClicks + 1]}
             colors={colorScale}
             unknownColor="var(--surface-3)"
             borderWidth={0.6}
@@ -271,21 +254,21 @@ const WorldMapChart = ({ countries = [] }) => {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {legendRanges.map((r, i) => (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Click ranges">
+          {chartData.length > 0 && legendRanges.map((r, i) => (
             <div key={i} className="flex items-center gap-1">
               <div
-                className="w-3 h-1.5 rounded-sm"
+                className="w-3 h-3 rounded-sm"
                 style={{ backgroundColor: r.color }}
               />
-              <span className="text-[9px] text-[var(--ink-3)]">{r.label}</span>
+              <span className="text-xs text-[var(--ink-3)]">{r.label}</span>
             </div>
           ))}
         </div>
         <span className="text-[11px] tabular-nums text-[var(--ink-3)]">
-          {data.size > 0
-            ? `${data.size} ${data.size === 1 ? "country" : "countries"} · hover to inspect, click to zoom`
-            : "No location data yet"}
+          {chartData.length > 0
+            ? "Select a country to zoom. Unshaded areas have no data in this list."
+            : "No mapped locations in this period."}
         </span>
       </div>
     </div>

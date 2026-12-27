@@ -9,44 +9,32 @@
    Verified with scripts/css-cascade.cjs.
    ────────────────────────────────────────────────────────────────────── */
 
-.g-empty-glyph {
-  line-height: 1;
-}
-
-.g-empty-title {
-  text-transform: uppercase;
-}
-
 .g-toast-region {
   pointer-events: none;
 }
 
 .g-toast {
   pointer-events: auto;
-  border-left: 2px solid var(--danger);
+  --toast-color: var(--danger);
   min-width: 240px;
   max-width: 340px;
 }
 
 .g-toast-success {
-  border-left-color: var(--success);
+  --toast-color: var(--success);
 }
 
 .g-toast-warning {
-  border-left-color: var(--warning);
+  --toast-color: var(--warning);
 }
 
 .g-toast-info {
-  border-left-color: var(--info);
+  --toast-color: var(--info);
 }
 
-.g-toast-title {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.g-toast-body {
-  opacity: 0.8;
+.g-toast-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .g-toast-close {
@@ -63,55 +51,62 @@
 
 
 /* ── Empty / error / skeleton ──────────────────────────────────────────── */
-.empty,
-.g-empty {
+.state-panel, .state-inline {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-12) var(--space-6);
-  text-align: center;
-  border: 1px dashed var(--line-2);
-  border-radius: var(--r-lg);
-  background: var(--surface-2);
-}
-
-.empty-glyph,
-.g-empty-glyph {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-bottom: var(--space-1);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--ink-4);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-}
-
-.empty-title,
-.g-empty-title {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: 600;
-  letter-spacing: var(--tracking-tight);
+  gap: 16px;
+  padding: 20px;
   color: var(--ink);
+  background: var(--surface);
 }
-
-.empty-sub,
-.g-empty-sub {
+.state-panel {
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(32px, 6vw, 76px) 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  text-align: center;
+}
+.state-stamp {
+  width: 134px;
+  padding: 9px;
+  margin-bottom: 8px;
+  background: #fffdf4;
+  outline: 1px solid #dbd8c9;
+  outline-offset: -5px;
+  transform: rotate(-6deg);
+  box-shadow: 0 4px 12px #03273626;
+}
+.state-stamp img { display: block; width: 100%; height: auto; }
+.state-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--accent-ink);
+}
+[data-kind="error"] > .state-icon { color: var(--danger); }
+.state-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+}
+.empty-sub {
   margin: 0;
   max-width: 46ch;
   font-size: var(--text-base);
   color: var(--ink-3);
+  line-height: 1.55;
 }
-
-.empty-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+.state-title + .empty-sub { margin-top: 6px; text-wrap: pretty; }
+.state-inline { flex-wrap: wrap; gap: 12px; }
+.state-inline > div { flex: 1 1 180px; }
+.state-inline .state-title { font-size: var(--text-md); }
+.state-inline .state-icon { width: 20px; height: 20px; }
+.state-panel .ui-btn, .state-inline .ui-btn { min-height: 40px; font-size: var(--text-base); }
+@media (max-width: 640px) {
+  .state-panel .ui-btn, .state-inline .ui-btn { min-height: 44px; }
 }
 
 .skeleton {

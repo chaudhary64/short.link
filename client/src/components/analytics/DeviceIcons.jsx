@@ -72,9 +72,9 @@ const OsIcon = ({ name, className = "w-3.5 h-3.5" }) => {
 };
 
 const DeviceIcon = ({ type, className = "w-3.5 h-3.5" }) => {
-  if (type === "mobile")
+  if (type?.toLowerCase() === "mobile")
     return <LuSmartphone className={className} {...hidden} />;
-  if (type === "tablet") return <LuTablet className={className} {...hidden} />;
+  if (type?.toLowerCase() === "tablet") return <LuTablet className={className} {...hidden} />;
   return <LuMonitor className={className} {...hidden} />;
 };
 

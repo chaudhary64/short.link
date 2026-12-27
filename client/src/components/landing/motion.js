@@ -28,6 +28,3 @@ export const RISE = 0.45;
 /* Between the semantic chunks of one entrance (title, description, actions)
    and between the lines of a headline. */
 export const STAGGER = 0.1;
-
-/* Marquee pace, in pixels per second, whatever the strip ends up measuring. */
-export const MARQUEE_SPEED = 60;

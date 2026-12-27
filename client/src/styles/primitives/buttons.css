@@ -9,25 +9,6 @@
    Verified with scripts/css-cascade.cjs.
    ────────────────────────────────────────────────────────────────────── */
 
-.g-btn:hover {
-  border-color: var(--danger);
-  color: var(--ink-inverse);
-}
-
-.g-btn:focus-visible {
-  outline: 3px solid var(--info);
-  outline-offset: 2px;
-}
-
-.g-btn-red {
-  border-color: var(--danger);
-}
-
-.g-btn-red:hover {
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
 .g-btn-common {
   display: inline-flex;
   align-items: center;
@@ -44,7 +25,7 @@
 }
 
 .g-btn-common:focus-visible {
-  outline: 3px solid var(--info);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -53,7 +34,7 @@
   cursor: not-allowed;
 }
 
-.g-btn-ghost:hover {
+.g-btn-ghost:where(:hover:not(:disabled, [aria-disabled="true"])) {
   text-decoration: underline;
 }
 
@@ -71,9 +52,9 @@
   height: var(--btn-h);
   padding: 0 var(--space-3);
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
-  background: var(--ink);
-  color: var(--ink-inverse);
+  border-radius: var(--r-md);
+  background: var(--primary);
+  color: var(--on-primary);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -87,9 +68,9 @@
     opacity var(--dur-1) var(--ease-out);
 }
 
-.ui-btn:hover,
-.g-btn:hover {
-  background: color-mix(in srgb, var(--ink) 86%, var(--bg));
+.ui-btn:where(:hover:not(:disabled, [aria-disabled="true"])),
+.g-btn:where(:hover:not(:disabled, [aria-disabled="true"])) {
+  background: var(--primary-hover);
 }
 
 .ui-btn:active,
@@ -112,8 +93,8 @@
   box-shadow: var(--shadow-xs);
 }
 
-.ui-btn--secondary:hover,
-.g-btn-line:hover {
+.ui-btn--secondary:where(:hover:not(:disabled, [aria-disabled="true"])),
+.g-btn-line:where(:hover:not(:disabled, [aria-disabled="true"])) {
   background: var(--surface-3);
   border-color: var(--line-strong);
   color: var(--ink);
@@ -126,7 +107,7 @@
   box-shadow: none;
 }
 
-.g-btn-ghost:hover {
+.g-btn-ghost:where(:hover:not(:disabled, [aria-disabled="true"])) {
   background: var(--surface-3);
   color: var(--ink);
 }
@@ -134,11 +115,11 @@
 .ui-btn--danger,
 .g-btn-red {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 
-.ui-btn--danger:hover,
-.g-btn-red:hover {
+.ui-btn--danger:where(:hover:not(:disabled, [aria-disabled="true"])),
+.g-btn-red:where(:hover:not(:disabled, [aria-disabled="true"])) {
   background: color-mix(in srgb, var(--danger) 88%, #000);
 }
 

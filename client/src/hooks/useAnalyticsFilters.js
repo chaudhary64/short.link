@@ -10,11 +10,8 @@ const iso = (t) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 };
-const toLocalDate = (dateStr) => {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
-const daysAgo = (n, base) => iso(toLocalDate(base).getTime() - n * DAY);
+const daysAgo = (n, base) =>
+  new Date(Date.parse(base) - n * DAY).toISOString().slice(0, 10);
 
 export const useAnalyticsFilters = (
   links,

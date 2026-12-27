@@ -37,8 +37,11 @@ export const resolvePreference = (preference) =>
 export const themeForPath = (pathname) =>
   isAppPath(pathname) ? resolvePreference(readPreference()) : "light";
 
-export const applyTheme = (resolved) => {
+export const applyTheme = (resolved, inApp = true) => {
   const root = document.documentElement;
+  root.toggleAttribute("data-app", inApp);
   root.setAttribute("data-theme", resolved);
   root.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(root).backgroundColor;
 };

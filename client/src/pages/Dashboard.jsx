@@ -1,3 +1,4 @@
+import { StatePanel, LoadError } from "../components/ui/StatePanel";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -11,13 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  LuArrowUpRight,
-  LuChartLine,
-  LuLink2,
-  LuPlus,
-  LuRotateCw,
-} from "react-icons/lu";
+import { LuArrowUpRight, LuPlus } from "react-icons/lu";
 import { getAnalytics } from "../api/analytics";
 import { getAllLinks } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
@@ -200,88 +195,75 @@ const Dashboard = () => {
 
   const isInitialLoading =
     linksQuery.isLoading || (currentQuery.isLoading && !analytics);
-  const hasError = currentQuery.isError && !analytics;
+  const linksFailed = linksQuery.isError && !linksQuery.data;
+  const hasError = linksFailed || (links.length > 0 && currentQuery.isError && !analytics);
 
   if (isInitialLoading) return <OverviewSkeleton />;
 
-  const isEmpty = !linksQuery.isLoading && links.length === 0;
+  const isEmpty = !linksFailed && !linksQuery.isLoading && links.length === 0;
 
   return (
     <div className="page">
       <header className="page-head">
         <div>
-          <div className="page-eyebrow">Workspace overview</div>
           <h1 className="page-title">Overview</h1>
           <p className="page-desc">
-            {isEmpty
+            {linksFailed ? "Link data unavailable" : isEmpty
               ? "Create your first short link to start collecting traffic."
               : `Traffic across ${links.length} ${
                   links.length === 1 ? "link" : "links"
                 } · last ${range.days} days`}
           </p>
         </div>
-        <div className="page-actions">
-          <div className="segmented" role="group" aria-label="Date range">
-            {RANGES.map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                aria-pressed={rangeKey === option.key}
-                onClick={() => setRangeKey(option.key)}
-              >
-                {option.label}
-              </button>
-            ))}
+        {!isEmpty && (
+          <div className="page-actions">
+            <div className="segmented" role="group" aria-label="Date range">
+              {RANGES.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={rangeKey === option.key}
+                  onClick={() => setRangeKey(option.key)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="ui-btn ui-btn--sm"
+              onClick={() => navigate("/links?create=1")}
+            >
+              <LuPlus className="w-3.5 h-3.5" aria-hidden />
+              New link
+            </button>
           </div>
-          <button
-            type="button"
-            className="ui-btn ui-btn--sm"
-            onClick={() => navigate("/links?create=1")}
-          >
-            <LuPlus className="w-3.5 h-3.5" aria-hidden />
-            New link
-          </button>
-        </div>
+        )}
       </header>
 
       {hasError && (
-        <div className="empty" role="alert">
-          <div className="empty-glyph">!</div>
-          <h2 className="empty-title">Could not load your overview</h2>
-          <p className="empty-sub">
-            The analytics request failed. Your links are unaffected.
-          </p>
-          <div className="empty-actions">
-            <button
-              type="button"
-              className="ui-btn ui-btn--secondary ui-btn--sm"
-              onClick={() => currentQuery.refetch()}
-            >
-              <LuRotateCw className="w-3 h-3" aria-hidden />
-              Try again
-            </button>
-          </div>
-        </div>
+        <LoadError
+          title={linksFailed ? "Could not load your links" : "Could not load traffic"}
+          busy={linksQuery.isFetching || currentQuery.isFetching}
+          onRetry={() => {
+            if (linksFailed) linksQuery.refetch();
+            if (currentQuery.isError) currentQuery.refetch();
+            if (topLinksQuery.isError) topLinksQuery.refetch();
+            if (previousQuery.isError) previousQuery.refetch();
+          }}
+        />
       )}
 
       {!hasError && isEmpty && (
-        <div className="empty">
-          <div className="empty-glyph">
-            <LuLink2 className="w-4 h-4" aria-hidden />
-          </div>
-          <h2 className="empty-title">No links yet</h2>
-          <p className="empty-sub">
-            Shorten a destination and every click is attributed here by
-            country, device and referrer. Nothing is pre-filled — this space
-            stays empty until you have traffic.
-          </p>
-          <div className="empty-actions">
-            <Link className="ui-btn ui-btn--sm" to="/links?create=1">
-              <LuPlus className="w-3.5 h-3.5" aria-hidden />
-              Create your first link
+        <StatePanel
+          title="No links yet"
+          body="Share your first short link or print its QR code. Once someone opens it, you’ll see clicks and visitors here."
+          action={
+            <Link className="ui-btn" to="/links?create=1">
+              <LuPlus size={16} aria-hidden /> Create your first link
             </Link>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {!hasError && !isEmpty && (
@@ -419,7 +401,11 @@ const Dashboard = () => {
                 </Link>
               </div>
               <div className="panel-body" style={{ padding: 0 }}>
-                {topLinks.length === 0 ? (
+                {topLinksQuery.isLoading ? (
+                  <p className="p-4" role="status">Loading top links…</p>
+                ) : topLinksQuery.isError && !topLinksQuery.data ? (
+                  <LoadError compact title="Could not load top links" onRetry={topLinksQuery.refetch} busy={topLinksQuery.isFetching} />
+                ) : topLinks.length === 0 ? (
                   <p
                     className="empty-sub"
                     style={{ padding: "var(--space-5)" }}
@@ -452,7 +438,13 @@ const Dashboard = () => {
                               gap: 8,
                             }}
                           >
-                            <span className="ui-code">{link.short_code}</span>
+                            <Link
+                              className="ui-code overview-link"
+                              title={link.short_code}
+                              to={`/links?q=${encodeURIComponent(link.short_code)}`}
+                            >
+                              {link.short_code}
+                            </Link>
                             {link.status === "disabled" && (
                               <span className="badge" data-tone="paused">
                                 Paused
@@ -567,18 +559,12 @@ const Dashboard = () => {
 
           {summary.clicks === 0 && (
             <div className="panel">
-              <div className="panel-body" style={{ display: "flex", gap: 10 }}>
-                <LuChartLine
-                  className="w-4 h-4 shrink-0"
-                  style={{ color: "var(--ink-4)", marginTop: 2 }}
-                  aria-hidden
-                />
-                <p className="empty-sub" style={{ margin: 0 }}>
-                  Your links exist but haven&apos;t received clicks in the last{" "}
-                  {range.days} days. Sharing a link or opening its QR code will
-                  populate this view — nothing here is simulated.
-                </p>
-              </div>
+              <StatePanel
+                compact
+                title="No clicks in this period"
+                body="Copy a link or download its QR code to share it."
+                action={<Link to="/links" className="ui-btn ui-btn--secondary">View links</Link>}
+              />
             </div>
           )}
         </>

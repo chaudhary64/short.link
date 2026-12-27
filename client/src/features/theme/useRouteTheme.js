@@ -1,3 +1,4 @@
+import { isAppPath } from "./routes";
 import { useLayoutEffect } from "react";
 import { applyTheme, themeForPath } from "./theme";
 
@@ -9,6 +10,6 @@ import { applyTheme, themeForPath } from "./theme";
    session resolves. Public routes get light, the app gets the saved choice. */
 export const useRouteTheme = (pathname) => {
   useLayoutEffect(() => {
-    applyTheme(themeForPath(pathname));
+    applyTheme(themeForPath(pathname), isAppPath(pathname));
   }, [pathname]);
 };

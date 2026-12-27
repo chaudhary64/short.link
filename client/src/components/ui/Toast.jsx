@@ -25,8 +25,7 @@ const ToastItem = ({ toast, onRemove }) => {
 
   return (
     <div
-      role="alert"
-      aria-live="assertive"
+      role={variant === "error" ? "alert" : "status"}
       className={`g-toast relative ${variantCls}`}
     >
       <div className="pr-4">

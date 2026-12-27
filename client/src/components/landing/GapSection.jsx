@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  LuCheck, LuQrCode, LuFrame, LuLink2, LuReceipt, LuUserRound, LuUtensils,
+  LuUndo2, LuArrowRight, LuQrCode, LuFrame, LuLink2, LuReceipt, LuUserRound, LuUtensils,
 } from "react-icons/lu";
 import Avatar from "../ui/Avatar";
 import { Poster, Receipt, TableCard } from "./PrintExamples";
@@ -45,6 +45,7 @@ const examples = [
 
 export default function GapSection() {
   const [example, setExample] = useState(examples[0]);
+  const [updated, setUpdated] = useState(false);
   const { id, artwork: Artwork, link, before, after } = example;
 
   return (
@@ -60,7 +61,10 @@ export default function GapSection() {
                   name="link-example"
                   value={item.id}
                   checked={id === item.id}
-                  onChange={() => setExample(item)}
+                  onChange={() => {
+                    setExample(item);
+                    setUpdated(false);
+                  }}
                 />
                 <item.icon size={17} aria-hidden />
                 {item.label}
@@ -80,9 +84,21 @@ export default function GapSection() {
           </div>
           <div className="l-route" role="group" aria-label="Example destination change">
             <strong><LuLink2 aria-hidden />{link}</strong>
-            <del><span className="sr-only">Previous destination </span>{before}</del>
-            <ins><span className="sr-only">New destination </span>{after}</ins>
-            <span><LuCheck size={16} aria-hidden /> Destination updated</span>
+            <div aria-live="polite" aria-atomic="true">
+              <p className={updated ? "" : "is-current"}>
+                <span>{updated ? "Previous" : "Current"}</span>{before}
+              </p>
+              <p className={updated ? "is-current" : ""}>
+                <span>{updated ? "Current" : "New"}</span>{after}
+              </p>
+            </div>
+            <button type="button" onClick={() => setUpdated(!updated)}>
+              {updated ? (
+                <><LuUndo2 aria-hidden /> Reset example</>
+              ) : (
+                <>{id === "menu" ? "Switch to summer" : "Update destination"} <LuArrowRight aria-hidden /></>
+              )}
+            </button>
           </div>
         </div>
         <p className="l-gap-qr">

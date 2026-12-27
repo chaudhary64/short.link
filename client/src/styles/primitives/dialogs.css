@@ -46,7 +46,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: rgba(17, 16, 10, 0.42);
+  background: rgba(8, 23, 30, 0.52);
   backdrop-filter: blur(2px);
   animation: fade-in var(--dur-2) var(--ease-out);
 }
@@ -171,6 +171,11 @@
   cursor: pointer;
 }
 
+.g-modal-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .g-modal-close:hover {
   background: var(--surface-3);
   color: var(--ink);
@@ -195,4 +200,19 @@
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: #fff;
+}
+
+.qr-style {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.qr-style[aria-pressed="true"], .qr-style:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }

@@ -1,8 +1,9 @@
+import { LoadError } from "../components/ui/StatePanel";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 import { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { motion, AnimatePresence } from "motion/react";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../components/ui/Button";
 import ModalSheet from "../components/ui/ModalSheet";
@@ -21,11 +22,7 @@ import {
   revokeSession,
   revokeAllSessions,
 } from "../api/auth";
-import {
-  BrowserIcon,
-  DeviceIcon,
-  OsIcon,
-} from "../components/analytics/DeviceIcons";
+import { DeviceIcon } from "../components/analytics/DeviceIcons";
 import { formatDateTime } from "../utils/format";
 import { useUserInfo, useUserActions } from "../features/user/useUserActions";
 import { useAuthActions } from "../features/auth/useAuthActions";
@@ -33,7 +30,7 @@ import { useToast } from "../features/toast/useToast.jsx";
 import { POLL_INTERVAL_MS, REFETCH_ON_WINDOW_FOCUS } from "../config/polling";
 import { useGoogleLogin } from "@react-oauth/google";
 import {
-  LuCheck,
+  LuSun,
   LuEye,
   LuEyeOff,
   LuInfo,
@@ -62,11 +59,12 @@ const formatDate = (iso) =>
 
 const SECTIONS = [
   { id: "profile", label: "Profile", icon: "person" },
-  { id: "signin", label: "Sign-in Methods", icon: "lock" },
+  { id: "signin", label: "Sign-in methods", icon: "lock" },
+  { id: "appearance", label: "Appearance", icon: "sun" },
   { id: "security", label: "Security", icon: "shield" },
-  { id: "developer", label: "API Keys", icon: "key" },
+  { id: "developer", label: "API keys", icon: "key" },
   { id: "sessions", label: "Sessions", icon: "devices" },
-  { id: "danger", label: "Danger Zone", icon: "warning" },
+  { id: "danger", label: "Danger zone", icon: "warning" },
 ];
 
 const sessionDeviceLabel = (s) => {
@@ -83,6 +81,7 @@ const sessionLocation = (s) => {
 
 function SectionIcon({ name, className = "w-4 h-4" }) {
   const icons = {
+    sun: <LuSun className={className} />,
     person: <LuUser className={className} />,
     lock: <LuLockKeyhole className={className} />,
     shield: <LuShield className={className} />,
@@ -133,7 +132,12 @@ function DeleteModal({ open, onClose, onConfirm, isPending }) {
           >
             {isPending ? "Deleting…" : "Delete my account"}
           </Button>
-          <Button variant="secondary" size="medium" onClick={onClose}>
+          <Button
+            variant="secondary"
+            size="medium"
+            disabled={isPending}
+            onClick={onClose}
+          >
             Cancel
           </Button>
         </>
@@ -153,7 +157,7 @@ function DeleteModal({ open, onClose, onConfirm, isPending }) {
           type="text"
           value={confirmText}
           onChange={(e) => setConfirmText(e.target.value)}
-          className="g-input"
+          className="ui-input settings-code"
           placeholder="DELETE"
           aria-describedby="delete-confirmation-hint"
         />
@@ -221,28 +225,6 @@ function EyeIcon({ open }) {
   );
 }
 
-function SuccessAnimation({ show }) {
-  if (!show) return null;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.5 }}
-      className="absolute inset-0 flex items-center justify-center bg-[var(--surface)]/90 z-10"
-    >
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
-        className="w-16 h-16 bg-[var(--success)] flex items-center justify-center"
-      >
-        <LuCheck className="w-8 h-8 text-white" />
-      </motion.div>
-    </motion.div>
-  );
-}
-
 const Settings = () => {
   const navigate = useNavigate();
   const toast = useToast();
@@ -272,7 +254,6 @@ const Settings = () => {
   const [isEmailEditing, setIsEmailEditing] = useState(false);
   const [emailOtp, setEmailOtp] = useState("");
   const [emailStep, setEmailStep] = useState("input");
-  const emailInputRef = useRef(null);
 
   const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -282,7 +263,6 @@ const Settings = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
 
   const updateProfileMutation = useMutation({
     mutationFn: updateUser,
@@ -301,8 +281,6 @@ const Settings = () => {
       setIsEmailEditing(false);
       setEmailStep("input");
       setEmailOtp("");
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 1500);
       toast.success(
         "Profile updated!",
         "Your profile has been updated successfully.",
@@ -346,12 +324,10 @@ const Settings = () => {
         has_password,
         has_google,
       });
-      setIsEditingProfile(false);
+      setIsEditingProfile(editName.trim() !== name);
       setIsEmailEditing(false);
       setEmailStep("input");
       setEmailOtp("");
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 1500);
       toast.success(
         "Email updated!",
         "Your email has been changed successfully.",
@@ -487,6 +463,7 @@ const Settings = () => {
     data: sessionsData,
     isLoading: sessionsLoading,
     isError: sessionsError,
+    isFetching: sessionsFetching,
     refetch: refetchSessions,
   } = useQuery({
     queryKey: ["SESSIONS"],
@@ -567,8 +544,8 @@ const Settings = () => {
 
   const handleProfileSave = (e) => {
     e.preventDefault();
-    if (!editName.trim()) {
-      toast.warning("Name required", "Please enter your name.");
+    if (editName.trim().length < 2) {
+      toast.warning("Name required", "Enter at least two characters.");
       return;
     }
     updateProfileMutation.mutate({ name: editName.trim() });
@@ -654,6 +631,10 @@ const Settings = () => {
     changePasswordMutation.mutate({ currentPassword, newPassword });
   };
 
+  const profileBusy =
+    updateProfileMutation.isPending ||
+    requestEmailChangeMutation.isPending ||
+    verifyEmailChangeMutation.isPending;
   const canLoginWithPassword = has_password;
   const canLoginWithGoogle = has_google;
   const memberYear = created_at ? new Date(created_at).getFullYear() : "—";
@@ -669,17 +650,18 @@ const Settings = () => {
       <DeleteModal
         key={`delete-${showDeleteConfirm ? "open" : "closed"}`}
         open={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={() => {
-          deleteAccountMutation.mutate();
-          setShowDeleteConfirm(false);
-        }}
+        onClose={() =>
+          !deleteAccountMutation.isPending && setShowDeleteConfirm(false)
+        }
+        onConfirm={() => deleteAccountMutation.mutate()}
         isPending={deleteAccountMutation.isPending}
       />
       <SignOutAllModal
         key={`signout-${showSignOutAll ? "open" : "closed"}`}
         open={showSignOutAll}
-        onClose={() => setShowSignOutAll(false)}
+        onClose={() =>
+          !revokeAllSessionsMutation.isPending && setShowSignOutAll(false)
+        }
         onConfirm={() => revokeAllSessionsMutation.mutate()}
         isPending={revokeAllSessionsMutation.isPending}
       />
@@ -689,7 +671,7 @@ const Settings = () => {
           <div className="page-eyebrow">Account</div>
           <h1 className="page-title">Settings</h1>
           <p className="page-desc">
-            Profile, sign-in methods, security and sessions for {email}.
+            Manage your profile, sign-in methods, API keys and devices.
           </p>
         </div>
       </header>
@@ -704,9 +686,7 @@ const Settings = () => {
               key={section.id}
               type="button"
               className="side-link"
-              aria-current={
-                activeSection === section.id ? "true" : undefined
-              }
+              aria-current={activeSection === section.id ? "true" : undefined}
               onClick={() => scrollToSection(section.id)}
             >
               <SectionIcon name={section.icon} className="icon w-4 h-4" />
@@ -767,155 +747,137 @@ const Settings = () => {
                 </div>
               ) : (
                 <form
-                  onSubmit={handleProfileSave}
-                  className="g-form"
-                  style={{ maxWidth: 420 }}
+                  className="g-form settings-form"
+                  onSubmit={
+                    !isEmailEditing
+                      ? handleProfileSave
+                      : emailStep === "input"
+                        ? handleEmailChangeRequest
+                        : handleEmailVerification
+                  }
                 >
-                  <div className="ui-field">
-                    <label className="ui-label" htmlFor="edit-name">
-                      Display name
-                    </label>
-                    <input
-                      id="edit-name"
-                      type="text"
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="ui-input"
-                      placeholder="Your name"
-                      autoFocus
-                      aria-describedby="name-hint"
-                    />
-                    <p id="name-hint" className="metric-meta">
-                      Between 2 and 50 characters.
-                    </p>
-                  </div>
-
-                  <div className="ui-field">
-                    <span className="ui-label">Email address</span>
-                    {isEmailEditing ? (
-                      <>
-                        {emailStep === "input" ? (
-                          <div className="stack-sm">
-                            {canLoginWithGoogle && (
-                              <p className="inline-note">
-                                <LuInfo className="w-3.5 h-3.5 shrink-0" />
-                                Changing your email does not affect Google
-                                sign-in.
-                              </p>
-                            )}
-                            <input
-                              ref={emailInputRef}
-                              type="email"
-                              value={editEmail}
-                              onChange={(e) => setEditEmail(e.target.value)}
-                              className="ui-input"
-                              placeholder="new@example.com"
-                              autoFocus
-                            />
-                            <div className="row-actions" style={{ justifyContent: "flex-start" }}>
-                              <Button
-                                type="button"
-                                variant="primary"
-                                size="small"
-                                onClick={handleEmailChangeRequest}
-                                disabled={requestEmailChangeMutation.isPending}
-                              >
-                                {requestEmailChangeMutation.isPending
-                                  ? "Sending…"
-                                  : "Send code"}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="small"
-                                onClick={() => {
-                                  setIsEmailEditing(false);
-                                  setEditEmail(email);
-                                }}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="stack-sm">
-                            <input
-                              type="text"
-                              value={emailOtp}
-                              onChange={(e) => setEmailOtp(e.target.value)}
-                              className="ui-input otp-input"
-                              placeholder="000000"
-                              autoFocus
-                              maxLength={6}
-                              inputMode="numeric"
-                              aria-label="Six digit verification code"
-                            />
-                            <p className="metric-meta">
-                              Code sent to {editEmail}. Check your spam folder
-                              if it does not arrive.
-                            </p>
-                            <div className="row-actions" style={{ justifyContent: "flex-start" }}>
-                              <Button
-                                type="button"
-                                variant="primary"
-                                size="small"
-                                onClick={handleEmailVerification}
-                                disabled={verifyEmailChangeMutation.isPending}
-                              >
-                                {verifyEmailChangeMutation.isPending
-                                  ? "Verifying…"
-                                  : "Verify"}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="small"
-                                onClick={() => setEmailStep("input")}
-                              >
-                                Back
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div style={{ display: "flex", gap: 8 }}>
+                  {!isEmailEditing ? (
+                    <>
+                      <div className="ui-field">
+                        <label className="ui-label" htmlFor="edit-name">
+                          Display name
+                        </label>
                         <input
-                          type="email"
-                          value={email}
-                          disabled
+                          id="edit-name"
                           className="ui-input"
-                          style={{ color: "var(--ink-4)" }}
+                          autoComplete="name"
+                          required
+                          minLength={2}
+                          maxLength={50}
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          autoFocus
+                          aria-describedby="name-hint"
                         />
-                        <button
-                          type="button"
-                          className="ui-btn ui-btn--secondary ui-btn--sm"
-                          onClick={() => setIsEmailEditing(true)}
-                        >
-                          Change
-                        </button>
+                        <p id="name-hint" className="settings-hint">
+                          Use 2 to 50 characters.
+                        </p>
                       </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: "flex", gap: 8 }}>
-                    {!isEmailEditing && (
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="small"
-                        disabled={updateProfileMutation.isPending}
-                      >
-                        {updateProfileMutation.isPending ? "Saving…" : "Save"}
-                      </Button>
-                    )}
+                      <div className="ui-field">
+                        <label className="ui-label" htmlFor="profile-email">
+                          Email address
+                        </label>
+                        <div className="settings-actions">
+                          <input
+                            className="ui-input"
+                            id="profile-email"
+                            value={email}
+                            readOnly
+                          />
+                          <Button
+                            variant="secondary"
+                            disabled={profileBusy}
+                            onClick={() => setIsEmailEditing(true)}
+                          >
+                            Change email
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  ) : emailStep === "input" ? (
+                    <div className="ui-field">
+                      <label className="ui-label" htmlFor="edit-email">
+                        New email address
+                      </label>
+                      <input
+                        id="edit-email"
+                        key="email"
+                        className="ui-input"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        autoFocus
+                        value={editEmail}
+                        disabled={profileBusy}
+                        onChange={(e) => setEditEmail(e.target.value)}
+                      />
+                      {canLoginWithGoogle && (
+                        <p className="inline-note">
+                          <LuInfo className="w-4 h-4 shrink-0" />
+                          Changing your email leaves Google sign-in unchanged.
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="ui-field">
+                      <label className="ui-label" htmlFor="email-code">
+                        Verification code
+                      </label>
+                      <input
+                        id="email-code"
+                        key="otp"
+                        required
+                        className="ui-input otp-input"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        value={emailOtp}
+                        onChange={(e) =>
+                          setEmailOtp(
+                            e.target.value.replace(/\D/g, "").slice(0, 6),
+                          )
+                        }
+                        pattern="[0-9]{6}"
+                        aria-describedby="code-hint"
+                      />
+                      <p className="settings-hint" id="code-hint">
+                        Enter the six digits sent to {editEmail}. Check your
+                        spam folder if the email hasn’t arrived.
+                      </p>
+                    </div>
+                  )}
+                  <div className="settings-actions">
+                    <Button type="submit" disabled={profileBusy}>
+                      {!isEmailEditing
+                        ? profileBusy
+                          ? "Saving…"
+                          : "Save name"
+                        : emailStep === "input"
+                          ? profileBusy
+                            ? "Sending…"
+                            : "Send code"
+                          : profileBusy
+                            ? "Verifying…"
+                            : "Verify email"}
+                    </Button>
                     <Button
-                      type="button"
                       variant="secondary"
-                      size="small"
-                      onClick={cancelProfileEdit}
+                      disabled={profileBusy}
+                      onClick={() => {
+                        if (!isEmailEditing) return cancelProfileEdit();
+                        setEmailOtp("");
+                        if (emailStep === "verify")
+                          return setEmailStep("input");
+                        setEditEmail(email);
+                        setIsEmailEditing(false);
+                      }}
                     >
-                      Cancel
+                      {isEmailEditing ? "Back" : "Cancel"}
                     </Button>
                   </div>
                 </form>
@@ -938,7 +900,7 @@ const Settings = () => {
               <span className="settings-row-icon">
                 <LuMail className="w-4 h-4" />
               </span>
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="settings-detail">
                 <p className="settings-row-title">Email &amp; password</p>
                 <p className="settings-row-desc">
                   {canLoginWithPassword
@@ -961,7 +923,7 @@ const Settings = () => {
               <span className="settings-row-icon">
                 <GoogleLogo className="w-4 h-4" />
               </span>
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="settings-detail">
                 <p className="settings-row-title">Google account</p>
                 <p className="settings-row-desc">
                   {canLoginWithGoogle
@@ -988,13 +950,17 @@ const Settings = () => {
           </section>
 
           {/* ── Appearance ──────────────────────────────────────────── */}
-          <section id="appearance" className="panel">
+          <section
+            id="appearance"
+            ref={registerSection("appearance")}
+            className="panel"
+          >
             <div className="panel-head">
               <h2 className="panel-title">Appearance</h2>
               <span className="panel-sub">Theme for this browser</span>
             </div>
             <div className="settings-row">
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="settings-detail">
                 <p className="settings-row-title">Colour theme</p>
                 <p className="settings-row-desc">
                   System follows your operating system preference.
@@ -1030,7 +996,7 @@ const Settings = () => {
               <span className="settings-row-icon">
                 <LuShield className="w-4 h-4" />
               </span>
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="settings-detail">
                 <p className="settings-row-title">
                   {has_password ? "Password" : "Set a password"}
                 </p>
@@ -1046,7 +1012,11 @@ const Settings = () => {
                 <button
                   type="button"
                   className="ui-btn ui-btn--secondary ui-btn--sm"
-                  onClick={() => setIsPasswordFormOpen(true)}
+                  onClick={() => {
+                    setShowCurrentPassword(false);
+                    setShowNewPassword(false);
+                    setIsPasswordFormOpen(true);
+                  }}
                 >
                   {has_password ? "Change" : "Set password"}
                 </button>
@@ -1058,12 +1028,7 @@ const Settings = () => {
                 onSubmit={
                   has_password ? handlePasswordChange : handleSetPassword
                 }
-                className="g-form"
-                style={{
-                  padding: "16px",
-                  borderTop: "1px solid var(--line)",
-                  background: "var(--surface-2)",
-                }}
+                className="g-form settings-form settings-password"
               >
                 {has_password && (
                   <div className="ui-field">
@@ -1073,6 +1038,8 @@ const Settings = () => {
                     <div style={{ position: "relative" }}>
                       <input
                         id="current-password"
+                        required
+                        autoComplete="current-password"
                         type={showCurrentPassword ? "text" : "password"}
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
@@ -1093,7 +1060,6 @@ const Settings = () => {
                           top: "50%",
                           transform: "translateY(-50%)",
                         }}
-                        tabIndex={-1}
                         aria-label={
                           showCurrentPassword
                             ? "Hide current password"
@@ -1113,6 +1079,8 @@ const Settings = () => {
                   <div style={{ position: "relative" }}>
                     <input
                       id="new-password"
+                      required
+                      autoComplete="new-password"
                       type={showNewPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -1133,9 +1101,10 @@ const Settings = () => {
                         top: "50%",
                         transform: "translateY(-50%)",
                       }}
-                      tabIndex={-1}
                       aria-label={
-                        showNewPassword ? "Hide new password" : "Show new password"
+                        showNewPassword
+                          ? "Hide new password"
+                          : "Show new password"
                       }
                     >
                       <EyeIcon open={showNewPassword} />
@@ -1150,8 +1119,22 @@ const Settings = () => {
                   </label>
                   <input
                     id="confirm-password"
+                    required
+                    autoComplete="new-password"
                     type="password"
                     value={confirmPassword}
+                    aria-invalid={Boolean(
+                      newPassword &&
+                      confirmPassword &&
+                      newPassword !== confirmPassword,
+                    )}
+                    aria-describedby={
+                      newPassword &&
+                      confirmPassword &&
+                      newPassword !== confirmPassword
+                        ? "password-error"
+                        : undefined
+                    }
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="ui-input"
                     placeholder="Confirm password"
@@ -1159,23 +1142,17 @@ const Settings = () => {
                   {newPassword &&
                     confirmPassword &&
                     newPassword !== confirmPassword && (
-                      <p
-                        style={{
-                          margin: 0,
-                          fontSize: "var(--text-xs)",
-                          color: "var(--danger)",
-                        }}
-                      >
+                      <p id="password-error" className="settings-error">
                         Passwords do not match
                       </p>
                     )}
                 </div>
 
-                <div style={{ display: "flex", gap: 8 }}>
+                <div className="settings-actions">
                   <Button
                     type="submit"
                     variant="primary"
-                    size="small"
+                    size="medium"
                     disabled={
                       changePasswordMutation.isPending ||
                       setPasswordMutation.isPending
@@ -1192,7 +1169,7 @@ const Settings = () => {
                   <Button
                     type="button"
                     variant="secondary"
-                    size="small"
+                    size="medium"
                     onClick={() => {
                       setIsPasswordFormOpen(false);
                       setCurrentPassword("");
@@ -1224,7 +1201,9 @@ const Settings = () => {
           >
             <div className="panel-head">
               <h2 className="panel-title">Sessions</h2>
-              <span className="panel-sub">Devices signed in to this account</span>
+              <span className="panel-sub">
+                Devices signed in to this account
+              </span>
               {sessions.length > 0 && (
                 <button
                   type="button"
@@ -1251,23 +1230,19 @@ const Settings = () => {
               ))}
 
             {!sessionsLoading && sessionsError && (
-              <div className="settings-row">
-                <p className="settings-row-desc">
-                  Could not load sessions.{" "}
-                  <button
-                    type="button"
-                    className="g-tab-clear"
-                    onClick={() => refetchSessions()}
-                  >
-                    Try again
-                  </button>
-                </p>
-              </div>
+              <LoadError
+                compact
+                title="Could not load sessions"
+                busy={sessionsFetching}
+                onRetry={refetchSessions}
+              />
             )}
 
             {!sessionsLoading && !sessionsError && sessions.length === 0 && (
               <div className="settings-row">
-                <p className="settings-row-desc">No active sessions found.</p>
+                <p className="settings-row-desc">
+                  Your session has ended. Returning to sign-in…
+                </p>
               </div>
             )}
 
@@ -1277,7 +1252,7 @@ const Settings = () => {
                   <span className="settings-row-icon">
                     <DeviceIcon type={s.device_type} className="w-4 h-4" />
                   </span>
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="settings-detail">
                     <p className="settings-row-title">
                       {sessionDeviceLabel(s)}
                       {s.is_current && (
@@ -1293,16 +1268,10 @@ const Settings = () => {
                     <p className="settings-row-desc">
                       <LuMapPin className="w-3 h-3" />
                       {sessionLocation(s)}
-                      <span aria-hidden>·</span>
+                    </p>
+                    <p className="settings-row-meta">
                       Started {formatDateTime(s.created_at)}
                     </p>
-                    {(s.browser || s.os) && (
-                      <p className="settings-row-meta">
-                        <BrowserIcon name={s.browser} className="w-3 h-3" />
-                        <OsIcon name={s.os} className="w-3 h-3" />
-                        {[s.browser, s.os].filter(Boolean).join(" · ")}
-                      </p>
-                    )}
                   </div>
                   <button
                     type="button"
@@ -1331,17 +1300,16 @@ const Settings = () => {
           <section
             id="danger"
             ref={registerSection("danger")}
-            className="panel"
-            style={{ borderColor: "color-mix(in srgb, var(--danger) 35%, var(--line))" }}
+            className="panel settings-danger"
           >
             <div className="panel-head">
-              <h2 className="panel-title" style={{ color: "var(--danger)" }}>
-                Danger zone
+              <h2 className="panel-title">
+                <LuTriangleAlert aria-hidden /> Danger zone
               </h2>
               <span className="panel-sub">Irreversible actions</span>
             </div>
             <div className="settings-row">
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="settings-detail">
                 <p className="settings-row-title">Delete account</p>
                 <p className="settings-row-desc">
                   Permanently remove your account, links and analytics. This
@@ -1360,10 +1328,6 @@ const Settings = () => {
           </section>
         </div>
       </div>
-
-      <AnimatePresence>
-        <SuccessAnimation show={showSuccess} />
-      </AnimatePresence>
     </div>
   );
 };
