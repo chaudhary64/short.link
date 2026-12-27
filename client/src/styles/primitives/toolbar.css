@@ -52,10 +52,6 @@
   font-weight: 800;
 }
 
-.g-table-wrap {
-  max-height: 62vh;
-}
-
 .g-table thead {
   position: sticky;
   top: 0;

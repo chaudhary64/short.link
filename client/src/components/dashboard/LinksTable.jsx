@@ -88,7 +88,7 @@ const LinksTable = ({
       {sortedLinks.length === 0 ? (
         <NoMatchingLinks onClear={clearFilters} />
       ) : (
-        <div className="g-table-wrap">
+        <div className="g-table-wrap" role="region" aria-label="Links" tabIndex={0}>
           <table className="g-table g-table--links">
             <thead>
               <tr>

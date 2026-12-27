@@ -89,6 +89,11 @@
   border-top: 1px solid var(--line);
 }
 
+.links-manager .g-table-wrap {
+  max-height: 62vh;
+  overflow: auto;
+}
+
 .links-manager .g-search {
   max-width: 400px;
   height: 40px;
