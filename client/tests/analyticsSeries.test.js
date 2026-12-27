@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clickChange, trafficSeries } from "../src/utils/analyticsSeries.js";
+import { clickChange, trafficSeries, linkGrowth, linkTrend } from "../src/utils/analyticsSeries.js";
 
 test("daily counts include empty dates across daylight saving changes", () => {
   for (const [start, end] of [["2026-03-07", "2026-03-09"], ["2026-10-31", "2026-11-02"]]) {
@@ -49,4 +49,21 @@ test("click trends use adjacent calendar windows even on grouped charts", () => 
   assert.equal(clickChange(rows, "2026-12-31", 7), 50);
   assert.equal(clickChange([], "2026-12-31", 7), null);
   assert.equal(clickChange(rows, "2027-01-07", 7), -100);
+});
+
+test("link growth distinguishes new traffic, missing comparisons and losses", () => {
+  assert.equal(linkGrowth(0, 0), null);
+  assert.equal(linkGrowth(3, undefined), null);
+  assert.equal(linkGrowth(3, 0), "New");
+  assert.equal(linkGrowth(0, 3), -100);
+  assert.equal(linkGrowth(9, 6), 50);
+  assert.equal(linkGrowth(6, 6), 0);
+});
+
+test("link trends include inactive days and preserve totals across long ranges", () => {
+  const daily = [{ date: "2026-03-08", clicks: 3 }, { date: "2026-03-09", clicks: 5 }];
+  assert.deepEqual(linkTrend(daily, "2026-03-07", "2026-03-10"), [0, 3, 5, 0]);
+  const year = linkTrend(daily, "2026-01-01", "2026-12-31");
+  assert.equal(year.length, 60);
+  assert.equal(year.reduce((a, b) => a + b), 8);
 });

@@ -1,7 +1,7 @@
 import db from "../db/index.js";
 import { clicksTable } from "../models/analytics.schema.js";
 import { linksTable } from "../models/links.schema.js";
-import { and, eq, sql, desc, isNotNull } from "drizzle-orm";
+import { and, eq, sql, desc, isNotNull, inArray } from "drizzle-orm";
 import { getClientInfo } from "../utils/clientInfo.js";
 
 const tzLiteral = (tz) => {
@@ -243,13 +243,49 @@ async function getTopLinks(userId, filters) {
       linksTable.created_at,
       linksTable.updated_at,
     )
-    .orderBy(desc(sql`count(${clicksTable.id})`))
+    .orderBy(desc(sql`count(${clicksTable.id})`), linksTable.id)
     .limit(50);
 
   return rows.map((r) => ({
     ...r,
     ctr: r.clicks > 0 ? Number(((r.unique / r.clicks) * 100).toFixed(1)) : 0,
   }));
+}
+
+async function getLinkPerformance(userId, filters) {
+  const links = await getTopLinks(userId, filters);
+  if (!links.length || !filters.from || !filters.to || filters.from > filters.to)
+    return links;
+
+  // Shift calendar dates before applying the requested zone, including across DST.
+  const start = Date.parse(filters.from);
+  const previous = new Date(start - (Date.parse(filters.to) - start + 86400000));
+  if (previous.getUTCFullYear() < 1) return links;
+  const from = previous.toISOString().slice(0, 10);
+  const day = sql`(${clicksTable.clicked_at} AT TIME ZONE ${tzLiteral(filters.tz)})::date`;
+  const rows = await db
+    .select({
+      id: clicksTable.link_id,
+      date: sql`to_char(${day}, 'YYYY-MM-DD')`,
+      clicks: sql`count(*)::int`,
+    })
+    .from(clicksTable)
+    .where(and(
+      inArray(clicksTable.link_id, links.map((link) => link.id)),
+      ...clickConditions({ ...filters, from }),
+    ))
+    .groupBy(clicksTable.link_id, day)
+    .orderBy(day);
+
+  const byId = new Map(links.map((link) => [
+    link.id, { ...link, previousClicks: 0, daily: [] },
+  ]));
+  for (const { id, date, clicks } of rows) {
+    const link = byId.get(id);
+    if (date < filters.from) link.previousClicks += clicks;
+    else link.daily.push({ date, clicks });
+  }
+  return Array.from(byId.values());
 }
 
 async function getTimeline(userId, filters, limit = 25) {
@@ -332,6 +368,7 @@ export {
   getBrowserBreakdown,
   getOsBreakdown,
   getTopLinks,
+  getLinkPerformance,
   getTimeline,
   getFilterOptions,
 };

@@ -28,6 +28,8 @@ export function exportTopLinksCsv(topLinks) {
     Status: l.status === "active" ? "Active" : "Disabled",
     Clicks: l.clicks ?? 0,
     Unique: l.unique ?? 0,
+    "Previous clicks": l.previousClicks ?? "",
+    "Click growth %": typeof l.growth === "number" ? l.growth.toFixed(2) : (l.growth ?? ""),
     Countries: l.countries ?? 0,
     "CTR %": l.ctr ?? 0,
     Created: l.created_at ? new Date(l.created_at).toLocaleString() : "",

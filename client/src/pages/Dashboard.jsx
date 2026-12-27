@@ -12,14 +12,29 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { LuArrowUpRight, LuPlus } from "react-icons/lu";
+import {
+  LuArrowUpRight,
+  LuPlus,
+  LuMousePointerClick,
+  LuUsers,
+  LuActivity,
+  LuLink2,
+} from "react-icons/lu";
 import { getAnalytics } from "../api/analytics";
 import { getAllLinks } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import { countryNameFromCode } from "../utils/countryCodes";
 import { POLL_INTERVAL_MS, REFETCH_ON_WINDOW_FOCUS } from "../config/polling";
 
-const DAY = 24 * 60 * 60 * 1000;
+const daysBefore = (date, days) => {
+  const result = new Date(date);
+  result.setDate(result.getDate() - days);
+  return result;
+};
+const dateLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+});
 const RANGES = [
   { key: "7d", label: "7d", days: 7 },
   { key: "30d", label: "30d", days: 30 },
@@ -37,11 +52,12 @@ const fromIso = (value) => {
 const fillSeries = (rows, from, to) => {
   const map = new Map((rows ?? []).map((row) => [row.date, row]));
   const out = [];
-  for (let t = fromIso(from).getTime(); t <= fromIso(to).getTime(); t += DAY) {
-    const key = iso(new Date(t));
+  const end = fromIso(to);
+  for (const t = fromIso(from); t <= end; t.setDate(t.getDate() + 1)) {
+    const key = iso(t);
     out.push({
       date: key,
-      label: key.slice(5).replace("-", "/"),
+      label: dateLabel.format(t),
       clicks: map.get(key)?.clicks ?? 0,
       visitors: map.get(key)?.visitors ?? 0,
     });
@@ -73,18 +89,25 @@ function Delta({ value }) {
   );
 }
 
-function TrafficTooltip({ active, payload, label }) {
+function TrafficTooltip({ active, payload, metric }) {
   if (!active || !payload?.length) return null;
+  const point = payload[0].payload;
   return (
     <div className="g-chart-tip">
-      <div style={{ fontWeight: 600, marginBottom: 2 }}>{label}</div>
-      <div>{fmt(payload[0]?.value)} clicks</div>
+      <strong>
+        {point.label} · {fmt(point[metric])} {metric}
+      </strong>
+      {point.prior != null && (
+        <div>
+          {point.priorLabel} · {fmt(point.prior)} {metric}
+        </div>
+      )}
     </div>
   );
 }
 
 const OverviewSkeleton = () => (
-  <div className="page" aria-busy="true">
+  <div className="page overview" aria-busy="true">
     <div className="page-head">
       <div style={{ display: "grid", gap: 8 }}>
         <Skeleton width={90} height={10} />
@@ -115,16 +138,15 @@ const OverviewSkeleton = () => (
 const Dashboard = () => {
   const accessToken = useAuthToken();
   const navigate = useNavigate();
+  const [metric, setMetric] = useState("clicks");
   const [rangeKey, setRangeKey] = useState("30d");
   const range = RANGES.find((r) => r.key === rangeKey) ?? RANGES[1];
 
   const { from, to, prevFrom, prevTo } = useMemo(() => {
     const end = new Date();
-    const start = new Date(end.getTime() - (range.days - 1) * DAY);
-    const previousEnd = new Date(start.getTime() - DAY);
-    const previousStart = new Date(
-      previousEnd.getTime() - (range.days - 1) * DAY,
-    );
+    const start = daysBefore(end, range.days - 1);
+    const previousEnd = daysBefore(start, 1);
+    const previousStart = daysBefore(start, range.days);
     return {
       from: iso(start),
       to: iso(end),
@@ -144,8 +166,7 @@ const Dashboard = () => {
 
   const currentQuery = useQuery({
     queryKey: ["OVERVIEW", from, to],
-    queryFn: () =>
-      getAnalytics({ from, to, tz: tz(), view: "geography" }),
+    queryFn: () => getAnalytics({ from, to, tz: tz(), view: "geography" }),
     enabled: !!accessToken,
     staleTime: POLL_INTERVAL_MS,
     refetchInterval: POLL_INTERVAL_MS,
@@ -176,10 +197,15 @@ const Dashboard = () => {
   const topLinks = topLinksQuery.data?.data?.topLinks ?? [];
   const countries = analytics?.topCountries ?? [];
 
-  const series = useMemo(
-    () => fillSeries(analytics?.clicksOverTime, from, to),
-    [analytics, from, to],
-  );
+  const priorRows = previousQuery.data?.data?.clicksOverTime;
+  const series = useMemo(() => {
+    const prior = fillSeries(priorRows, prevFrom, prevTo);
+    return fillSeries(analytics?.clicksOverTime, from, to).map((point, i) => ({
+      ...point,
+      prior: priorRows ? prior[i]?.[metric] : undefined,
+      priorLabel: prior[i]?.label,
+    }));
+  }, [analytics, priorRows, from, to, prevFrom, prevTo, metric]);
 
   const totalCountryClicks = countries.reduce(
     (sum, country) => sum + (country.clicks ?? 0),
@@ -196,23 +222,26 @@ const Dashboard = () => {
   const isInitialLoading =
     linksQuery.isLoading || (currentQuery.isLoading && !analytics);
   const linksFailed = linksQuery.isError && !linksQuery.data;
-  const hasError = linksFailed || (links.length > 0 && currentQuery.isError && !analytics);
+  const hasError =
+    linksFailed || (links.length > 0 && currentQuery.isError && !analytics);
 
   if (isInitialLoading) return <OverviewSkeleton />;
 
   const isEmpty = !linksFailed && !linksQuery.isLoading && links.length === 0;
 
   return (
-    <div className="page">
+    <div className="page overview">
       <header className="page-head">
         <div>
           <h1 className="page-title">Overview</h1>
           <p className="page-desc">
-            {linksFailed ? "Link data unavailable" : isEmpty
-              ? "Create your first short link to start collecting traffic."
-              : `Traffic across ${links.length} ${
-                  links.length === 1 ? "link" : "links"
-                } · last ${range.days} days`}
+            {linksFailed
+              ? "Link data unavailable"
+              : isEmpty
+                ? "Create your first short link to start collecting traffic."
+                : `Traffic across ${links.length} ${
+                    links.length === 1 ? "link" : "links"
+                  } · last ${range.days} days`}
           </p>
         </div>
         {!isEmpty && (
@@ -243,7 +272,9 @@ const Dashboard = () => {
 
       {hasError && (
         <LoadError
-          title={linksFailed ? "Could not load your links" : "Could not load traffic"}
+          title={
+            linksFailed ? "Could not load your links" : "Could not load traffic"
+          }
           busy={linksQuery.isFetching || currentQuery.isFetching}
           onRetry={() => {
             if (linksFailed) linksQuery.refetch();
@@ -268,88 +299,103 @@ const Dashboard = () => {
 
       {!hasError && !isEmpty && (
         <>
-          <section className="metric-grid" aria-label="Key metrics">
-            <div className="metric">
-              <span className="metric-label">Clicks</span>
-              <div className="metric-row">
-                <span className="metric-value">{fmt(summary.clicks)}</span>
-                <Delta value={pctChange(summary.clicks, previous?.clicks)} />
-              </div>
-              <span className="metric-meta">vs previous {range.days} days</span>
-            </div>
-
-            <div className="metric">
-              <span className="metric-label">Unique visitors</span>
-              <div className="metric-row">
-                <span className="metric-value">
-                  {fmt(summary.uniqueClicks)}
-                </span>
-                <Delta
-                  value={pctChange(summary.uniqueClicks, previous?.uniqueClicks)}
-                />
-              </div>
-              <span className="metric-meta">
-                {summary.clicks > 0
-                  ? `${Math.round(
-                      (summary.uniqueClicks / summary.clicks) * 100,
-                    )}% of clicks`
-                  : "No clicks in this period"}
-              </span>
-            </div>
-
-            <div className="metric">
-              <span className="metric-label">Clicks per day</span>
-              <div className="metric-row">
-                <span className="metric-value">{clicksPerDay.toFixed(1)}</span>
-              </div>
-              <span className="metric-meta">
-                {peak && peak.clicks > 0
-                  ? `Peak ${fmt(peak.clicks)} on ${peak.label}`
-                  : "No traffic yet"}
-              </span>
-            </div>
-
-            <div className="metric">
-              <span className="metric-label">Active links</span>
-              <div className="metric-row">
-                <span className="metric-value">
-                  {activeCount}
-                  <span
-                    style={{
-                      fontSize: "var(--text-md)",
-                      color: "var(--ink-4)",
-                      fontWeight: 500,
-                    }}
+          <section className="panel traffic" aria-label="Traffic overview">
+            <div className="metric-grid">
+              {["clicks", "visitors"].map((key) => {
+                const clicks = key === "clicks";
+                const field = clicks ? "clicks" : "uniqueClicks";
+                const Icon = clicks ? LuMousePointerClick : LuUsers;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className="metric"
+                    aria-pressed={metric === key}
+                    onClick={() => setMetric(key)}
                   >
-                    /{links.length}
+                    <span className="metric-label">
+                      <Icon size={16} aria-hidden />
+                      {clicks ? "Clicks" : "Unique visitors"}
+                    </span>
+                    <span className="metric-row">
+                      <span className="metric-value">
+                        {fmt(summary[field])}
+                      </span>
+                      <Delta
+                        value={pctChange(summary[field], previous?.[field])}
+                      />
+                    </span>
+                    <span className="metric-meta">
+                      {clicks
+                        ? `vs previous ${range.days} days`
+                        : summary.clicks
+                          ? `${Math.round((summary.uniqueClicks / summary.clicks) * 100)}% of clicks`
+                          : "No clicks in this period"}
+                    </span>
+                  </button>
+                );
+              })}
+              <div className="metric">
+                <span className="metric-label">
+                  <LuActivity size={16} aria-hidden />
+                  Clicks per day
+                </span>
+                <div className="metric-row">
+                  <span className="metric-value">
+                    {clicksPerDay.toFixed(1)}
                   </span>
+                </div>
+                <span className="metric-meta">
+                  {peak && peak.clicks > 0
+                    ? `Peak ${fmt(peak.clicks)} on ${peak.label}`
+                    : "No traffic yet"}
                 </span>
               </div>
-              <span className="metric-meta">
-                {pausedCount === 0
-                  ? "All links live"
-                  : `${pausedCount} paused`}
-              </span>
-            </div>
-          </section>
 
-          <section className="panel" aria-label="Clicks over time">
-            <div className="panel-head">
-              <div>
-                <h2 className="panel-title">Clicks over time</h2>
-                <p className="panel-sub">Daily total, all links</p>
+              <div className="metric">
+                <span className="metric-label">
+                  <LuLink2 size={16} aria-hidden />
+                  Active links
+                </span>
+                <div className="metric-row">
+                  <span className="metric-value">
+                    {activeCount}
+                    <span
+                      style={{
+                        fontSize: "var(--text-md)",
+                        color: "var(--ink-4)",
+                        fontWeight: 500,
+                      }}
+                    >
+                      /{links.length}
+                    </span>
+                  </span>
+                </div>
+                <span className="metric-meta">
+                  {pausedCount === 0
+                    ? "All links live"
+                    : `${pausedCount} paused`}
+                </span>
               </div>
+            </div>
+            <div className="panel-head">
+              <h2 className="overview-legend">Daily {metric}</h2>
+              {priorRows && (
+                <span className="overview-legend prior">
+                  Previous {range.days} days
+                </span>
+              )}
               <Link className="panel-link" to="/analytics">
                 Full analytics
                 <LuArrowUpRight className="w-3.5 h-3.5" aria-hidden />
               </Link>
             </div>
             <div className="panel-body" style={{ paddingTop: 12 }}>
-              <div style={{ height: 236 }}>
+              <div className="traffic-plot">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
                     data={series}
-                    margin={{ top: 4, right: 8, left: -18, bottom: 0 }}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid
                       vertical={false}
@@ -366,23 +412,56 @@ const Dashboard = () => {
                     <YAxis
                       tickLine={false}
                       axisLine={false}
-                      width={44}
+                      width="auto"
                       allowDecimals={false}
                       tick={{ fill: "var(--ink-4)", fontSize: 11 }}
                     />
                     <Tooltip
-                      content={<TrafficTooltip />}
+                      content={<TrafficTooltip metric={metric} />}
                       cursor={{ stroke: "var(--line-strong)" }}
                     />
+                    <defs>
+                      <linearGradient
+                        id="traffic-fill"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0%"
+                          stopColor="var(--chart-1)"
+                          stopOpacity={0.28}
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor="var(--chart-1)"
+                          stopOpacity={0.01}
+                        />
+                      </linearGradient>
+                    </defs>
+                    {priorRows && (
+                      <Area
+                        dataKey="prior"
+                        type="linear"
+                        stroke="var(--chart-2)"
+                        strokeDasharray="5 5"
+                        strokeWidth={1.6}
+                        fill="none"
+                        dot={false}
+                        isAnimationActive={false}
+                      />
+                    )}
                     <Area
-                      type="monotone"
-                      dataKey="clicks"
+                      dataKey={metric}
+                      type="linear"
                       stroke="var(--chart-1)"
-                      strokeWidth={1.75}
-                      fill="var(--chart-1)"
-                      fillOpacity={0.08}
-                      activeDot={{ r: 3, strokeWidth: 2 }}
+                      strokeWidth={2.4}
+                      fill="url(#traffic-fill)"
+                      fillOpacity={1}
+                      activeDot={{ r: 4, strokeWidth: 2 }}
                       dot={false}
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -394,7 +473,7 @@ const Dashboard = () => {
             <section className="panel" aria-label="Top links">
               <div className="panel-head">
                 <h2 className="panel-title">Top links</h2>
-                <span className="panel-sub">by clicks</span>
+
                 <Link className="panel-link" to="/links">
                   All links
                   <LuArrowUpRight className="w-3.5 h-3.5" aria-hidden />
@@ -402,9 +481,16 @@ const Dashboard = () => {
               </div>
               <div className="panel-body" style={{ padding: 0 }}>
                 {topLinksQuery.isLoading ? (
-                  <p className="p-4" role="status">Loading top links…</p>
+                  <p className="p-4" role="status">
+                    Loading top links…
+                  </p>
                 ) : topLinksQuery.isError && !topLinksQuery.data ? (
-                  <LoadError compact title="Could not load top links" onRetry={topLinksQuery.refetch} busy={topLinksQuery.isFetching} />
+                  <LoadError
+                    compact
+                    title="Could not load top links"
+                    onRetry={topLinksQuery.refetch}
+                    busy={topLinksQuery.isFetching}
+                  />
                 ) : topLinks.length === 0 ? (
                   <p
                     className="empty-sub"
@@ -421,66 +507,25 @@ const Dashboard = () => {
                     return (
                       <div
                         key={link.id}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "1fr 64px",
-                          gap: "var(--space-3)",
-                          alignItems: "center",
-                          padding: "var(--space-3) var(--space-4)",
-                          borderTop: "1px solid var(--line)",
-                        }}
+                        className="rank-row"
+                        style={{ "--share": `${share}%` }}
                       >
-                        <div style={{ minWidth: 0 }}>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                            }}
+                        <div className="rank-name">
+                          <Link
+                            className="ui-code overview-link"
+                            title={link.short_code}
+                            to={`/links?q=${encodeURIComponent(link.short_code)}`}
                           >
-                            <Link
-                              className="ui-code overview-link"
-                              title={link.short_code}
-                              to={`/links?q=${encodeURIComponent(link.short_code)}`}
-                            >
-                              {link.short_code}
-                            </Link>
-                            {link.status === "disabled" && (
-                              <span className="badge" data-tone="paused">
-                                Paused
-                              </span>
-                            )}
-                          </div>
-                          <div
-                            style={{
-                              height: 3,
-                              marginTop: 6,
-                              borderRadius: 2,
-                              background: "var(--surface-3)",
-                              overflow: "hidden",
-                            }}
-                          >
-                            <div
-                              style={{
-                                width: `${Math.max(share, 1)}%`,
-                                height: "100%",
-                                background: "var(--chart-1)",
-                              }}
-                            />
-                          </div>
+                            {link.short_code}
+                          </Link>
+                          {link.status === "disabled" && (
+                            <span className="badge" data-tone="paused">
+                              Paused
+                            </span>
+                          )}
                         </div>
-                        <div style={{ textAlign: "right" }}>
-                          <div
-                            style={{
-                              fontSize: "var(--text-base)",
-                              fontVariantNumeric: "tabular-nums",
-                              color: "var(--ink)",
-                            }}
-                          >
-                            {fmt(link.clicks)}
-                          </div>
-                          <div className="metric-meta">{share.toFixed(0)}%</div>
-                        </div>
+                        <strong>{fmt(link.clicks)}</strong>
+                        <span className="metric-meta">{share.toFixed(0)}%</span>
                       </div>
                     );
                   })
@@ -490,7 +535,7 @@ const Dashboard = () => {
 
             <section className="panel" aria-label="Top countries">
               <div className="panel-head">
-                <h2 className="panel-title">Where clicks come from</h2>
+                <h2 className="panel-title">Top countries</h2>
                 <Link className="panel-link" to="/analytics?view=geography">
                   Map
                   <LuArrowUpRight className="w-3.5 h-3.5" aria-hidden />
@@ -513,25 +558,10 @@ const Dashboard = () => {
                     return (
                       <div
                         key={country.country}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "1fr auto",
-                          gap: "var(--space-2)",
-                          padding: "10px var(--space-4)",
-                          borderTop: "1px solid var(--line)",
-                          alignItems: "center",
-                        }}
+                        className="rank-row"
+                        style={{ "--share": `${pct}%` }}
                       >
-                        <span
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                            minWidth: 0,
-                            fontSize: "var(--text-sm)",
-                            color: "var(--ink-2)",
-                          }}
-                        >
+                        <span className="rank-name">
                           <span className="badge badge--plain">
                             {country.country}
                           </span>
@@ -546,9 +576,8 @@ const Dashboard = () => {
                               country.country}
                           </span>
                         </span>
-                        <span className="metric-meta">
-                          {fmt(country.clicks)} · {pct.toFixed(0)}%
-                        </span>
+                        <strong>{fmt(country.clicks)}</strong>
+                        <span className="metric-meta">{pct.toFixed(0)}%</span>
                       </div>
                     );
                   })
@@ -563,7 +592,11 @@ const Dashboard = () => {
                 compact
                 title="No clicks in this period"
                 body="Copy a link or download its QR code to share it."
-                action={<Link to="/links" className="ui-btn ui-btn--secondary">View links</Link>}
+                action={
+                  <Link to="/links" className="ui-btn ui-btn--secondary">
+                    View links
+                  </Link>
+                }
               />
             </div>
           )}

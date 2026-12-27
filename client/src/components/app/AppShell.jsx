@@ -180,6 +180,14 @@ const AppShell = () => {
 
         <div className="shell-body">
           <header className="topbar">
+            <nav className="topbar-crumb" aria-label="Breadcrumb">
+              <span>Workspace</span>
+              <span aria-hidden>/</span>
+              <strong aria-current="page">{pageLabel}</strong>
+            </nav>
+
+            <div className="topbar-spacer" />
+
             <button
               type="button"
               className="topbar-burger"
@@ -194,13 +202,6 @@ const AppShell = () => {
               )}
             </button>
 
-            <nav className="topbar-crumb" aria-label="Breadcrumb">
-              <span>Workspace</span>
-              <span aria-hidden>/</span>
-              <strong aria-current="page">{pageLabel}</strong>
-            </nav>
-
-            <div className="topbar-spacer" />
           </header>
 
           <main className="min-w-0">

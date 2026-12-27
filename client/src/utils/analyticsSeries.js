@@ -47,3 +47,23 @@ export function clickChange(rows, to, windowDays) {
   }
   return previous ? ((current - previous) / previous) * 100 : null;
 }
+
+export function linkGrowth(clicks, previousClicks) {
+  if (previousClicks == null) return null;
+  if (!previousClicks) return clicks ? "New" : null;
+  return ((clicks - previousClicks) / previousClicks) * 100;
+}
+
+export function linkTrend(daily, from, to) {
+  if (!daily?.length) return [];
+  const start = Date.parse(from);
+  const days = (Date.parse(to) - start) / DAY + 1;
+  if (!(days > 0)) return [];
+  const buckets = Array(Math.min(60, days)).fill(0);
+  for (const row of daily) {
+    const offset = (Date.parse(row.date) - start) / DAY;
+    if (offset >= 0 && offset < days)
+      buckets[Math.floor(offset * buckets.length / days)] += Number(row.clicks);
+  }
+  return buckets;
+}

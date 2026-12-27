@@ -5,7 +5,7 @@ import {
   getDeviceBreakdown,
   getBrowserBreakdown,
   getOsBreakdown,
-  getTopLinks,
+  getLinkPerformance,
   getTimeline,
   getFilterOptions,
 } from "../../repositories/analytics.repository.js";
@@ -71,7 +71,7 @@ const QUERY_MAP = {
   devices: getDeviceBreakdown,
   browsers: getBrowserBreakdown,
   os: getOsBreakdown,
-  topLinks: getTopLinks,
+  topLinks: getLinkPerformance,
   timeline: getTimeline,
   filters: getFilterOptions,
 };
