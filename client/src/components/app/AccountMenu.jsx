@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   LuCheck,
+  LuChevronsUpDown,
   LuLogOut,
   LuMonitor,
   LuMoon,
@@ -58,27 +59,30 @@ const AccountMenu = () => {
   });
 
   return (
-    <div className="relative">
+    <div className="relative side-account">
       <button
         type="button"
         id="account-menu-trigger"
+        aria-label="Account menu"
+        title="Account menu"
         className="side-user"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <Avatar seed={user.name} className="w-7 h-7 shrink-0" />
-        <span className="min-w-0 text-left">
+        <Avatar seed={user.name} className="w-8 h-8 rounded-full shrink-0" />
+        <span className="side-identity min-w-0 text-left">
           <span className="side-user-name">{user.name || "Account"}</span>
           <span className="side-user-mail">{user.email}</span>
         </span>
+        <LuChevronsUpDown className="ml-auto shrink-0" aria-hidden />
       </button>
 
       <Menu
         open={open}
         onClose={() => setOpen(false)}
         labelledBy="account-menu-trigger"
-        minWidth={240}
+        minWidth={212}
       >
         <div className="menu-head">
           <Avatar seed={user.name} className="w-9 h-9 shrink-0" />

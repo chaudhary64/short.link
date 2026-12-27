@@ -1,12 +1,10 @@
-import Spinner from "../ui/Spinner.jsx";
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { NavLink, Outlet, Link, useLocation } from "react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   LuChartLine,
   LuLayoutGrid,
   LuLink2,
-  LuLogOut,
   LuMenu,
   LuMoon,
   LuSettings,
@@ -16,10 +14,7 @@ import {
 import Logo from "../ui/Logo";
 import AccountMenu from "./AccountMenu";
 import { getAllLinks } from "../../api/links";
-import { LogoutUser } from "../../api/auth";
-import { useAuthToken, useAuthActions } from "../../features/auth/useAuthActions";
-import { useUserActions } from "../../features/user/useUserActions";
-import { useToast } from "../../features/toast/useToast.jsx";
+import { useAuthToken } from "../../features/auth/useAuthActions";
 import { useTheme } from "../../features/theme/ThemeProvider";
 import { POLL_INTERVAL_MS, REFETCH_ON_WINDOW_FOCUS } from "../../config/polling";
 
@@ -38,14 +33,9 @@ const CRUMBS = {
 
 const AppShell = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const accessToken = useAuthToken();
   const [navOpen, setNavOpen] = useState(false);
 
-  const { logout } = useAuthActions();
-  const { removeUserInfo } = useUserActions();
-  const toast = useToast();
-  const queryClient = useQueryClient();
   const { resolved: theme, setTheme } = useTheme();
 
   const { data } = useQuery({
@@ -55,29 +45,6 @@ const AppShell = () => {
     staleTime: POLL_INTERVAL_MS,
     refetchInterval: POLL_INTERVAL_MS,
     refetchOnWindowFocus: REFETCH_ON_WINDOW_FOCUS,
-  });
-
-  const signOut = useMutation({
-    mutationFn: LogoutUser,
-    onSuccess: () => {
-      logout();
-      removeUserInfo();
-      queryClient.removeQueries({ queryKey: ["REFRESH_TOKEN"] });
-      queryClient.clear();
-      toast.info("Signed out", "Your session ended on this device.");
-      navigate("/login");
-    },
-    onError: () => {
-      logout();
-      removeUserInfo();
-      queryClient.removeQueries({ queryKey: ["REFRESH_TOKEN"] });
-      queryClient.clear();
-      toast.warning(
-        "Signed out locally",
-        "The server could not be reached to end the session.",
-      );
-      navigate("/login");
-    },
   });
 
   const linkCount = data?.data?.links?.length ?? null;
@@ -102,70 +69,44 @@ const AppShell = () => {
     <div className="app-shell min-h-dvh" data-nav={navOpen ? "open" : "closed"}>
       <div className="shell">
         <aside className="shell-side" aria-label="Workspace">
-          <Link to="/dashboard" className="side-brand">
-            <span className="side-brand-mark">
-              <Logo className="w-4 h-4" />
-            </span>
-            short.link
-          </Link>
+          <div className="side-head">
+            <Link to="/dashboard" className="side-brand" onClick={() => setNavOpen(false)}>
+              <span className="side-brand-mark"><Logo /></span>
+              short.link
+            </Link>
+            <button type="button" className="side-close" aria-label="Close navigation"
+              onClick={() => setNavOpen(false)}>
+              <LuX />
+            </button>
+          </div>
 
-          <span className="side-group">Workspace</span>
-          {NAV.map(({ to, label, icon: Icon, end, count }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className="side-link"
-              onClick={() => setNavOpen(false)}
-            >
-              <Icon className="icon w-4 h-4" aria-hidden />
-              {label}
-              {count && linkCount != null && (
-                <span className="side-count">{linkCount}</span>
-              )}
-            </NavLink>
-          ))}
-
-          <span className="side-group">Account</span>
-          <NavLink to="/settings" className="side-link">
-            <LuSettings className="icon w-4 h-4" aria-hidden />
-            Settings
-          </NavLink>
-          <button
-            type="button"
-            className="side-link side-link-btn"
-            disabled={signOut.isPending}
-            onClick={() => signOut.mutate()}
-          >
-            {signOut.isPending ? (
-              <Spinner size={16} className="icon" />
-            ) : (
-              <LuLogOut className="icon w-4 h-4" aria-hidden />
-            )}
-            {signOut.isPending ? "Signing out…" : "Sign out"}
-          </button>
+          <nav className="side-nav" aria-label="Workspace">
+            <span className="side-group">Workspace</span>
+            {NAV.map(({ to, label, icon: Icon, end, count }) => (
+              <NavLink key={to} to={to} end={end} className="side-link"
+                title={label} aria-label={label} onClick={() => setNavOpen(false)}>
+                <Icon className="icon" aria-hidden />
+                <span>{label}</span>
+                {count && linkCount != null && (
+                  <span className="side-count">{linkCount}</span>
+                )}
+              </NavLink>
+            ))}
+          </nav>
 
           <div className="side-foot">
-            <div className="side-theme" role="group" aria-label="Theme">
-              <button
-                type="button"
-                className={`g-tab ${theme === "light" ? "on" : ""}`}
-                aria-pressed={theme === "light"}
-                onClick={() => setTheme("light")}
-              >
-                <LuSun className="w-3.5 h-3.5" aria-hidden />
-                Light
-              </button>
-              <button
-                type="button"
-                className={`g-tab ${theme === "dark" ? "on" : ""}`}
-                aria-pressed={theme === "dark"}
-                onClick={() => setTheme("dark")}
-              >
-                <LuMoon className="w-3.5 h-3.5" aria-hidden />
-                Dark
-              </button>
-            </div>
+            <NavLink to="/settings" className="side-link" aria-label="Settings"
+              title="Settings" onClick={() => setNavOpen(false)}>
+              <LuSettings className="icon" aria-hidden />
+              <span>Settings</span>
+            </NavLink>
+            <button type="button" className="side-link side-theme"
+              role="switch" aria-checked={theme === "dark"} aria-label="Dark mode"
+              title="Dark mode" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? <LuMoon className="icon" /> : <LuSun className="icon" />}
+              <span>Dark mode</span>
+              <span className="side-switch" aria-hidden />
+            </button>
             <AccountMenu />
           </div>
         </aside>

@@ -10,7 +10,10 @@ const Menu = ({ open, onClose, children, labelledBy, minWidth = 232 }) => {
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event) => {
-      if (!ref.current?.contains(event.target)) onClose();
+      if (
+        !ref.current?.contains(event.target) &&
+        !document.getElementById(labelledBy)?.contains(event.target)
+      ) onClose();
     };
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -38,7 +41,7 @@ const Menu = ({ open, onClose, children, labelledBy, minWidth = 232 }) => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, onClose, labelledBy]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,7 +59,7 @@ const Menu = ({ open, onClose, children, labelledBy, minWidth = 232 }) => {
       role="menu"
       aria-labelledby={labelledBy}
       className="menu"
-      style={{ minWidth, top: "calc(100% + 6px)", right: 0, left: "auto" }}
+      style={{ minWidth, bottom: "calc(100% + 6px)", left: 0 }}
     >
       {children}
     </div>
