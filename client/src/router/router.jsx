@@ -11,6 +11,7 @@ import {
   Dashboard,
   Links,
   Analytics,
+  McpGuide,
   Settings,
   Login,
   Signup,
@@ -98,6 +99,10 @@ const router = createBrowserRouter([
                       {
                         path: "analytics",
                         Component: Analytics,
+                      },
+                      {
+                        path: "mcp-guide",
+                        Component: McpGuide,
                       },
                       {
                         path: "settings",

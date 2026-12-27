@@ -11,6 +11,7 @@ import {
   LuSun,
   LuX,
 } from "react-icons/lu";
+import { SiModelcontextprotocol } from "react-icons/si";
 import Logo from "../ui/Logo";
 import AccountMenu from "./AccountMenu";
 import { getAllLinks } from "../../api/links";
@@ -22,12 +23,14 @@ const NAV = [
   { to: "/dashboard", label: "Overview", icon: LuLayoutGrid, end: true },
   { to: "/links", label: "Links", icon: LuLink2, count: true },
   { to: "/analytics", label: "Analytics", icon: LuChartLine },
+  { to: "/mcp-guide", label: "MCP Guide", icon: SiModelcontextprotocol },
 ];
 
 const CRUMBS = {
   "/dashboard": "Overview",
   "/links": "Links",
   "/analytics": "Analytics",
+  "/mcp-guide": "MCP Guide",
   "/settings": "Settings",
 };
 

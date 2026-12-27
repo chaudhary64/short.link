@@ -1,0 +1,86 @@
+﻿.mcp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 336px), 1fr));
+  align-items: start;
+  gap: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.mcp-grid .panel { padding: 20px; min-width: 0; border-radius: 16px; }
+.mcp-grid h2 { font-size: 18px; font-weight: 650; letter-spacing: -.03em; }
+.mcp-grid h2 span { color: var(--ink-3); margin-left: 6px; font-size: 13px; }
+.mcp-grid p { font-size: 13px; color: var(--ink-3); line-height: 1.55; }
+.mcp-grid ol { counter-reset: step; }
+.mcp-grid li { margin-top: 20px; position: relative; padding-left: 36px; }
+.mcp-grid li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 25px;
+  line-height: 25px;
+  text-align: center;
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.mcp-grid h3 { font-weight: 600; margin-bottom: 4px; }
+.mcp-grid a, .mcp-config summary { color: var(--accent-ink); font-weight: 600; }
+.mcp-grid a { text-decoration: underline; }
+.mcp-grid summary { cursor: pointer; list-style: none; }
+.mcp-grid summary::-webkit-details-marker { display: none; }
+.mcp-grid details[open] summary svg:last-of-type { transform: rotate(180deg); }
+.mcp-config summary { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
+.mcp-snippet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 6px 6px 12px;
+  margin: 10px 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12px;
+}
+.mcp-snippet pre { overflow: auto; font-size: 12px; }
+.mcp-copy { display: grid; place-items: center; width: 34px; height: 34px; flex: none; cursor: pointer; color: var(--accent-ink); font-size: 16px; align-self: start; }
+.mcp-copy:hover { background: var(--accent-soft); border-radius: 6px; }
+.mcp-tool { padding: 17px 0; border-bottom: 1px solid var(--line); }
+.mcp-tool summary { display: grid; grid-template-columns: 20px 1fr auto auto; gap: 4px 9px; align-items: center; }
+.mcp-tool summary > svg:first-child { color: var(--accent-ink); font-size: 18px; }
+.mcp-tool summary:hover code { color: var(--accent-ink); }
+.mcp-tool code { font-size: 13px; font-weight: 600; }
+.mcp-tool summary p { grid-column: 2 / -1; }
+.mcp-tool small { border-radius: 6px; padding: 2px 7px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.mcp-tool small[data-scope="Write"] { background: var(--surface-3); color: var(--ink-2); }
+@media (max-width: 480px) {
+  .mcp-grid .panel { padding: 15px; }
+  .mcp-tool summary { column-gap: 6px; }
+  .mcp-tool code { font-size: 12px; }
+}
+
+.mcp-clients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0;
+}
+.mcp-clients button {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mcp-clients button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.mcp-config a { font-size: 12px; }
+.mcp-config pre { white-space: pre-wrap; overflow-wrap: anywhere; }
