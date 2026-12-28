@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { sessionQuery, useRestoreSession } from "../../features/auth/useRestoreSession";
 import Avatar from "../ui/Avatar";
+import Skeleton from "../ui/Skeleton";
 import { LogoutUser } from "../../api/auth";
 import {
   useAuthActions,
@@ -167,6 +168,7 @@ const Nav = () => {
     enabled: !isAuthenticated,
   });
   useRestoreSession(data);
+  const checkingSession = !isAuthenticated && isPending;
   const user = useUserInfo();
   const { logout } = useAuthActions();
   const { removeUserInfo } = useUserActions();
@@ -231,7 +233,7 @@ const Nav = () => {
           </nav>
         )}
 
-        <div className="m-nav-actions">
+        <div className="m-nav-actions" aria-busy={checkingSession}>
           {isAuthenticated ? (
             <>
               <Link to="/dashboard" className="m-btn m-btn-sm">
@@ -265,7 +267,12 @@ const Nav = () => {
                 </button>
               </Disclosure>
             </>
-          ) : isPending ? null : (
+          ) : checkingSession ? (
+            <>
+              <Skeleton className="m-nav-placeholder" height={44} radius={12} />
+              <Skeleton width={32} height={32} radius="50%" style={{ marginInline: 6 }} />
+            </>
+          ) : (
             <>
               <Link to="/login" className="m-nav-link">Sign in</Link>
               <Link to="/signup" className="m-btn m-btn-sm">
