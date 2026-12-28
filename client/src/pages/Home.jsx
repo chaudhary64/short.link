@@ -357,13 +357,19 @@ const Home = () => {
           )}
 
           <PrintExamples />
-          <div className="l-strip" role="group" aria-label="Where short links are used" tabIndex={0}>
-            {USE_CASES.map(([Icon, item]) => (
-              <span className="l-strip-item" key={item}>
-                <Icon size={19} strokeWidth={1.7} aria-hidden />
-                {item}
-              </span>
-            ))}
+          <div className="l-strip" role="group" aria-label="Where short links are used">
+            <div className="l-strip-track">
+              {[0, 1, 2, 3].map((copy) => (
+                <div className="l-strip-group" key={copy} aria-hidden={copy > 0 || undefined}>
+                  {USE_CASES.map(([Icon, item]) => (
+                    <span className="l-strip-item" key={item}>
+                      <Icon size={19} strokeWidth={1.7} aria-hidden />
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

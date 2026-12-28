@@ -981,20 +981,25 @@
   color: var(--ink);
 }
 
-/* Scrollable use cases */
+/* Infinite use-case marquee */
 .l-strip {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  justify-content: space-between;
   width: 100%;
   margin-top: clamp(76px, 12svh, 128px);
   padding-block: 30px;
   border-top: 1px solid var(--line);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
-.l-strip:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
+.l-strip-track {
+  display: flex;
+  width: max-content;
+  animation: l-strip-marquee 32s linear infinite;
+}
+.l-strip-group {
+  display: flex;
+  flex: none;
+  gap: 48px;
+  padding-right: 48px;
 }
 .l-strip-item {
   flex: none;
@@ -1009,14 +1014,47 @@
 .l-strip-item svg {
   color: var(--accent-ink);
 }
+@keyframes l-strip-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (hover: hover) {
+  .l-strip:hover .l-strip-track {
+    animation-play-state: paused;
+  }
+}
 @media (max-width: 739px) {
   .l-strip {
     margin-top: 52px;
     padding-block: 16px;
+    mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  }
+  .l-strip-group {
     gap: 28px;
+    padding-right: 28px;
   }
   .l-strip-item {
     font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-strip {
+    mask-image: none;
+  }
+  .l-strip-track {
+    width: auto;
+    animation: none;
+  }
+  .l-strip-group {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+    padding-right: 0;
+  }
+  .l-strip-group[aria-hidden="true"] {
+    display: none;
   }
 }
 
