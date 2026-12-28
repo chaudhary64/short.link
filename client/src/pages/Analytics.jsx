@@ -1,7 +1,7 @@
 import { StatePanel, LoadError } from "../components/ui/StatePanel";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import LoadingLabel from "../components/ui/LoadingLabel.jsx";
-import { useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { useEffect, useMemo, useState, useCallback, lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -185,12 +185,35 @@ const Analytics = () => {
       : "overview",
   );
 
+  const rawLinkId = searchParams.get("linkId") ?? "";
+  const urlLinkId = /^\d+$/.test(rawLinkId) ? rawLinkId : "";
+
+  const updateLinkParam = useCallback(
+    (nextId) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (nextId) next.set("linkId", String(nextId));
+          else next.delete("linkId");
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
   const changeSection = (id) => {
     setActiveSection(id);
-    const next = new URLSearchParams(searchParams);
-    if (id === "overview") next.delete("view");
-    else next.set("view", id);
-    setSearchParams(next, { replace: true });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id === "overview") next.delete("view");
+        else next.set("view", id);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const linksQuery = useQuery({
@@ -234,6 +257,8 @@ const Analytics = () => {
     activeSection,
     selectedDay,
     timelineLimit,
+    urlLinkId,
+    updateLinkParam,
   );
 
   const paramsWithSearch = useMemo(() => {
@@ -325,8 +350,16 @@ const Analytics = () => {
   }
 
   const focusLink = (id) => {
-    setLinkId(String(id));
-    changeSection("overview");
+    setActiveSection("overview");
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("linkId", String(id));
+        next.delete("view");
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const rangeLabel =

@@ -127,6 +127,7 @@
   font: 500 12px var(--font-sans);
   text-transform: none;
   letter-spacing: 0;
+  text-decoration: none;
   color: var(--ink-3);
 }
 .links-manager .g-op:hover {

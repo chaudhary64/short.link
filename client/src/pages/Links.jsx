@@ -4,7 +4,7 @@ import LoadingLabel from "../components/ui/LoadingLabel.jsx";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LuDownload, LuPlus } from "react-icons/lu";
+import { LuCheck, LuCopy, LuDownload, LuPlus } from "react-icons/lu";
 import { createLink, getAllLinks } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
@@ -99,8 +99,33 @@ const LinksPage = () => {
 
   const { mutate: createNewLink, isPending: isCreatingLink } = useMutation({
     mutationFn: createLink,
-    onSuccess: () => {
-      toast.success("Link created", "It is active and tracking clicks.");
+    onSuccess: (res) => {
+      const shortCode = res?.data?.link?.short_code;
+      const shortUrl = shortCode ? shortLinkUrl(shortCode) : null;
+      toast.success(
+        "Link created",
+        shortUrl || "It is active and tracking clicks.",
+        shortUrl
+          ? {
+              duration: 7000,
+              action: {
+                label: "Copy link",
+                doneLabel: "Copied",
+                icon: <LuCopy size={12} aria-hidden />,
+                doneIcon: <LuCheck size={12} aria-hidden />,
+                onClick: async () => {
+                  try {
+                    await navigator.clipboard.writeText(shortUrl);
+                    return true;
+                  } catch {
+                    toast.error("Copy failed", "Could not copy to clipboard.");
+                    return false;
+                  }
+                },
+              },
+            }
+          : undefined,
+      );
       queryClient.invalidateQueries({ queryKey: ["LINKS_INFO"] });
       queryClient.invalidateQueries({ queryKey: ["OVERVIEW"] });
       queryClient.invalidateQueries({ queryKey: ["OVERVIEW_TOP_LINKS"] });

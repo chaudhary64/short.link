@@ -2,7 +2,8 @@ import NoMatchingLinks from "./NoMatchingLinks";
 import { useState } from "react";
 import StatusSwitch from "../ui/StatusSwitch";
 import { getFavicon, formatRelativeTime } from "../../utils/dashboardUtils";
-import { LuCopy, LuPencil, LuQrCode, LuTrash2 } from "react-icons/lu";
+import { Link } from "react-router";
+import { LuChartLine, LuCopy, LuPencil, LuQrCode, LuTrash2 } from "react-icons/lu";
 
 function CopyButton({ shortCode, onCopy }) {
   const [copied, setCopied] = useState(false);
@@ -167,6 +168,14 @@ const LinksTable = ({
                         shortCode={link.short_code}
                         onCopy={handleCopy}
                       />
+                      <Link
+                        className="g-op"
+                        to={`/analytics?linkId=${link.id}`}
+                        title="View analytics"
+                        aria-label={`View analytics for ${link.short_code}`}
+                      >
+                        <LuChartLine size={14} aria-hidden /> Analytics
+                      </Link>
                       <button
                         className="g-op"
                         title="Edit link"

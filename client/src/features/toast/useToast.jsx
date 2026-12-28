@@ -27,9 +27,12 @@ export const ToastProvider = ({ children }) => {
   }, []);
 
   const toastFn = useCallback(
-    ({ variant = "info", title, message, duration = 4000 }) => {
+    ({ variant = "info", title, message, duration = 4000, action }) => {
       const id = genId();
-      setToasts((prev) => [...prev, { id, variant, title, message, duration }]);
+      setToasts((prev) => [
+        ...prev,
+        { id, variant, title, message, duration, action },
+      ]);
       timers.current[id] = setTimeout(() => remove(id), duration);
     },
     [remove],

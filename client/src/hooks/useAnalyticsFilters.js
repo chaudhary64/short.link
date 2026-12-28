@@ -19,11 +19,15 @@ export const useAnalyticsFilters = (
   activeSection,
   selectedDay,
   timelineLimit,
+  controlledLinkId,
+  onLinkIdChange,
 ) => {
   const [range, setRange] = useState("30d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-  const [linkId, setLinkId] = useState("");
+  const [internalLinkId, setInternalLinkId] = useState("");
+  const linkId = onLinkIdChange ? (controlledLinkId ?? "") : internalLinkId;
+  const setLinkId = onLinkIdChange ?? setInternalLinkId;
   const [country, setCountry] = useState("");
   const [device, setDevice] = useState("");
 
@@ -138,7 +142,7 @@ export const useAnalyticsFilters = (
       });
     }
     return chips;
-  }, [linkId, country, device, range, customFrom, customTo, from, to, links]);
+  }, [linkId, setLinkId, country, device, range, customFrom, customTo, from, to, links]);
 
   const daysInRange = Math.max(
     1,

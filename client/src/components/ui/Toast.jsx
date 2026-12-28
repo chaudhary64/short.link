@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const variantClasses = {
   success: "g-toast-success",
@@ -8,9 +8,18 @@ const variantClasses = {
 };
 
 const ToastItem = ({ toast, onRemove }) => {
-  const { id, variant = "info", title, message, duration = 4000 } = toast;
+  const {
+    id,
+    variant = "info",
+    title,
+    message,
+    duration = 4000,
+    action,
+  } = toast;
   const variantCls = variantClasses[variant] ?? variantClasses.info;
   const progressRef = useRef(null);
+  const doneTimerRef = useRef(null);
+  const [actionDone, setActionDone] = useState(false);
 
   useEffect(() => {
     const el = progressRef.current;
@@ -23,14 +32,38 @@ const ToastItem = ({ toast, onRemove }) => {
     return () => cancelAnimationFrame(raf);
   }, [duration]);
 
+  useEffect(() => () => clearTimeout(doneTimerRef.current), []);
+
+  const handleAction = async () => {
+    if (!action?.onClick) return;
+    const result = await action.onClick();
+    if (action.doneLabel && result !== false) {
+      setActionDone(true);
+      clearTimeout(doneTimerRef.current);
+      doneTimerRef.current = setTimeout(() => setActionDone(false), 2000);
+    }
+  };
+
   return (
     <div
       role={variant === "error" ? "alert" : "status"}
       className={`g-toast relative ${variantCls}`}
     >
-      <div className="pr-4">
+      <div className="g-toast-content">
         {title && <p className="g-toast-title">{title}</p>}
         {message && <p className="g-toast-body">{message}</p>}
+        {action && (
+          <div className="g-toast-actions">
+            <button
+              type="button"
+              className="ui-btn ui-btn--secondary ui-btn--sm"
+              onClick={handleAction}
+            >
+              {actionDone ? action.doneIcon ?? action.icon : action.icon}
+              {actionDone ? action.doneLabel : action.label}
+            </button>
+          </div>
+        )}
       </div>
       <button
         onClick={() => onRemove(id)}
