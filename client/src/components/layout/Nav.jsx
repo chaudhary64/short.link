@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { sessionQuery, useRestoreSession } from "../../features/auth/useRestoreSession";
 import Avatar from "../ui/Avatar";
 import { LogoutUser } from "../../api/auth";
 import {
@@ -161,6 +162,11 @@ const Nav = () => {
   const current = useCurrentSection(home);
   const inProduct = ["/#gap", "/#steps", "/#hop"].includes(current);
   const isAuthenticated = useAuthToken();
+  const { data, isPending } = useQuery({
+    ...sessionQuery,
+    enabled: !isAuthenticated,
+  });
+  useRestoreSession(data);
   const user = useUserInfo();
   const { logout } = useAuthActions();
   const { removeUserInfo } = useUserActions();
@@ -229,7 +235,7 @@ const Nav = () => {
           {isAuthenticated ? (
             <>
               <Link to="/dashboard" className="m-btn m-btn-sm">
-                Open app <LuArrowRight size={15} aria-hidden />
+                Dashboard <LuArrowRight size={15} aria-hidden />
               </Link>
               <Disclosure
                 className="m-account"
@@ -259,7 +265,7 @@ const Nav = () => {
                 </button>
               </Disclosure>
             </>
-          ) : (
+          ) : isPending ? null : (
             <>
               <Link to="/login" className="m-nav-link">Sign in</Link>
               <Link to="/signup" className="m-btn m-btn-sm">

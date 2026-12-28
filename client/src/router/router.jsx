@@ -30,9 +30,8 @@ const router = createBrowserRouter([
     children: [
       {
         // Marketing routes are lazy so marketing.css ships in its own chunk
-        // instead of the entry stylesheet. They also sit outside AuthGate: a
-        // public visitor has no session to restore, so the landing page paints
-        // without waiting on an auth round-trip.
+        // instead of the entry stylesheet. Nav restores the session in the
+        // background so the landing page can paint immediately.
         Component: MarketingLayout,
         children: [
           {
