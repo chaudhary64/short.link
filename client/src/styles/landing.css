@@ -48,6 +48,12 @@
   background: color-mix(in srgb, var(--bg) 93%, transparent);
   backdrop-filter: blur(14px);
 }
+@media (min-width: 960px) {
+  /* Composite the fixed, blurred bar separately as the demos scroll below it. */
+  .l-home .m-nav {
+    transform: translateZ(0);
+  }
+}
 .l-home .m-nav:has([aria-expanded="true"]) {
   background-color: var(--surface);
   backdrop-filter: none;
@@ -115,6 +121,12 @@
 .l-nav-toggle span {
   display: grid;
   width: 20px;
+  border-radius: var(--r-full);
+  background-color: currentColor;
+  transition: background-color var(--dur-2) var(--l-ease);
+}
+.l-nav-toggle[aria-expanded="true"] span {
+  background-color: transparent;
 }
 .l-nav-toggle span::before,
 .l-nav-toggle span::after {
@@ -123,11 +135,11 @@
   height: 2px;
   border-radius: var(--r-full);
   background: currentColor;
-  transform: translateY(-4px);
+  transform: translateY(-6px);
   transition: transform var(--dur-3) var(--l-ease);
 }
 .l-nav-toggle span::after {
-  transform: translateY(4px);
+  transform: translateY(6px);
 }
 .l-nav-toggle[aria-expanded="true"] span::before {
   transform: rotate(45deg);
@@ -414,8 +426,7 @@
 }
 
 /* ── Reveal ─────────────────────────────────────────────────────────────── */
-/* The rise, the stagger and the fade all live in components/landing/Reveal.jsx
-   (Motion). CSS only owns the mask that the words rise out of. */
+/* Word masks keep the heading in normal flow during its line reveal. */
 .l-word {
   display: inline-block;
   overflow: hidden;
@@ -1285,6 +1296,7 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .l-result,
   .l-scene-art {
     animation: scene-arrive .32s var(--l-ease);
   }
@@ -1611,15 +1623,6 @@
   background: linear-gradient(transparent, rgb(2 34 53 / 82%));
   font: 800 3.45cqw/1.1 var(--font-display);
   letter-spacing: -0.045em;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .l-flight[data-visible="true"] .l-flight-plane {
-    animation: l-fly 1.2s var(--l-ease) both;
-  }
-  @keyframes l-fly {
-    from { offset-distance: 0%; opacity: 0; }
-    24% { opacity: 1; }
-  }
 }
 .l-trace summary,
 .l-trace summary span {

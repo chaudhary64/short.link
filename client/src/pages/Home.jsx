@@ -12,11 +12,10 @@ import FaqSection from "../components/landing/FaqSection";
 import { createGuestLink } from "../api/links";
 import { useAuthToken } from "../features/auth/useAuthActions";
 import { useToast } from "../features/toast/useToast.jsx";
-import useLenis from "../components/marketing/useLenis";
+import useLandingMotion from "../components/landing/useLandingMotion";
 import { scrollToY } from "../components/marketing/scroll";
 import { SHORTLINK_HOST, shortLinkUrl } from "../config/urls";
 import Reveal from "../components/landing/Reveal";
-import { STAGGER } from "../components/landing/motion";
 import DeveloperSection from "../components/landing/DeveloperSection";
 import GapSection from "../components/landing/GapSection";
 import AnalyticsDemo from "../components/landing/AnalyticsDemo";
@@ -64,10 +63,9 @@ const SectionHead = ({ title, lead, id, wide = false }) => (
       <Reveal as="h2" id={id} className={`l-h2 ${wide ? "l-h2--wide" : ""}`} text={title} />
     </div>
     {lead ? (
-      /* 100ms behind the headline, so the section reads title then description. */
-      <Reveal as="div" className="l-head-side" delay={STAGGER * 1000}>
+      <div className="l-head-side">
         <p>{lead}</p>
-      </Reveal>
+      </div>
     ) : null}
   </div>
 );
@@ -82,9 +80,8 @@ const Home = () => {
   const [alreadyHadLink, setAlreadyHadLink] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formError, setFormError] = useState("");
-  /* Creates the Lenis instance; scrolling goes through scrollToY below, which
-     is the one place that knows about it. */
-  useLenis();
+  const page = useRef(null);
+  useLandingMotion(page);
   const [guestLink, setGuestLink] = useState(readLiveGuestLink);
   const urlRef = useRef(null);
   const expiryLabel = guestLink?.knownStart
@@ -220,15 +217,14 @@ const Home = () => {
   };
 
   return (
-    <div className="l-page">
+    <div ref={page} className="l-page">
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="l-hero" id="shorten">
         <div className="l-hero-grid" aria-hidden="true" />
         <div className="l-wrap l-hero-center">
-          <h1 id="hero-title" className="l-h1">
-            A short link that <em>outlives</em> what it’s printed on.
-          </h1>
+          <Reveal as="h1" id="hero-title" className="l-h1" emphasis="outlives"
+            text="A short link that outlives what it’s printed on." />
 
           <p className="l-lead">
             {isAuthenticated
@@ -303,7 +299,7 @@ const Home = () => {
               </form>
 
               {createdLink ? (
-                <Reveal as="div" mount className="l-result" role="status">
+                <div className="l-result" role="status">
                   <div className="l-result-head">
                     <span className="l-result-title">{alreadyHadLink ? "Existing guest link" : "Link ready"}</span>
                     {createdLinkIsGuest ? <span className="l-tag l-tag--warn">{expiryLabel}</span> : null}
@@ -345,11 +341,11 @@ const Home = () => {
                       {createdLinkIsGuest ? "Dismiss" : "Shorten another URL"}
                     </button>
                   </div>
-                </Reveal>
+                </div>
               ) : null}
             </div>
           ) : (
-            <Reveal as="div" mount delay={STAGGER * 2000} className="l-hero-actions">
+            <div className="l-hero-actions">
               <Link to="/dashboard" className="l-btn">
                 Open dashboard
                 <LuArrowRight size={15} aria-hidden />
@@ -357,7 +353,7 @@ const Home = () => {
               <Link to="/analytics" className="l-btn l-btn--ghost">
                 View analytics
               </Link>
-            </Reveal>
+            </div>
           )}
 
           <PrintExamples />

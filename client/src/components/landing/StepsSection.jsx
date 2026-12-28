@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { LuArrowRight, LuCheck, LuClock3, LuLayoutDashboard, LuUserRound } from "react-icons/lu";
 import Reveal from "./Reveal";
-import { STAGGER } from "./motion";
 
 function GuestIllustration() {
   return (
@@ -11,20 +10,20 @@ function GuestIllustration() {
       aria-label="Example of short.link/x7k2 moving from a 24-hour guest link to a saved dashboard link with the same address."
     >
       <img src="/examples/guest-link.webp" alt="" width="1200" height="800" loading="lazy" />
-      <Reveal as="div" className="l-guest-card">
+      <div className="l-guest-card">
         <span><LuUserRound />Guest link</span>
         <strong>short.link/x7k2</strong>
         <span><LuClock3 />Expires in 24 hours</span>
-      </Reveal>
+      </div>
       <svg className="l-guest-arrow" viewBox="0 0 600 400" fill="none" aria-hidden="true">
         <path d="M211 177C217 213 295 229 307 198C319 166 259 174 292 206Q311 218 350 226" />
         <path d="M340 214L352 226L337 233" />
       </svg>
-      <Reveal as="div" className="l-guest-card l-guest-saved" delay={STAGGER * 2000}>
+      <div className="l-guest-card l-guest-saved">
         <span><LuLayoutDashboard />Dashboard</span>
         <strong>short.link/x7k2</strong>
         <span><LuCheck />Saved to your account</span>
-      </Reveal>
+      </div>
     </div>
   );
 }

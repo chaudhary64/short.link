@@ -1,5 +1,3 @@
-import { useRef } from "react";
-import { useInView } from "motion/react";
 import {
   LuArrowRight, LuChartNoAxesColumn, LuChevronDown, LuDatabase, LuLink2,
   LuLockKeyhole, LuMousePointer2,
@@ -30,13 +28,9 @@ function FlightPath({ compact = false }) {
 }
 
 function RedirectIllustration() {
-  const scene = useRef(null);
-  const visible = useInView(scene, { once: true, amount: 0.4 });
   return (
     <div
-      ref={scene}
       className="l-flight"
-      data-visible={visible}
       role="img"
       aria-label="A click on short.link/x7k2 opens a Dolomites travel guide at example.com without a stop in between."
     >
