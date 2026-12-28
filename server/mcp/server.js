@@ -14,6 +14,11 @@ import {
   getTopCountries,
   getTopLinks,
 } from "../repositories/analytics.repository.js";
+import {
+  SELF_DOMAIN_MESSAGE,
+  getSelfHostnames,
+  isSelfReferencingUrl,
+} from "../utils/url.js";
 
 const SHORT_CODE_PATTERN = /^[a-zA-Z0-9_-]{1,21}$/;
 const DEFAULT_LINK_LIMIT = 25;
@@ -77,9 +82,10 @@ const presentLink = (baseUrl) => (link) => {
  * as that user, so ownership and scope checks stay in one place: the caller
  * cannot ask for another user's links, only for its own.
  */
-export function createMcpServer({ userId, scopes, baseUrl }) {
+export function createMcpServer({ userId, scopes, baseUrl, selfHostnames }) {
   const canWrite = scopes.includes("write");
   const canRead = scopes.includes("read");
+  const resolvedSelfHosts = selfHostnames ?? getSelfHostnames({ baseUrl });
 
   const server = new McpServer(
     { name: "short.link", version: "1.0.0" },
@@ -127,6 +133,9 @@ export function createMcpServer({ userId, scopes, baseUrl }) {
           return fail(
             "originalUrl must be an absolute http:// or https:// URL.",
           );
+        }
+        if (isSelfReferencingUrl(destination, resolvedSelfHosts)) {
+          return fail(SELF_DOMAIN_MESSAGE);
         }
 
         const code = shortCode ?? generateShortCode();
@@ -323,6 +332,9 @@ export function createMcpServer({ userId, scopes, baseUrl }) {
           return fail(
             "originalUrl must be an absolute http:// or https:// URL.",
           );
+        }
+        if (isSelfReferencingUrl(destination, resolvedSelfHosts)) {
+          return fail(SELF_DOMAIN_MESSAGE);
         }
 
         const existing = await getLinkById(linkId);

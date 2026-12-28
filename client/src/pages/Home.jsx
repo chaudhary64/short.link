@@ -15,6 +15,10 @@ import { useToast } from "../features/toast/useToast.jsx";
 import useLandingMotion from "../components/landing/useLandingMotion";
 import { scrollToY } from "../components/marketing/scroll";
 import { SHORTLINK_HOST, shortLinkUrl } from "../config/urls";
+import {
+  SELF_DOMAIN_MESSAGE,
+  isSelfReferencingUrl,
+} from "../utils/linkDestination";
 import Reveal from "../components/landing/Reveal";
 import DeveloperSection from "../components/landing/DeveloperSection";
 import GapSection from "../components/landing/GapSection";
@@ -196,6 +200,10 @@ const Home = () => {
           ? "That doesn't look like a web address. Try something like example.com/spring."
           : "Paste a link to shorten.",
       );
+      return;
+    }
+    if (isSelfReferencingUrl(url, SHORTLINK_HOST)) {
+      setFormError(SELF_DOMAIN_MESSAGE);
       return;
     }
     setFormError("");

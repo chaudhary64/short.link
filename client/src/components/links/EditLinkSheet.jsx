@@ -1,13 +1,21 @@
 import { useState } from "react";
 import Sheet from "../ui/Sheet";
-import { prepareLinkEdit } from "../../utils/linkDestination";
-import { shortLinkUrl } from "../../config/urls";
+import {
+  SELF_DOMAIN_MESSAGE,
+  prepareLinkEdit,
+} from "../../utils/linkDestination";
+import { SHORTLINK_HOST, shortLinkUrl } from "../../config/urls";
 
 export default function EditLinkSheet({ link, onClose, onSave, saving, error }) {
   const [destination, setDestination] = useState(link.original_url);
   const [code, setCode] = useState(link.short_code);
   const [touched, setTouched] = useState(false);
-  const { changedCode, validCode, url, update } = prepareLinkEdit(link, destination, code);
+  const { changedCode, validCode, url, isSelfUrl, update } = prepareLinkEdit(
+    link,
+    destination,
+    code,
+    SHORTLINK_HOST,
+  );
   const canSave = update && !saving;
 
   function submit(event) {
@@ -44,11 +52,12 @@ export default function EditLinkSheet({ link, onClose, onSave, saving, error }) 
             disabled={saving}
             onChange={event => setDestination(event.target.value)}
             onBlur={() => setTouched(true)}
-            aria-invalid={touched && !url}
+            aria-invalid={(touched && !url) || isSelfUrl}
             aria-describedby="destination-hint"
           />
           <p className="g-modal-sub" id="destination-hint">
-            {touched && !url ? "Enter a web address such as example.com/menu." :
+            {isSelfUrl ? SELF_DOMAIN_MESSAGE :
+              touched && !url ? "Enter a web address such as example.com/menu." :
               "Change only the destination to keep the same short URL and printed QR code."}
           </p>
         </div>

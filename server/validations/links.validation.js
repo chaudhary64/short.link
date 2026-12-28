@@ -1,6 +1,22 @@
 import { z } from "zod";
+import {
+  SELF_DOMAIN_MESSAGE,
+  getSelfHostnames,
+  isSelfReferencingUrl,
+} from "../utils/url.js";
 
 const SHORT_CODE_PATTERN = /^[a-zA-Z0-9_-]+$/;
+
+function rejectIfSelfUrl(req, res, originalUrl) {
+  if (isSelfReferencingUrl(originalUrl, getSelfHostnames({ req }))) {
+    res.status(400).json({
+      message: SELF_DOMAIN_MESSAGE,
+      errors: { originalUrl: [SELF_DOMAIN_MESSAGE] },
+    });
+    return true;
+  }
+  return false;
+}
 
 const httpUrlSchema = z
   .string({ error: "URL is required" })
@@ -49,6 +65,7 @@ export const validateLink = (req, res, next) => {
     });
   }
 
+  if (rejectIfSelfUrl(req, res, result.data.originalUrl)) return;
   req.body = result.data;
   next();
 };
@@ -63,6 +80,7 @@ export const validateGuestLink = (req, res, next) => {
     });
   }
 
+  if (rejectIfSelfUrl(req, res, result.data.originalUrl)) return;
   req.body = result.data;
   next();
 };
@@ -82,6 +100,7 @@ export const validateEditLink = (req, res, next) => {
     });
   }
 
+  if (rejectIfSelfUrl(req, res, result.data.originalUrl)) return;
   req.body = result.data;
   const paramResult = idParamSchema.safeParse(req.params);
   if (!paramResult.success) {

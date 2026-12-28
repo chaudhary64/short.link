@@ -3,6 +3,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import authenticateMiddleware from "../middlewares/authenticate.middleware.js";
 import rateLimit from "../middlewares/rateLimit.middleware.js";
 import { createMcpServer } from "../mcp/server.js";
+import { getSelfHostnames } from "../utils/url.js";
 
 const mcpRouter = express.Router();
 
@@ -37,10 +38,12 @@ mcpRouter.use((req, res, next) => {
 mcpRouter.use(mcpLimiter);
 
 mcpRouter.post("/", async (req, res) => {
+  const baseUrl = publicBaseUrl(req);
   const server = createMcpServer({
     userId: req.user.id,
     scopes: req.apiKey.scopes,
-    baseUrl: publicBaseUrl(req),
+    baseUrl,
+    selfHostnames: getSelfHostnames({ req, baseUrl }),
   });
 
   // Stateless: one server and transport per request, no session to leak.

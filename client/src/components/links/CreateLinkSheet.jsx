@@ -5,7 +5,11 @@ import Sheet from "../ui/Sheet";
 import useAliasAvailability from "../../hooks/useAliasAvailability";
 import { sanitizeShortCode } from "../../utils/format";
 import { SHORTLINK_HOST } from "../../config/urls";
-import { normalizeUrl } from "../../utils/linkDestination";
+import {
+  SELF_DOMAIN_MESSAGE,
+  isSelfReferencingUrl,
+  normalizeUrl,
+} from "../../utils/linkDestination";
 
 const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
   const [url, setUrl] = useState("");
@@ -14,6 +18,10 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
   const aliasStatus = useAliasAvailability(code);
 
   const parsed = useMemo(() => normalizeUrl(url), [url]);
+  const isSelfUrl = useMemo(
+    () => !!parsed && isSelfReferencingUrl(parsed.href, SHORTLINK_HOST),
+    [parsed],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +38,7 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
   const submit = (event) => {
     event.preventDefault();
     setTouched(true);
-    if (!parsed || blocked) return;
+    if (!parsed || isSelfUrl || blocked) return;
     onCreate({
       url: parsed.href,
       shortCode: code.trim() || undefined,
@@ -56,7 +64,7 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
             type="submit"
             form="create-link-form"
             className="ui-btn ui-btn--sm"
-            disabled={isCreating || !parsed || blocked}
+            disabled={isCreating || !parsed || isSelfUrl || blocked}
           >
             {isCreating ? (
               <>
@@ -85,7 +93,7 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             onBlur={() => setTouched(true)}
-            aria-invalid={showUrlError}
+            aria-invalid={showUrlError || isSelfUrl}
             aria-describedby="new-destination-hint"
           />
           <p
@@ -96,11 +104,16 @@ const CreateLinkSheet = ({ open, onClose, onCreate, isCreating }) => {
               gap: 6,
               margin: 0,
               fontSize: "var(--text-xs)",
-              color: showUrlError ? "var(--danger)" : "var(--ink-4)",
+              color: showUrlError || isSelfUrl ? "var(--danger)" : "var(--ink-4)",
             }}
             role="status"
           >
-            {showUrlError ? (
+            {isSelfUrl ? (
+              <>
+                <LuTriangleAlert className="w-3 h-3" aria-hidden />
+                {SELF_DOMAIN_MESSAGE}
+              </>
+            ) : showUrlError ? (
               <>
                 <LuTriangleAlert className="w-3 h-3" aria-hidden />
                 Enter a full URL, for example https://example.com/pricing
