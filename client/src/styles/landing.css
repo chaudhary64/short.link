@@ -993,7 +993,7 @@
 .l-strip-track {
   display: flex;
   width: max-content;
-  animation: l-strip-marquee 32s linear infinite;
+  animation: l-strip-marquee 48s linear infinite;
 }
 .l-strip-group {
   display: flex;
