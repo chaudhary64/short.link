@@ -1,6 +1,6 @@
 import { isAppPath } from "./routes";
 import { useLayoutEffect } from "react";
-import { applyTheme, themeForPath } from "./theme";
+import { applyTheme, readPreference, resolvePreference } from "./theme";
 
 /* Keeps <html> in step with the route without needing the provider.
 
@@ -9,7 +9,9 @@ import { applyTheme, themeForPath } from "./theme";
    route paints — including the frames spent suspending while a chunk or the
    session resolves. Public routes get light, the app gets the saved choice. */
 export const useRouteTheme = (pathname) => {
+  const inApp = isAppPath(pathname);
+  // Within the app, keep the provider's live choice even if storage failed.
   useLayoutEffect(() => {
-    applyTheme(themeForPath(pathname), isAppPath(pathname));
-  }, [pathname]);
+    applyTheme(inApp ? resolvePreference(readPreference()) : "light", inApp);
+  }, [inApp]);
 };

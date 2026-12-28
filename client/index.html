@@ -46,7 +46,7 @@
           window.matchMedia("(prefers-color-scheme: dark)").matches);
       // Public pages (landing, auth, 404) are always light; only the app
       // keeps the visitor's light/dark choice.
-      var inApp = /^\/(dashboard|links|analytics|settings)(\/|$)/.test(
+      var inApp = /^\/(dashboard|links|analytics|mcp-guide|settings)\/*$/i.test(
         window.location.pathname,
       );
       var theme = inApp && dark ? "dark" : "light";

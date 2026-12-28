@@ -6,7 +6,6 @@
    plain module is what lets the providers stay out of pages that never switch
    theme, and lets the error surface claim the light palette with no provider at
    all — an errorElement may render after the app tree has already unmounted. */
-import { isAppPath } from "./routes";
 
 export const STORAGE_KEY = "shortlink-theme";
 
@@ -31,11 +30,6 @@ export const resolvePreference = (preference) =>
       ? "dark"
       : "light"
     : preference;
-
-/* What <html> should say for a given route: the saved choice inside the app,
-   always light everywhere else (landing, 404, auth screens, error surface). */
-export const themeForPath = (pathname) =>
-  isAppPath(pathname) ? resolvePreference(readPreference()) : "light";
 
 export const applyTheme = (resolved, inApp = true) => {
   const root = document.documentElement;
