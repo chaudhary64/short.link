@@ -168,9 +168,21 @@
     font-size: 16px;
   }
 }
-@media (min-width: 1024px) and (max-width: 1240px) {
+@media (min-width: 1024px) and (max-width: 1360px) {
   .g-table--links :is(th, td):is(:first-child, :nth-child(5), :nth-child(7)) {
     display: none;
+  }
+  .g-table--links :is(th, td):nth-child(2) {
+    width: 124px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .g-table--links :is(th, td):nth-child(8) {
+    width: 240px;
+  }
+  .g-table--links .g-ops {
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
 }
 
