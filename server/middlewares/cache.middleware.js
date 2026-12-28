@@ -1,6 +1,8 @@
 import { redisClient } from "../db/index.js";
 import { recordClickForLink } from "../repositories/analytics.repository.js";
 import { resolveGuestUrl, trackGuestVisit } from "../services/guest.service.js";
+import { getClientInfo } from "../utils/clientInfo.js";
+import { claimClickSlot, shouldTrackClick } from "../utils/clickGuard.js";
 
 const checkCache = async (req, res, next) => {
   try {
@@ -20,9 +22,18 @@ const checkCache = async (req, res, next) => {
         recordClickForLink(Number(cachedId), req);
       }
 
-      if (isGuest) {
+      if (isGuest && shouldTrackClick(req)) {
         try {
-          await trackGuestVisit(short_code, Date.now());
+          const { visitor_hash } = getClientInfo(req);
+          const allowed = await claimClickSlot(
+            redisClient,
+            `guest:${short_code}`,
+            visitor_hash,
+            req.headers?.["user-agent"],
+          );
+          if (allowed) {
+            await trackGuestVisit(short_code, Date.now());
+          }
         } catch (err) {
           console.error("Guest view tracking error:", err.message);
         }

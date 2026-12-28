@@ -1,8 +1,9 @@
-import db from "../db/index.js";
+import db, { redisClient } from "../db/index.js";
 import { clicksTable } from "../models/analytics.schema.js";
 import { linksTable } from "../models/links.schema.js";
 import { and, eq, sql, desc, isNotNull, inArray } from "drizzle-orm";
 import { getClientInfo } from "../utils/clientInfo.js";
+import { claimClickSlot, shouldTrackClick } from "../utils/clickGuard.js";
 
 const tzLiteral = (tz) => {
   const safe =
@@ -65,7 +66,16 @@ async function recordClick(linkId, clickData) {
 
 async function recordClickForLink(linkId, req) {
   try {
-    await recordClick(linkId, getClientInfo(req));
+    if (!shouldTrackClick(req)) return;
+    const clickData = getClientInfo(req);
+    const allowed = await claimClickSlot(
+      redisClient,
+      `link:${linkId}`,
+      clickData.visitor_hash,
+      req.headers?.["user-agent"],
+    );
+    if (!allowed) return;
+    await recordClick(linkId, clickData);
   } catch (error) {
     console.error("[analytics] Failed to record click:", error);
   }
