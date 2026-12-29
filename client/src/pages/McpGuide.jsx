@@ -31,7 +31,7 @@ bearer_token_env_var = "SHORTLINK_KEY"`,
   },
   {
     name: "OpenAI API",
-    help: "Add this object to the tools array in a server-side JavaScript Responses API request. Use a public HTTPS endpoint instead of localhost. ChatGPT connectors cannot use this API key directly.",
+    help: "Add this to the tools array in your server-side Responses API request. Use a public HTTPS URL.",
     config: `{
   type: "mcp",
   server_label: "shortlink",
@@ -61,13 +61,6 @@ function ClientSetup() {
   const [client, setClient] = useState(clients[0]);
   return (
     <section className="panel mcp-setup">
-      <div className="mcp-heading">
-        <div>
-          <h2>Connect your agent</h2>
-          <p>Copy a setup prompt or choose your client below.</p>
-        </div>
-        <Copy value={agentPrompt} label="Copy for your agent" primary>Copy for your agent</Copy>
-      </div>
       <div className="mcp-clients" role="group" aria-label="MCP client">
         {clients.map((item) => (
           <button key={item.name} type="button" aria-pressed={client === item}
@@ -86,16 +79,18 @@ function ClientSetup() {
         )}</pre>
       </div>
       <div className="mcp-heading mcp-help">
-        <p>Store your <Link to="/settings#developer">API key</Link> privately as <code>SHORTLINK_KEY</code>. Choose Read for reports and Write to create or edit links.</p>
+        <p>Set <code>SHORTLINK_KEY</code> to your private API key.</p>
         {client.docs && <a href={client.docs} target="_blank" rel="noreferrer">{client.name} docs <LuArrowUpRight /></a>}
       </div>
-      <h3>Other clients &middot; Streamable HTTP</h3>
-      <dl>
-        <dt>Server URL</dt>
-        <dd><code>{endpoint}</code><Copy value={endpoint} label="Copy server URL" /></dd>
-        <dt>Authorization</dt>
-        <dd><code>Bearer YOUR_API_KEY</code><Copy value="Bearer YOUR_API_KEY" label="Copy authorization template" /></dd>
-      </dl>
+      <details className="mcp-other">
+        <summary>Other clients (Streamable HTTP) <LuChevronDown aria-hidden /></summary>
+        <dl>
+          <dt>Server URL</dt>
+          <dd><code>{endpoint}</code><Copy value={endpoint} label="Copy server URL" /></dd>
+          <dt>Authorization</dt>
+          <dd><code>Bearer YOUR_API_KEY</code><Copy value="Bearer YOUR_API_KEY" label="Copy authorization template" /></dd>
+        </dl>
+      </details>
     </section>
   );
 }
@@ -124,7 +119,7 @@ const tools = [
   },
 ];
 
-function Copy({ value, label, children, primary }) {
+function Copy({ value, label, children }) {
   const toast = useToast();
   async function copy() {
     try {
@@ -134,7 +129,7 @@ function Copy({ value, label, children, primary }) {
       toast.warning("Copy failed", "Select the text and copy it manually.");
     }
   }
-  return <button type="button" className={primary ? "ui-btn mcp-primary" : "mcp-copy"} title={label} aria-label={label} onClick={copy}><LuCopy />{children}</button>;
+  return <button type="button" className="mcp-copy" title={label} aria-label={label} onClick={copy}><LuCopy />{children}</button>;
 }
 
 export default function McpGuide() {
@@ -143,7 +138,7 @@ export default function McpGuide() {
       <header className="page-head">
         <div>
           <h1 className="page-title">MCP Guide</h1>
-          <p className="page-desc">Connect an AI assistant to short.link with the Model Context Protocol (MCP).</p>
+          <p className="page-desc">Connect your AI assistant to short.link.</p>
         </div>
         <Link to="/settings#developer" className="ui-btn ui-btn--secondary ui-btn--sm">
           <LuKeyRound /> Manage API keys <LuArrowUpRight />
@@ -152,7 +147,7 @@ export default function McpGuide() {
       <div className="mcp-grid">
         <ClientSetup />
         <section className="panel">
-          <h2>Available tools <span>{tools.length}</span></h2>
+          <h2>Available tools</h2>
           <div className="mcp-tools">
           {tools.map(({ name, icon: Icon, scope, summary, prompt, note }) => (
             <details key={name} className="mcp-tool">

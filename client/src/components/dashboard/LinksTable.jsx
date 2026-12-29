@@ -4,7 +4,7 @@ import { useState } from "react";
 import StatusSwitch from "../ui/StatusSwitch";
 import { getFavicon, formatRelativeTime } from "../../utils/dashboardUtils";
 import { Link } from "react-router";
-import { LuChartLine, LuCopy, LuPencil, LuQrCode, LuTrash2 } from "react-icons/lu";
+import { LuCheck, LuChartLine, LuCopy, LuPencil, LuQrCode, LuTrash2 } from "react-icons/lu";
 
 function CopyButton({ shortCode, onCopy }) {
   const [copied, setCopied] = useState(false);
@@ -22,13 +22,7 @@ function CopyButton({ shortCode, onCopy }) {
         aria-label={copied ? "Copied!" : "Copy link"}
         onClick={handleClick}
       >
-        {copied ? (
-          "Copied"
-        ) : (
-          <>
-            <LuCopy size={14} aria-hidden /> Copy
-          </>
-        )}
+        {copied ? <LuCheck size={16} aria-hidden /> : <LuCopy size={16} aria-hidden />}
       </button>
     </Hint>
   );
@@ -124,7 +118,10 @@ const LinksTable = ({
                 <tr key={link.id}>
                   <td className="g-idx g-tnum g-center">{index + 1}</td>
                   <td>
-                    <span className="g-code" title={link.short_code}>{link.short_code}</span>
+                    <div className="link-code-cell">
+                      <span className="g-code" title={link.short_code}>{link.short_code}</span>
+                      <CopyButton shortCode={link.short_code} onCopy={handleCopy} />
+                    </div>
                   </td>
                   <td>
                     <span className="g-dest">
@@ -144,7 +141,7 @@ const LinksTable = ({
                         rel="noopener noreferrer"
                         title={link.original_url}
                       >
-                        {link.original_url}
+                        {link.original_url.replace(/^https?:\/\//i, "")}
                       </a>
                     </span>
                   </td>
@@ -166,45 +163,44 @@ const LinksTable = ({
                   </td>
                   <td>
                     <div className="g-ops">
-                      <CopyButton
-                        shortCode={link.short_code}
-                        onCopy={handleCopy}
-                      />
                       <Hint text="View analytics">
                         <Link
                           className="g-op"
                           to={`/analytics?linkId=${link.id}`}
                           aria-label={`View analytics for ${link.short_code}`}
                         >
-                          <LuChartLine size={14} aria-hidden /> Analytics
+                          <LuChartLine size={16} aria-hidden />
                         </Link>
                       </Hint>
                       <Hint text="Edit link">
                         <button
                           className="g-op"
                           aria-haspopup="dialog"
+                          aria-label={`Edit ${link.short_code}`}
                           onClick={() => handleEditClick(link)}
                         >
-                          <LuPencil size={14} aria-hidden /> Edit
+                          <LuPencil size={16} aria-hidden />
                         </button>
                       </Hint>
                       <Hint text="Show QR code">
                         <button
                           className="g-op"
                           aria-haspopup="dialog"
+                          aria-label={`Show QR code for ${link.short_code}`}
                           onClick={() => handleShowQR(link)}
                         >
-                          <LuQrCode size={14} aria-hidden /> QR
+                          <LuQrCode size={16} aria-hidden />
                         </button>
                       </Hint>
                       <Hint text="Delete link">
                         <button
                           className="g-op g-op-danger"
                           aria-haspopup="dialog"
+                          aria-label={`Delete ${link.short_code}`}
                           onClick={() => handleDelete(link)}
                           disabled={isDeletingLink}
                         >
-                          <LuTrash2 size={14} aria-hidden /> Delete
+                          <LuTrash2 size={16} aria-hidden />
                         </button>
                       </Hint>
                     </div>

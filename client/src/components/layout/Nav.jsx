@@ -16,7 +16,7 @@ import {
 import { useToast } from "../../features/toast/useToast.jsx";
 import {
   LuArrowRight, LuChartNoAxesCombined, LuChevronDown, LuCircleHelp,
-  LuClock3, LuCode, LuLink2, LuLogOut, LuSend, LuSettings,
+  LuClock3, LuCode, LuQrCode, LuChevronRight, LuLink2, LuLogOut, LuSend, LuSettings,
 } from "react-icons/lu";
 import { TableCard } from "../landing/PrintExamples";
 import Logo from "../ui/Logo";
@@ -31,6 +31,12 @@ const sections = [
   [LuChartNoAxesCombined, "Analytics", "/#analytics"],
   [LuCode, "Developers", "/#developers"],
   [LuCircleHelp, "FAQ", "/#faq"],
+];
+
+const mobileLinks = [
+  ...tools.map(([icon, title, , to]) => [icon, title, to]),
+  [LuQrCode, "QR codes", "/#gap"],
+  ...sections,
 ];
 
 // A narrow band keeps long sections active until the next heading comes into view.
@@ -95,7 +101,7 @@ function SectionLinks({ current }) {
 }
 
 // Keep ordinary link and button tab order inside each disclosure.
-function Disclosure({ className, buttonClass, label, trigger, children }) {
+function Disclosure({ className, buttonClass, label, trigger, children, openOnHover = false }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
   const id = useId();
@@ -129,7 +135,18 @@ function Disclosure({ className, buttonClass, label, trigger, children }) {
   }, [open]);
 
   return (
-    <div className={className}>
+    <div
+      className={className}
+      onPointerEnter={(event) => {
+        if (openOnHover && event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (openOnHover && event.pointerType === "mouse" &&
+            !event.currentTarget.querySelector(".m-nav-panel :focus-visible")) {
+          setOpen(false);
+        }
+      }}
+    >
       <button
         ref={button}
         type="button"
@@ -137,7 +154,10 @@ function Disclosure({ className, buttonClass, label, trigger, children }) {
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          if (openOnHover && event.nativeEvent.pointerType === "mouse") return;
+          setOpen(!open);
+        }}
       >
         {trigger}
       </button>
@@ -161,7 +181,7 @@ const Nav = () => {
   const { pathname } = useLocation();
   const home = pathname === "/";
   const current = useCurrentSection(home);
-  const inProduct = ["/#gap", "/#steps", "/#hop"].includes(current);
+  const inProduct = ["/#shorten", "/#gap", "/#steps", "/#hop"].includes(current);
   const isAuthenticated = useAuthToken();
   const { data, isPending } = useQuery({
     ...sessionQuery,
@@ -212,6 +232,31 @@ const Nav = () => {
     },
   });
 
+  const accountLinks = isAuthenticated && (
+    <>
+      <div className="m-popover-head">
+        <Avatar seed={user.name} className="w-9 h-9 shrink-0" />
+        <div className="m-popover-id">
+          <p className="m-popover-name">{user.name}</p>
+          <p className="m-popover-mail">{user.email}</p>
+        </div>
+      </div>
+      <Link to="/settings" className="m-popover-item">
+        <LuSettings size={16} aria-hidden />
+        Settings
+      </Link>
+      <button
+        type="button"
+        className="m-popover-item m-danger"
+        onClick={() => mutation.mutate()}
+        disabled={mutation.isPending}
+      >
+        <LuLogOut size={16} aria-hidden />
+        {mutation.isPending ? "Signing out…" : "Sign out"}
+      </button>
+    </>
+  );
+
   return (
     <header ref={header} className="m-nav">
       <div className="m-wrap m-nav-row">
@@ -224,6 +269,7 @@ const Nav = () => {
           <nav className="l-nav-links" aria-label="Main">
             <Disclosure
               className="l-nav-dropdown"
+              openOnHover
               buttonClass={inProduct ? "l-nav-item is-current" : "l-nav-item"}
               trigger={<>Product <LuChevronDown size={15} aria-hidden /></>}
             >
@@ -241,30 +287,12 @@ const Nav = () => {
               </Link>
               <Disclosure
                 className="m-account"
+                openOnHover={home}
                 buttonClass="m-avatar-btn"
                 label={`${user.name} — account menu`}
                 trigger={<Avatar seed={user.name} className="w-8 h-8" />}
               >
-                <div className="m-popover-head">
-                  <Avatar seed={user.name} className="w-9 h-9 shrink-0" />
-                  <div className="m-popover-id">
-                    <p className="m-popover-name">{user.name}</p>
-                    <p className="m-popover-mail">{user.email}</p>
-                  </div>
-                </div>
-                <Link to="/settings" className="m-popover-item">
-                  <LuSettings size={16} aria-hidden />
-                  Settings
-                </Link>
-                <button
-                  type="button"
-                  className="m-popover-item m-danger"
-                  onClick={() => mutation.mutate()}
-                  disabled={mutation.isPending}
-                >
-                  <LuLogOut size={16} aria-hidden />
-                  {mutation.isPending ? "Signing out…" : "Sign out"}
-                </button>
+                {accountLinks}
               </Disclosure>
             </>
           ) : checkingSession ? (
@@ -290,8 +318,20 @@ const Nav = () => {
               label="Navigation menu"
               trigger={<span aria-hidden="true" />}
             >
-              <ProductLinks current={current} />
-              <SectionLinks current={current} />
+              <div className="l-mobile-list">
+                {mobileLinks.map(([Icon, title, to]) => (
+                  <SectionLink current={current} key={to} to={to}>
+                    <Icon size={19} aria-hidden />
+                    {title}
+                    <LuChevronRight size={16} aria-hidden />
+                  </SectionLink>
+                ))}
+              </div>
+              {isAuthenticated ? (
+                <div className="l-mobile-account">{accountLinks}</div>
+              ) : !checkingSession && (
+                <Link className="m-popover-item" to="/login">Sign in <LuArrowRight aria-hidden /></Link>
+              )}
             </Disclosure>
           </nav>
         )}
