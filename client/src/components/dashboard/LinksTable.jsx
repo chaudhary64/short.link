@@ -1,3 +1,4 @@
+import Hint from "../ui/Hint";
 import NoMatchingLinks from "./NoMatchingLinks";
 import { useState } from "react";
 import StatusSwitch from "../ui/StatusSwitch";
@@ -15,20 +16,21 @@ function CopyButton({ shortCode, onCopy }) {
   };
 
   return (
-    <button
-      className="g-op"
-      title={copied ? "Copied!" : "Copy link"}
-      aria-label={copied ? "Copied!" : "Copy link"}
-      onClick={handleClick}
-    >
-      {copied ? (
-        "Copied"
-      ) : (
-        <>
-          <LuCopy size={14} aria-hidden /> Copy
-        </>
-      )}
-    </button>
+    <Hint text={copied ? "Copied!" : "Copy link"}>
+      <button
+        className="g-op"
+        aria-label={copied ? "Copied!" : "Copy link"}
+        onClick={handleClick}
+      >
+        {copied ? (
+          "Copied"
+        ) : (
+          <>
+            <LuCopy size={14} aria-hidden /> Copy
+          </>
+        )}
+      </button>
+    </Hint>
   );
 }
 
@@ -168,36 +170,43 @@ const LinksTable = ({
                         shortCode={link.short_code}
                         onCopy={handleCopy}
                       />
-                      <Link
-                        className="g-op"
-                        to={`/analytics?linkId=${link.id}`}
-                        title="View analytics"
-                        aria-label={`View analytics for ${link.short_code}`}
-                      >
-                        <LuChartLine size={14} aria-hidden /> Analytics
-                      </Link>
-                      <button
-                        className="g-op"
-                        title="Edit link"
-                        onClick={() => handleEditClick(link)}
-                      >
-                        <LuPencil size={14} aria-hidden /> Edit
-                      </button>
-                      <button
-                        className="g-op"
-                        title="Show QR code"
-                        onClick={() => handleShowQR(link)}
-                      >
-                        <LuQrCode size={14} aria-hidden /> QR
-                      </button>
-                      <button
-                        className="g-op g-op-danger"
-                        title="Delete link"
-                        onClick={() => handleDelete(link)}
-                        disabled={isDeletingLink}
-                      >
-                        <LuTrash2 size={14} aria-hidden /> Delete
-                      </button>
+                      <Hint text="View analytics">
+                        <Link
+                          className="g-op"
+                          to={`/analytics?linkId=${link.id}`}
+                          aria-label={`View analytics for ${link.short_code}`}
+                        >
+                          <LuChartLine size={14} aria-hidden /> Analytics
+                        </Link>
+                      </Hint>
+                      <Hint text="Edit link">
+                        <button
+                          className="g-op"
+                          aria-haspopup="dialog"
+                          onClick={() => handleEditClick(link)}
+                        >
+                          <LuPencil size={14} aria-hidden /> Edit
+                        </button>
+                      </Hint>
+                      <Hint text="Show QR code">
+                        <button
+                          className="g-op"
+                          aria-haspopup="dialog"
+                          onClick={() => handleShowQR(link)}
+                        >
+                          <LuQrCode size={14} aria-hidden /> QR
+                        </button>
+                      </Hint>
+                      <Hint text="Delete link">
+                        <button
+                          className="g-op g-op-danger"
+                          aria-haspopup="dialog"
+                          onClick={() => handleDelete(link)}
+                          disabled={isDeletingLink}
+                        >
+                          <LuTrash2 size={14} aria-hidden /> Delete
+                        </button>
+                      </Hint>
                     </div>
                   </td>
                 </tr>

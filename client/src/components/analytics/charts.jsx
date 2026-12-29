@@ -1,3 +1,4 @@
+import Hint from "../ui/Hint";
 import {
   useState,
   useId,
@@ -23,6 +24,7 @@ import {
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
+  usePlotArea,
   XAxis,
   YAxis,
 } from "recharts";
@@ -42,10 +44,11 @@ const measures = [
 ];
 
 function TrafficTooltip({ active, payload }) {
+  const plot = usePlotArea();
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="g-chart-tip" role="status">
+    <div className="g-chart-tip" role="status" style={{ maxWidth: plot?.width }}>
       <div className="g-tip-head">{point.period}</div>
       {point.days > 1 && <div>Daily averages</div>}
       {measures
@@ -109,22 +112,26 @@ export function TrafficChart({ data }) {
           role="group"
           aria-label="Chart style"
         >
-          <button
-            type="button"
-            aria-label="Line chart"
-            aria-pressed={!bars}
-            onClick={() => setBars(false)}
-          >
-            <LuChartLine size={17} />
-          </button>
-          <button
-            type="button"
-            aria-label="Bar chart"
-            aria-pressed={bars}
-            onClick={() => setBars(true)}
-          >
-            <LuChartColumn size={17} />
-          </button>
+          <Hint text="Line chart">
+            <button
+              type="button"
+              aria-label="Line chart"
+              aria-pressed={!bars}
+              onClick={() => setBars(false)}
+            >
+              <LuChartLine size={17} />
+            </button>
+          </Hint>
+          <Hint text="Bar chart">
+            <button
+              type="button"
+              aria-label="Bar chart"
+              aria-pressed={bars}
+              onClick={() => setBars(true)}
+            >
+              <LuChartColumn size={17} />
+            </button>
+          </Hint>
         </div>
       </div>
       <div className="traffic-plot">
@@ -574,15 +581,16 @@ export function TechnologyCard({
           </span>
         )}
         {sum > 0 && (
-          <button
-            type="button"
-            title="Full breakdown"
-            aria-label={title + " full breakdown"}
-            aria-haspopup="dialog"
-            onClick={() => setOpen(true)}
-          >
-            <LuMaximize2 size={16} aria-hidden />
-          </button>
+          <Hint text="Full breakdown">
+            <button
+              type="button"
+              aria-label={title + " full breakdown"}
+              aria-haspopup="dialog"
+              onClick={() => setOpen(true)}
+            >
+              <LuMaximize2 size={16} aria-hidden />
+            </button>
+          </Hint>
         )}
       </header>
       {!sum ? (

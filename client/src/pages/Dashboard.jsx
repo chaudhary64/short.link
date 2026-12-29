@@ -1,3 +1,4 @@
+import Hint from "../components/ui/Hint";
 import { StatePanel, LoadError } from "../components/ui/StatePanel";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import { useMemo, useState } from "react";
@@ -9,6 +10,7 @@ import {
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
+  usePlotArea,
   XAxis,
   YAxis,
 } from "recharts";
@@ -76,24 +78,29 @@ const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 function Delta({ value }) {
   if (value == null) {
     return (
-      <span className="delta" data-tone="flat" title="No comparable period">
-        —
-      </span>
+      <Hint text="No comparable period">
+        <span tabIndex={0} className="delta" data-tone="flat">
+          —
+        </span>
+      </Hint>
     );
   }
   const tone = Math.abs(value) < 0.05 ? "flat" : value > 0 ? "up" : "down";
   return (
-    <span className="delta" data-tone={tone} title="Versus the previous period">
-      {value > 0 ? "▲" : value < 0 ? "▼" : "·"} {Math.abs(value).toFixed(1)}%
-    </span>
+    <Hint text="Versus the previous period">
+      <span tabIndex={0} className="delta" data-tone={tone}>
+        {value > 0 ? "▲" : value < 0 ? "▼" : "·"} {Math.abs(value).toFixed(1)}%
+      </span>
+    </Hint>
   );
 }
 
 function TrafficTooltip({ active, payload, metric }) {
+  const plot = usePlotArea();
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="g-chart-tip">
+    <div className="g-chart-tip" role="status" style={{ maxWidth: plot?.width }}>
       <strong>
         {point.label} · {fmt(point[metric])} {metric}
       </strong>
@@ -418,6 +425,7 @@ const Dashboard = () => {
                     />
                     <Tooltip
                       content={<TrafficTooltip metric={metric} />}
+                      isAnimationActive={false}
                       cursor={{ stroke: "var(--line-strong)" }}
                     />
                     <defs>

@@ -1,3 +1,4 @@
+import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { createRoot } from "react-dom/client";
 import { Suspense } from "react";
 import "./index.css";
@@ -26,7 +27,9 @@ root.render(
             {/* Route chunks are small; an empty frame for the frame or two it
                   takes to resolve is quieter than a boot screen. */}
             <Suspense fallback={null}>
-              <RouterProvider router={router} />
+              <TooltipProvider delayDuration={300}>
+                <RouterProvider router={router} />
+              </TooltipProvider>
             </Suspense>
             <Analytics />
           </MotionConfig>

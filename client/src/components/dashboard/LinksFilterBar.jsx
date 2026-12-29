@@ -1,3 +1,4 @@
+import Hint from "../ui/Hint";
 import { useEffect, useRef } from "react";
 import { isTypingTarget } from "../../utils/keyboard";
 import { LuSearch, LuX } from "react-icons/lu";
@@ -45,14 +46,15 @@ const LinksFilterBar = ({
           placeholder="Search links or destinations"
         />
         {searchQuery ? (
-          <button
-            className="g-search-x"
-            onClick={() => setSearchQuery("")}
-            title="Clear search"
-            aria-label="Clear search"
-          >
-            <LuX className="w-3.5 h-3.5" />
-          </button>
+          <Hint text="Clear search">
+            <button
+              className="g-search-x"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+            >
+              <LuX className="w-3.5 h-3.5" />
+            </button>
+          </Hint>
         ) : (
           <span className="g-kbd" aria-hidden>
             /

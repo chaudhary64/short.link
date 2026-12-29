@@ -174,3 +174,20 @@
   font-size: var(--text-sm);
   color: var(--ink-4);
 }
+
+.g-hint {
+  z-index: calc(var(--z-overlay) + 1);
+  max-width: min(18rem, var(--radix-tooltip-content-available-width));
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-inverse);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.g-hint svg {
+  fill: var(--surface-inverse);
+}

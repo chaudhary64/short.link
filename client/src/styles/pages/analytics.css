@@ -17,6 +17,7 @@
 }
 
 .g-chart-tip {
+  overflow-wrap: anywhere;
   padding: var(--space-2) var(--space-2-5);
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
@@ -37,9 +38,27 @@
 .analytics-page .split {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
 }
+.map-frame {
+  container-type: size;
+  height: clamp(245px, 30vw, 420px);
+}
+
+.map-frame .map-reading {
+  position: absolute;
+  pointer-events: none;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  translate:
+    clamp(8px, var(--map-x) - 50%, 100cqw - 100% - 8px)
+    clamp(8px, var(--map-y) - 100% - 14px, 100cqh - 100% - 8px);
+}
+
 .analytics-map {
   width: 100%;
-  height: clamp(245px, 30vw, 420px);
+  height: 100%;
 }
 .traffic-legend,
 .traffic-legend button,

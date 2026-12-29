@@ -1,3 +1,4 @@
+import Hint from "../ui/Hint";
 import NoMatchingLinks from "./NoMatchingLinks";
 import { useState } from "react";
 import StatusSwitch from "../ui/StatusSwitch";
@@ -52,14 +53,15 @@ const LinksMobileList = ({
                     }
                   />
                 )}
-                <button
-                  onClick={() => handleRowCopy(link)}
-                  className="g-code bg-none border-none cursor-pointer p-0 text-left truncate"
-                  aria-label="Copy short link"
-                  title="Copy short link"
-                >
-                  {link.short_code}
-                </button>
+                <Hint text={copiedCode === link.id ? "Copied!" : "Copy short link"}>
+                  <button
+                    onClick={() => handleRowCopy(link)}
+                    className="g-code bg-none border-none cursor-pointer p-0 text-left truncate"
+                    aria-label="Copy short link"
+                  >
+                    {link.short_code}
+                  </button>
+                </Hint>
               </span>
               <StatusSwitch
                 status={link.status}

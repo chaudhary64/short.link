@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import Hint from "../ui/Hint";
 import { useMemo, useRef, useState, useCallback, useEffect } from "react";
 import { ResponsiveChoropleth } from "@nivo/geo";
 import { scaleQuantize } from "d3-scale";
@@ -9,6 +11,13 @@ import CountryFlag from "./CountryFlag";
 import { LuExpand, LuMinus, LuPlus } from "react-icons/lu";
 
 const RAMP = [1, 2, 3, 4, 5].map(i => "var(--map-" + i + ")");
+
+function positionReading(event) {
+  const frame = event.currentTarget;
+  const bounds = frame.getBoundingClientRect();
+  frame.style.setProperty("--map-x", `${event.clientX - bounds.left}px`);
+  frame.style.setProperty("--map-y", `${event.clientY - bounds.top}px`);
+}
 
 function featureBounds(f) {
   const g = f.geometry;
@@ -183,8 +192,9 @@ const WorldMapChart = ({ countries = [] }) => {
       const name = feature?.properties?.name;
       const code = nameToCode.get(name);
       const value = feature?.value;
-      return (
-        <div role="tooltip" className="flex flex-col gap-0.5 w-max rounded-lg bg-[var(--surface-inverse)] px-2.5 py-1.5 text-xs text-[var(--ink-inverse)] shadow-lg">
+      // Nivo centers its tooltip even at the edges of the clipped map panel.
+      return createPortal(
+        <div role="tooltip" className="map-reading g-hint flex flex-col gap-0.5">
           <span className="font-semibold flex items-center gap-1.5">
             <CountryFlag code={code} className="w-4 h-3" />
             {name}
@@ -197,7 +207,8 @@ const WorldMapChart = ({ countries = [] }) => {
           ) : (
             <span className="text-xs text-[var(--ink-inverse)]">Outside this list</span>
           )}
-        </div>
+        </div>,
+        wrapRef.current,
       );
     },
     [nameToCode],
@@ -205,7 +216,12 @@ const WorldMapChart = ({ countries = [] }) => {
 
   return (
     <div className="w-full">
-      <div className="relative" ref={wrapRef}>
+      <div
+        className="relative map-frame"
+        ref={wrapRef}
+        onPointerDown={positionReading}
+        onPointerMove={positionReading}
+      >
         <div className="analytics-map">
           <ResponsiveChoropleth
             data={chartData}
@@ -226,30 +242,36 @@ const WorldMapChart = ({ countries = [] }) => {
         </div>
 
         <div className="absolute right-2.5 top-2.5 z-10 flex flex-col overflow-hidden rounded-lg border border-[var(--line-2)] bg-[var(--surface)] shadow-lg">
-          <button
-            type="button"
-            onClick={() => zoomBy(1.6)}
-            className="flex h-8 w-8 items-center justify-center text-[var(--ink-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)] cursor-pointer focus-visible:ring-[3px] focus-visible:ring-[var(--accent)]/25 focus-visible:outline-none"
-            aria-label="Zoom in"
-          >
-            <LuPlus className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => zoomBy(1 / 1.6)}
-            className="flex h-8 w-8 items-center justify-center border-t border-[var(--line)] text-[var(--ink-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)] cursor-pointer focus-visible:ring-[3px] focus-visible:ring-[var(--accent)]/25 focus-visible:outline-none"
-            aria-label="Zoom out"
-          >
-            <LuMinus className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={resetView}
-            className="flex h-8 w-8 items-center justify-center border-t border-[var(--line)] text-[var(--ink-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)] cursor-pointer focus-visible:ring-[3px] focus-visible:ring-[var(--accent)]/25 focus-visible:outline-none"
-            aria-label="Reset map view"
-          >
-            <LuExpand className="w-3 h-3" />
-          </button>
+          <Hint text="Zoom in">
+            <button
+              type="button"
+              onClick={() => zoomBy(1.6)}
+              className="flex h-8 w-8 items-center justify-center text-[var(--ink-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)] cursor-pointer focus-visible:ring-[3px] focus-visible:ring-[var(--accent)]/25 focus-visible:outline-none"
+              aria-label="Zoom in"
+            >
+              <LuPlus className="w-3.5 h-3.5" />
+            </button>
+          </Hint>
+          <Hint text="Zoom out">
+            <button
+              type="button"
+              onClick={() => zoomBy(1 / 1.6)}
+              className="flex h-8 w-8 items-center justify-center border-t border-[var(--line)] text-[var(--ink-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)] cursor-pointer focus-visible:ring-[3px] focus-visible:ring-[var(--accent)]/25 focus-visible:outline-none"
+              aria-label="Zoom out"
+            >
+              <LuMinus className="w-3.5 h-3.5" />
+            </button>
+          </Hint>
+          <Hint text="Reset map view">
+            <button
+              type="button"
+              onClick={resetView}
+              className="flex h-8 w-8 items-center justify-center border-t border-[var(--line)] text-[var(--ink-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ink)] cursor-pointer focus-visible:ring-[3px] focus-visible:ring-[var(--accent)]/25 focus-visible:outline-none"
+              aria-label="Reset map view"
+            >
+              <LuExpand className="w-3 h-3" />
+            </button>
+          </Hint>
         </div>
       </div>
 

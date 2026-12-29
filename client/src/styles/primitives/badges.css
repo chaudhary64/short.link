@@ -32,7 +32,7 @@
   outline-offset: 2px;
 }
 
-.g-status:disabled {
+.g-status[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }

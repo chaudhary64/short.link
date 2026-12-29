@@ -1,3 +1,4 @@
+import Hint from "../components/ui/Hint";
 import { StatePanel, LoadError } from "../components/ui/StatePanel";
 import Skeleton from "../components/ui/Skeleton.jsx";
 import LoadingLabel from "../components/ui/LoadingLabel.jsx";
@@ -100,13 +101,15 @@ const Delta = ({ value, days }) => {
   if (value == null) return null;
   const tone = Math.abs(value) < 0.05 ? "flat" : value > 0 ? "up" : "down";
   return (
-    <span
-      className="delta"
-      data-tone={tone}
-      title={`Last ${days} days vs. the preceding ${days} days`}
-    >
-      {value > 0 ? "▲" : value < 0 ? "▼" : "·"} {Math.abs(value).toFixed(1)}%
-    </span>
+    <Hint text={`Last ${days} days vs. the preceding ${days} days`}>
+      <span
+        tabIndex={0}
+        className="delta"
+        data-tone={tone}
+      >
+        {value > 0 ? "▲" : value < 0 ? "▼" : "·"} {Math.abs(value).toFixed(1)}%
+      </span>
+    </Hint>
   );
 };
 
