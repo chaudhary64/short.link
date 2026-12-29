@@ -1,4 +1,6 @@
-export const SELF_DOMAIN_MESSAGE =
+import { getServerUrl } from "../config/settings.js";
+
+const SELF_DOMAIN_MESSAGE =
   "You can't shorten a link that already points to this domain.";
 
 function normalizeHostname(value) {
@@ -21,7 +23,7 @@ function normalizeHostname(value) {
 export function getSelfHostnames({
   req,
   baseUrl,
-  serverUrl = process.env.SERVER_URL,
+  serverUrl = getServerUrl(),
 } = {}) {
   const hosts = new Set();
   const candidates = [serverUrl, baseUrl];
@@ -46,14 +48,12 @@ export function getSelfHostnames({
   return hosts;
 }
 
-export function isSelfReferencingUrl(value, selfHostnames) {
-  if (!selfHostnames || selfHostnames.size === 0) return false;
-  try {
-    const hostname = new URL(value).hostname
-      .toLowerCase()
-      .replace(/\.+$/, "");
-    return selfHostnames.has(hostname);
-  } catch {
-    return false;
+export function checkDestination(value, selfHostnames) {
+  const parsed = URL.parse(value);
+  if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
+    return { error: "originalUrl must be an absolute http:// or https:// URL." };
   }
+  const hostname = parsed.hostname.toLowerCase().replace(/\.+$/, "");
+  if (selfHostnames.has(hostname)) return { error: SELF_DOMAIN_MESSAGE };
+  return { href: parsed.href };
 }

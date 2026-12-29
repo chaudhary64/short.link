@@ -1,242 +1,124 @@
-# short.link — Server API
+# short.link server
 
-A REST API for shortening URLs, built with **Express**, **Drizzle ORM**, **PostgreSQL**, **Redis**, and **JWT authentication**.
+The Express 5 API serves the web client, short-link redirects and a stateless MCP endpoint. Run commands from the repository root unless a step changes directories.
 
-Base URL: `http://localhost:3000`
+## Local setup
 
----
+1. Install Node.js 24 and pnpm 11. Run `pnpm install --frozen-lockfile` at the workspace root.
+2. Use a local PostgreSQL database and Redis with JSON support. PostgreSQL 17 and Redis 8 were used for verification. Guest conversion uses `pg_current_xact_id()` and `pg_xact_status()` on the same cluster. Redis must support JSON commands, Lua scripts and millisecond expiry.
+3. Copy [the example](.env.example) to `server/.env` if you don't already have one. Set the connection details and secrets below. Use a local SMTP capture service or a development mailbox for email flows.
+4. For a **new, empty development database only**, verify the target in `DATABASE_URL`, then run `pnpm --filter server db-push` once. Drizzle reads [the schema](models/schema.js) directly. The backend refactor requires no schema update.
+5. Start the server from its own directory so dotenv and the password reset view resolve correctly.
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js 24
-- PostgreSQL (e.g. Neon)
-- Redis 7 or later with JSON support (guest deadlines use PEXPIRETIME)
-- pnpm
-
-Guest responses from `POST /api/links/guest` include `expiresAt` in Unix milliseconds.
-Use this deadline for countdowns. New links return `expiresIn: "24h"` and existing
-links return the remaining seconds rounded up, for example `"3600s"`.
-
-### Setup
-
-```bash
-# 1. Install dependencies
-pnpm install
-
-# 2. Copy and fill in environment variables
-cp .env.example .env
-
-# 3. Apply the schema (db-push is the only schema path)
-pnpm db-push
-
-# 4. Start the dev server
-pnpm dev
+```sh
+cd server
+pnpm run dev
 ```
 
-### Environment Variables
+For a single run use `node index.js`. The listener starts after Redis connects. Open [the health endpoint](http://localhost:3000/health) and expect HTTP 200 with `{"message":"Server is healthy"}`. This checks the HTTP process. Exercise a link route to check database access.
 
-| Variable                       | Description                                                              |
-| ------------------------------ | ------------------------------------------------------------------------ |
-| `NODE_ENV`                     | `development` or `production`; production enables secure refresh cookies |
-| `PORT`                         | API port (defaults to `3000`)                                            |
-| `CLIENT_URL`                   | Comma-separated allowed frontend origins (CORS, email links, redirects)  |
-| `SERVER_URL`                   | Public API URL used to build password-reset links                        |
-| `DATABASE_URL`                 | PostgreSQL connection string                                             |
-| `REDIS_HOST`                   | Redis host                                                               |
-| `REDIS_PORT`                   | Redis port                                                               |
-| `REDIS_USERNAME`               | Redis username (optional)                                                |
-| `REDIS_PASSWORD`               | Redis password (optional)                                                |
-| `REDIS_TTL`                    | Short-link cache TTL in seconds                                          |
-| `ACCESS_TOKEN_SECRET`          | Secret for signing JWT access tokens (15 min expiry)                     |
-| `REFRESH_TOKEN_SECRET`         | Secret for signing JWT refresh tokens (7 day expiry)                     |
-| `RESET_PASSWORD_TOKEN_SECRET`  | Secret for signing password-reset tokens (15 min expiry)                 |
-| `NANOID_SIZE`                  | Length of generated short codes (defaults to `8`, capped at `21`)        |
-| `VISITOR_HASH_SALT`            | Salt for visitor hashes (defaults to a built-in development salt)        |
-| `SMTP_HOST`                    | SMTP server hostname                                                     |
-| `SMTP_PORT`                    | SMTP server port                                                         |
-| `SMTP_SECURE`                  | Set to `true` to connect with TLS                                        |
-| `SMTP_USER`                    | SMTP username                                                            |
-| `SMTP_PASSWORD`                | SMTP password                                                            |
-| `SMTP_FROM_EMAIL`              | From address used for outgoing mail                                      |
+### Configuration
 
----
+| Variable | Usage |
+| --- | --- |
+| `PORT` | Defaults to 3000. |
+| `CLIENT_URL` | Comma-separated CORS origins. The first is also used in emails and after password reset. Use origins without trailing slashes. |
+| `SERVER_URL` | Public API origin for reset links, MCP short URLs and self-link checks. |
+| `DATABASE_URL` | PostgreSQL connection string for the server and Drizzle Kit. |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD` | Redis connection details. Credentials depend on your Redis configuration. |
+| `REDIS_TTL` | Permanent redirect cache lifetime in seconds. Defaults to 86400. Guest expiry is always 24 hours. |
+| `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `RESET_PASSWORD_TOKEN_SECRET` | Use distinct random secrets. Access and reset JWTs expire after 15 minutes, refresh tokens after 7 days. The Redis reset record lasts 10 minutes. |
+| `NANOID_SIZE` | Positive values set both generated code lengths, capped at 21. When unset, permanent codes use 21 characters and guest codes use 8. |
+| `VISITOR_HASH_SALT` | Set a private, stable value for visitor hashes. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Required at startup, even when no email is sent. |
+| `SMTP_SECURE`, `SMTP_FROM_EMAIL` | Set secure to `true` for TLS on connection. Supply a sender address. |
 
-## Authentication
+The example retains `NODE_ENV`, `CLIENT_ID` and `VERIFICATION_TOKEN_SECRET` for compatibility. Cookie flags are unconditional. Google sign-in uses the supplied access token and email verification uses a six-digit code stored in Redis for 10 minutes.
 
-Protected routes require a valid **access token** in the `Authorization` header:
+## HTTP contracts
 
-```
-Authorization: Bearer <accessToken>
-```
+Requests use JSON unless noted. Tables show success fields and omit informational messages. Validation failures return 400 with `message` and `errors`. Rate limits return 429 with `Retry-After` in seconds.
 
-Tokens are obtained from the `/auth/login` or `/auth/signup` responses.  
-Use `GET /refresh` to silently rotate tokens before the access token expires.
+### Authentication and accounts
 
----
+Paths below start with `/api/auth`. A session uses `Authorization: Bearer <accessToken>`. Session issuance sets the seven-day `refresh_token` cookie with `HttpOnly`, `Secure` and `SameSite=None`. Send credentials on browser requests. Use HTTPS for cross-site deployments.
 
-## Routes
+| Public or cookie route | Input | Success |
+| --- | --- | --- |
+| POST /register | name, email, password, optional gender | 201 for a new account or 200 for a pending account. Sends a verification code. |
+| POST /resend-code | email | 200 |
+| POST /verify-email | email, otp | 200 with user, accessToken and cookie |
+| POST /login | email, password | 200 with user, accessToken, refreshToken and cookie |
+| POST /google | token | 200 with user, accessToken, refreshToken and cookie |
+| GET /refresh | refresh cookie | 200 with user, accessToken, refreshToken and rotated cookie |
+| POST /logout | refresh cookie | 200 and clears cookie |
+| POST /forgot-password | email | 200 with the same message for unknown accounts |
+| GET /reset-password/:token | URL token | HTML form or 400 expiry page |
+| POST /reset-password/:token | password, confirmPassword (form or JSON) | 302 to the client with a new cookie. Expired HTML submissions return 303 to the expiry page. |
 
-### Public — `/api/auth`
+| Session-only route | Input | Success (200) |
+| --- | --- | --- |
+| PUT /me | name | user |
+| DELETE /me | — | deleted user |
+| PUT /change-password | currentPassword, newPassword | accessToken, refreshToken and cookie |
+| PUT /set-password | newPassword | accessToken, refreshToken and cookie |
+| POST /link-google | token | user |
+| PUT /request-email-change | newEmail | Sends a verification code |
+| PUT /verify-email-change | otp | user |
+| GET /sessions | refresh cookie identifies the current session | sessions |
+| DELETE /sessions/:id | session ID | ended_current |
+| DELETE /sessions | — | Ends all sessions |
 
-| Method | Endpoint             | Body                        | Response                                                                    |
-| ------ | -------------------- | --------------------------- | --------------------------------------------------------------------------- |
-| `POST` | `/api/auth/register` | `{ name, email, password }` | `201` — `{ user, accessToken, refreshToken }` + sets `refresh_token` cookie |
-| `POST` | `/api/auth/login`    | `{ email, password }`       | `200` — `{ user, accessToken, refreshToken }` + sets `refresh_token` cookie |
-| `POST` | `/api/auth/logout`   | —                           | `200` — clears `refresh_token` cookie and invalidates the session           |
+Concurrent refreshes within the 60-second grace period extend one replacement chain. Logout, individual session revocation and reuse after grace revoke that chain together. Other sign-ins remain independent.
 
----
+### API keys
 
-### Protected — `/api/auth` 🔒
+Only a session can manage keys. `GET /api/keys` returns `apiKeys`. `POST /api/keys` takes `name` and a nonempty `scopes` array drawn from `read` and `write`. Its 201 response contains `apiKey` and the only plaintext copy of `token`. `DELETE /api/keys/:id` returns the revoked `apiKey` or 404.
 
-> Requires `Authorization: Bearer <accessToken>` header.  
-> The user identity is taken from the token — no need to send an `id` field.
+Use `Authorization: Bearer <token>` for scoped access. Read and write are independent. Sessions can perform both actions on HTTP link and analytics routes.
 
-| Method   | Endpoint       | Body       | Response                               |
-| -------- | -------------- | ---------- | -------------------------------------- |
-| `PUT`    | `/api/auth/me` | `{ name }` | `200` — `{ user }` updated user object |
-| `DELETE` | `/api/auth/me` | —          | `200` — `{ user }` deleted user object |
+### Links and redirects
 
----
+Paths in this table start with `/api/links`. Destinations must be external HTTP(S) URLs. Custom codes allow 1–21 letters (ASCII), digits, underscores or dashes. The routes `health` and `mcp` take precedence over redirects, so all case variants are reserved. Availability can change before a write. Handle 409 for conflicts.
 
-### Protected — `/api/links` 🔒
+| Route | Access | Input | Success |
+| --- | --- | --- | --- |
+| POST /guest | Public | originalUrl | 201 with link, fingerprint, expiresAt (epoch ms) and expiresIn. Reuse returns 200 with alreadyExists and the original deadline. |
+| POST /convert-guest | write | short_code, fingerprint | 200 with permanent link and preserved click history |
+| GET / | read | — | 200 with links, including views and last_click_at |
+| GET /check-alias | read | alias query parameter | 200 with available |
+| POST / | write | originalUrl, optional shortCode | 201 with link |
+| PUT /:id | write | originalUrl, optional shortCode | 200 with link |
+| PATCH /:id/status | write | status (`active` or `disabled`) | 200 with link |
+| DELETE /:id | write | — | 204 with empty body |
 
-> All link routes require `Authorization: Bearer <accessToken>`.  
-> Ownership is enforced — you can only edit or delete your own links.
+Public `GET /:short_code` returns 302 for active links, 410 for disabled links and 404 for missing or expired codes. Click recording runs after the redirect. HEAD, prefetch and preview requests are skipped. Matching clicks are deduplicated for three seconds when Redis is available.
 
-| Method   | Endpoint                | Body / Path       | Response                                                    |
-| -------- | ----------------------- | ----------------- | ----------------------------------------------------------- |
-| `GET`    | `/api/links`            | —                 | `200` — `{ links }` array of the authenticated user's links |
-| `POST`   | `/api/links`            | `{ originalUrl }` | `200` — `{ link }` newly created link with short code       |
-| `PUT`    | `/api/links/:id`        | `{ originalUrl }` | `200` — `{ link }` updated link object                      |
-| `PATCH`  | `/api/links/:id/status` | `{ status }`      | `200` — `{ link }` updated link status                      |
-| `DELETE` | `/api/links/:id`        | `path: :id`       | `200` — `{ link }` deleted link object                      |
+### Analytics
 
----
+`GET /api/analytics` requires read access. Query parameters include `view`, `linkId`, `from`, `to`, `day`, `tz`, `country`, `device`, `q` and `limit` (default 25, maximum 500). Dates use YYYY-MM-DD. Time zones default to UTC. Omitting both bounds selects 30 days ago through today. A single bound leaves the other end open.
 
-### Protected — `/api/keys` 🔒
+Every view returns `view`, `day`, `summary`, `clicksOverTime` and `filters`. The default is `overview`. Other views add `topCountries` for geography, `devices`, `browsers` and `os` for technology, `topLinks` for links, or `timeline` for timeline. A failed section falls back to empty data while successful sections remain available.
 
-> Managed with a browser session. API keys are refused here, so a key cannot mint or revoke other keys.
+### MCP
 
-| Method   | Endpoint        | Body               | Response                                                            |
-| -------- | --------------- | ------------------ | ------------------------------------------------------------------- |
-| `GET`    | `/api/keys`     | —                  | `200` — `{ apiKeys }` with prefix, scopes and usage, never the hash |
-| `POST`   | `/api/keys`     | `{ name, scopes }` | `201` — `{ apiKey, token }`; the plaintext token is shown once      |
-| `DELETE` | `/api/keys/:id` | —                  | `200` — `{ apiKey }` with `revoked_at` set, else `404`              |
+Send JSON-RPC to `POST /mcp` with a bearer API key, `Content-Type: application/json` and `Accept: application/json, text/event-stream`. Each request gets a new Streamable HTTP transport. The limit is 120 requests per minute per key. Browser sessions return 401. Authenticated GET and DELETE return 405.
 
----
+| Tool | Scope | Parameters |
+| --- | --- | --- |
+| create_short_link | write | originalUrl, optional shortCode |
+| list_links | read | optional limit (1–100), status, query |
+| get_analytics | read | optional from, to, linkId. Each missing date gets its own default. |
+| update_destination | write | linkId, originalUrl |
 
-### MCP — `/mcp` 🔑
+Tool successes contain JSON encoded in a text content block. Check `isError` for tool failures, including missing scopes.
 
-> Stateless streamable HTTP. Requires an API key; browser sessions are refused.
+## Code and operations
 
-Tools act as the key's owner: `create_short_link` and `update_destination` need the `write` scope, `list_links` and `get_analytics` need `read`.
-
-| Tool                 | Params                          | Scope |
-| -------------------- | ------------------------------- | ----- |
-| `create_short_link`  | `originalUrl`, `shortCode?`     | write |
-| `list_links`         | `limit?`, `status?`, `query?`   | read  |
-| `get_analytics`      | `from?`, `to?`, `linkId?`       | read  |
-| `update_destination` | `linkId`, `originalUrl`         | write |
-
----
-
-### Token Refresh — `/api/auth/refresh`
-
-| Method | Endpoint            | Cookie                            | Response                                                                 |
-| ------ | ------------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| `GET`  | `/api/auth/refresh` | `refresh_token` (httpOnly cookie) | `200` — `{ accessToken, refreshToken }` + rotates `refresh_token` cookie |
-
-> Token rotation is applied: the old session is invalidated and a new one is created on every refresh.
-
----
-
-### Short-link Redirect — Public
-
-| Method | Endpoint       | Response                                       |
-| ------ | -------------- | ---------------------------------------------- |
-| `GET`  | `/:short_code` | `301` — permanent redirect to the original URL |
-
-> Example: `GET /abc12345` → redirects to `https://example.com/some/long/path`
-
----
-
-## Error Responses
-
-| Status | Meaning                                                     |
-| ------ | ----------------------------------------------------------- |
-| `400`  | Missing required field (e.g. no `originalUrl`, no `linkId`) |
-| `401`  | Unauthorized — missing, invalid, or expired token or API key |
-| `403`  | Forbidden — you do not own this resource, the API key lacks the required scope, or an API key is used on an account route |
-| `404`  | Resource not found                                          |
-| `409`  | Conflict — user with that email already exists              |
-| `500`  | Internal server error                                       |
-
----
-
-## Project Structure
-
-```
-server/
-├── app.js                          # Express app (middleware, CORS, routers)
-├── index.js                        # Server bootstrap
-├── config/
-│   └── mailer.js                   # SMTP transport; validates required env vars
-├── controllers/
-│   ├── analytics/get.controller.js # Dashboard analytics aggregation
-│   ├── auth/                       # Signup, login, logout, refresh, OAuth,
-│   │                               # password reset, email change, sessions
-│   ├── apiKey/                     # Create, list and revoke API keys
-│   ├── link/                       # Create, edit, delete, status, alias,
-│   │                               # guest-link creation and conversion
-│   ├── redirect/get.controller.js  # Short-code redirect handling
-│   └── refresh/get.controller.js   # Refresh-token rotation
-├── db/
-│   └── index.js                    # Drizzle (PostgreSQL) and Redis clients
-├── mcp/                            # MCP tools exposed at /mcp
-│   └── server.js                   # create_short_link, list_links, get_analytics, update_destination
-├── emails/                         # EJS HTML/text email templates
-├── middlewares/
-│   ├── authenticate.middleware.js  # JWT or API-key verification
-│   ├── rejectApiKey.middleware.js  # Blocks API keys on account routes
-│   ├── requireScope.middleware.js  # read / write scope guard for API keys
-│   ├── cache.middleware.js         # Redis-backed short-code lookup
-│   └── rateLimit.middleware.js     # In-memory per-IP rate limiting
-├── models/                         # Drizzle table schemas
-│   ├── analytics.schema.js
-│   ├── apiKeys.schema.js
-│   ├── links.schema.js
-│   ├── schema.js
-│   ├── sessions.schema.js
-│   └── user.schema.js
-├── repositories/
-│   ├── analytics.repository.js     # Click aggregation queries
-│   ├── apiKey.repository.js        # API key hashing, lookup, revocation
-│   ├── links.repository.js         # Link CRUD and Redis caching
-│   ├── session.repository.js       # Session lifecycle and token hashing
-│   └── user.repository.js          # User CRUD
-├── routes/
-│   ├── analytics.routes.js
-│   ├── auth.routes.js
-│   ├── keys.routes.js              # /api/keys
-│   ├── links.routes.js
-│   └── mcp.routes.js               # /mcp streamable HTTP
-├── services/
-│   ├── email.service.js            # Template rendering and delivery
-│   ├── guest.service.js            # Guest-link documents and migration
-│   ├── token.service.js            # Session creation and token issuance
-│   └── verification.service.js     # OTP generation and storage
-├── utils/
-│   ├── apiKey.js                   # Key generation, hashing, scopes
-│   ├── clientInfo.js               # User-agent, geo, and visitor hashing
-│   ├── cookie.js                   # Environment-aware refresh cookie options
-│   ├── hash.js                     # bcrypt helpers
-│   └── tokens.js                   # JWT sign/verify helpers
-├── validations/
-│   ├── apiKey.validation.js        # Zod schemas for API key creation
-│   ├── auth.validation.js          # Zod schemas for auth payloads
-│   └── links.validation.js         # Zod schemas for link payloads
-└── views/
-    └── forgot-password.ejs         # Server-rendered password-reset page
-```
+- `index.js` connects Redis and starts the listener. `app.js` mounts API routers, MCP and health before the redirect route, then handles unknown routes and errors.
+- `modules/` groups auth, apiKeys, links, redirect, analytics and mcp. HTTP and MCP share link operations and reporting queries. `middlewares/` and `validations/` hold reusable request checks.
+- `config/` holds settings, mail transport and rate policies. `db/` opens connections. `models/` defines Drizzle tables. `services/email.service.js` renders `emails/` and Express renders `views/`.
+- Code allocation needs both stores. Redis holds guest links and their history until conversion or expiry. Conversion saves the link and visits in one PostgreSQL transaction. Keep the same database cluster available for recovery after interrupted cleanup.
+- Permanent redirects can fall back to PostgreSQL after Redis disconnects. Each process accepts only redirect cache entries it wrote. Restarts start cold. Cache invalidation retries and rate counters are process-local. Avoid overlapping old and new writers during rollout because old writers cannot invalidate the new redirect cache.
+- Permanent records take precedence over guest records on legacy collisions. Cache misses check PostgreSQL before serving a guest. At most four transactions per process can hold database connections while waiting for Redis.
+- A committed conversion succeeds even if Redis cleanup is deferred. A five-minute Redis receipt maps late visits to the converted link ID. Unmatched visits are dropped to prevent attribution to a new owner.

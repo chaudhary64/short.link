@@ -1,4 +1,4 @@
-import { hasScope } from "../utils/apiKey.js";
+import { hasScope } from "../modules/apiKeys/apiKey.js";
 
 // Scope checks only apply to API keys. A browser session authenticated with a
 // JWT is the account owner and keeps full access, which is what every existing

@@ -1,15 +1,8 @@
-const buckets = new Map();
+import AppError from "../shared/AppError.js";
 
-function clientIp(req) {
-  return req.ip || req.socket?.remoteAddress || "unknown";
-}
+export default function rateLimit({ windowMs, max, keyFn, message }) {
+  const buckets = new Map();
 
-export default function rateLimit({
-  windowMs,
-  max,
-  keyFn = clientIp,
-  message,
-}) {
   return (req, res, next) => {
     const key = keyFn(req);
     const now = Date.now();
@@ -32,9 +25,9 @@ export default function rateLimit({
     if (entry.count > max) {
       const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
       res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({
-        message: message || "Too many requests. Please try again later.",
-      });
+      return next(
+        new AppError(429, message || "Too many requests. Please try again later."),
+      );
     }
 
     next();

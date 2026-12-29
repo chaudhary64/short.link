@@ -1,8 +1,7 @@
+import { visitorSalt } from "../config/settings.js";
 import crypto from "node:crypto";
 import { UAParser } from "ua-parser-js";
 import geoip from "geoip-lite";
-
-const SALT = process.env.VISITOR_HASH_SALT || "short-link-visitor-salt";
 
 export function getClientInfo(req) {
   try {
@@ -96,5 +95,5 @@ function getClientIp(req) {
 
 function hashIp(ip) {
   if (!ip) return null;
-  return crypto.createHash("sha256").update(`${SALT}:${ip}`).digest("hex");
+  return crypto.createHash("sha256").update(`${visitorSalt}:${ip}`).digest("hex");
 }

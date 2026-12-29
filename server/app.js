@@ -1,24 +1,19 @@
-import "dotenv/config";
+import { allowedOrigins } from "./config/settings.js";
+import handleError from "./middlewares/error.middleware.js";
+import AppError from "./shared/AppError.js";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import authRouter from "./routes/auth.routes.js";
-import linkRouter from "./routes/links.routes.js";
-import analyticsRouter from "./routes/analytics.routes.js";
-import keysRouter from "./routes/keys.routes.js";
-import mcpRouter from "./routes/mcp.routes.js";
-import redirectController from "./controllers/redirect/get.controller.js";
-import checkCache from "./middlewares/cache.middleware.js";
+import authRouter from "./modules/auth/auth.routes.js";
+import linkRouter from "./modules/links/links.routes.js";
+import analyticsRouter from "./modules/analytics/analytics.routes.js";
+import keysRouter from "./modules/apiKeys/keys.routes.js";
+import mcpRouter from "./modules/mcp/mcp.routes.js";
+import redirectController from "./modules/redirect/redirect.controller.js";
 
 const app = express();
 
 app.set("trust proxy", 1);
-
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(",").map((url) =>
-      url.trim().replace(/\/$/, ""),
-    )
-  : [];
 
 app.use(
   cors({
@@ -46,8 +41,9 @@ app.get("/health", (req, res) => {
   res.status(200).json({ message: "Server is healthy" });
 });
 
-app.get("/:short_code", checkCache, redirectController);
+app.get("/:short_code", redirectController);
 
-app.use((req, res) => res.status(404).json({ message: "Route not found" }));
+app.use((req, res, next) => next(new AppError(404, "Route not found")));
+app.use(handleError);
 
 export default app;

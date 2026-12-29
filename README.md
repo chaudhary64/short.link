@@ -51,52 +51,12 @@ The frontend and backend are hosted separately and talk over the public internet
 
 ## Getting Started
 
-### Prerequisites
+Use Node.js 24, pnpm 11, PostgreSQL and Redis with JSON support. The [server setup guide](server/README.md#local-setup) covers environment variables, SMTP, database initialization and the health check.
 
-- Node.js
-- pnpm (recommended) or npm
-- PostgreSQL database
-
-### Installation
-
-1. Clone the repository
-2. Install dependencies for the server:
-   ```bash
-   cd server
-   pnpm install
-   ```
-3. Install dependencies for the client:
-   ```bash
-   cd ../client
-   pnpm install
-   ```
-
-### Database Schema
-
-There are no migration files in this repository. The schema is applied directly from the Drizzle models:
-
-```bash
-cd server
-pnpm db-push
-```
-
-Run it against the database in `DATABASE_URL`, and again after changing anything in `server/models/`.
-
-### Running Locally
-
-**Start the Server:**
-
-```bash
-cd server
-pnpm run dev
-```
-
-**Start the Client:**
-
-```bash
-cd client
-pnpm run dev
-```
+1. From the repository root, run `pnpm install --frozen-lockfile` once for both workspaces.
+2. Configure `server/.env` and your local database as described in the server guide.
+3. Create `client/.env` from [the client example](client/.env.example) if needed. For local development, leave `VITE_API_BASE_URL` empty and **set `VITE_PROXY_TARGET=http://localhost:3000`** so Vite sends API requests to your local backend. Set `VITE_GOOGLE_CLIENT_ID` for Google sign-in.
+4. From the root, run `pnpm --filter server dev` and `pnpm --filter client dev` in separate terminals.
 
 ## Features
 

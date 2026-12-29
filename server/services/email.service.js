@@ -1,3 +1,4 @@
+import { smtpFrom, clientUrl } from "../config/settings.js";
 import fs from "node:fs";
 import path from "node:path";
 import ejs from "ejs";
@@ -15,7 +16,6 @@ export default async function sendEmail({ to, subject, template, data = {} }) {
     const textPath = getTemplatePath(template, ".txt");
 
     const ejsOptions = { cache: true };
-    const clientUrl = process.env.CLIENT_URL?.split(",")[0]?.trim() || "";
 
     // Embed the logo as an inline (CID) attachment so email clients that
     // block or rewrite external images — Gmail, Outlook — always render it.
@@ -37,7 +37,7 @@ export default async function sendEmail({ to, subject, template, data = {} }) {
       : undefined;
 
     return await transporter.sendMail({
-      from: process.env.SMTP_FROM_EMAIL,
+      from: smtpFrom,
       to,
       subject,
       html,
