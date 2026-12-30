@@ -7,7 +7,7 @@ The Express 5 API serves the web client, short-link redirects and a stateless MC
 1. Install Node.js 24 and pnpm 11. Run `pnpm install --frozen-lockfile` at the workspace root.
 2. Use a local PostgreSQL database and Redis with JSON support. PostgreSQL 17 and Redis 8 were used for verification. Guest conversion uses `pg_current_xact_id()` and `pg_xact_status()` on the same cluster. Redis must support JSON commands, Lua scripts and millisecond expiry.
 3. Copy [the example](.env.example) to `server/.env` if you don't already have one. Set the connection details and secrets below. Use a local SMTP capture service or a development mailbox for email flows.
-4. For a **new, empty development database only**, verify the target in `DATABASE_URL`, then run `pnpm --filter server db-push` once. Drizzle reads [the schema](models/schema.js) directly. The backend refactor requires no schema update.
+4. For a **new, empty development database only**, verify the target in `DATABASE_URL`, then run `pnpm --filter server db-push` once. Drizzle reads [the schema](models/schema.js) directly.
 5. Start the server from its own directory so dotenv and the password reset view resolve correctly.
 
 ```sh
@@ -92,7 +92,15 @@ Paths in this table start with `/api/links`. Destinations must be external HTTP(
 | PATCH /:id/status | write | status (`active` or `disabled`) | 200 with link |
 | DELETE /:id | write | — | 204 with empty body |
 
-Public `GET /:short_code` returns 302 for active links, 410 for disabled links and 404 for missing or expired codes. Click recording runs after the redirect. HEAD, prefetch and preview requests are skipped. Matching clicks are deduplicated for three seconds when Redis is available.
+Public `GET /:short_code` returns 302 for active links, 410 for disabled links and 404 for missing or expired codes.
+
+#### Click deduplication
+
+Click recording runs after the redirect and skips HEAD, prefetch and preview requests. The [click guard](modules/analytics/clickGuard.js) groups requests by link, visitor hash and user-agent hash.
+
+The first matching request creates a Redis key with `SET key 1 NX EX 3`. For the next three seconds, matching requests still redirect but don't count as additional clicks or extend the window. The window comes from [`ttlSeconds.clickDedupe`](config/settings.js).
+
+If the visitor hash is missing, Redis is unavailable or the command fails, the guard lets recording proceed without deduplication. Permanent links can still record clicks in PostgreSQL. Guest links depend on Redis until conversion.
 
 ### Analytics
 
@@ -117,7 +125,8 @@ Tool successes contain JSON encoded in a text content block. Check `isError` for
 
 - `index.js` connects Redis and starts the listener. `app.js` mounts API routers, MCP and health before the redirect route, then handles unknown routes and errors.
 - `modules/` groups auth, apiKeys, links, redirect, analytics and mcp. HTTP and MCP share link operations and reporting queries. `middlewares/` and `validations/` hold reusable request checks.
-- `config/` holds settings, mail transport and rate policies. `db/` opens connections. `models/` defines Drizzle tables. `services/email.service.js` renders `emails/` and Express renders `views/`.
+- `config/` holds settings, mail transport and rate policies. `db/` opens connections. `services/email.service.js` renders `emails/` and Express renders `views/`.
+- [`models/schema.js`](models/schema.js) exports the five Drizzle tables. Drizzle infers column names from object keys. [`models/columns.js`](models/columns.js) provides `identity()` for integer primary keys and `createdAt()` and `updatedAt()` for timestamps with time zones. Session timestamps use local definitions because they omit the time zone.
 - Code allocation needs both stores. Redis holds guest links and their history until conversion or expiry. Conversion saves the link and visits in one PostgreSQL transaction. Keep the same database cluster available for recovery after interrupted cleanup.
 - Permanent redirects can fall back to PostgreSQL after Redis disconnects. Each process accepts only redirect cache entries it wrote. Restarts start cold. Cache invalidation retries and rate counters are process-local. Avoid overlapping old and new writers during rollout because old writers cannot invalidate the new redirect cache.
 - Permanent records take precedence over guest records on legacy collisions. Cache misses check PostgreSQL before serving a guest. At most four transactions per process can hold database connections while waiting for Redis.

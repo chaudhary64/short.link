@@ -25,6 +25,7 @@ This project is organized as a monorepo with two main directories:
 - **Framework:** Express
 - **Database:** PostgreSQL
 - **ORM:** Drizzle ORM
+- **Redis:** Guest links, redirect caching, and click deduplication
 - **Authentication:** JWT (JSON Web Tokens) & bcrypt
 - **Validation:** Zod
 - **ID Generation:** nanoid
@@ -60,7 +61,8 @@ Use Node.js 24, pnpm 11, PostgreSQL and Redis with JSON support. The [server set
 
 ## Features
 
-- Create, manage, and track shortened URLs
+- Create and manage shortened URLs
+- Track clicks with [three-second deduplication](server/README.md#click-deduplication) to avoid counting rapid repeat visits to the same link
 - User authentication and authorization
 - Secure API with data validation
 - Fast and responsive user interface
