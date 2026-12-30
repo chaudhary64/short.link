@@ -1,4 +1,5 @@
 import { ttlSeconds } from "../../config/settings.js";
+import { redisClient } from "../../db/index.js";
 import crypto from "node:crypto";
 
 function headerContains(req, name, tokens) {
@@ -23,30 +24,24 @@ export function shouldTrackClick(req) {
   return true;
 }
 
-export async function claimClickSlot(
-  redisClient,
-  scopeKey,
-  visitorHash,
-  userAgent,
-) {
-  if (!visitorHash || !redisClient?.isOpen || redisClient.isReady === false)
-    return true;
+export async function isDuplicateClick(scope, visitorHash, userAgent) {
+  if (!visitorHash || !redisClient.isReady) return false;
 
   const uaHash = crypto
     .createHash("sha256")
     .update(String(userAgent || ""))
     .digest("hex")
     .slice(0, 16);
-  const key = `click_dedupe:${scopeKey}:${visitorHash}:${uaHash}`;
+  const key = `click_dedupe:${scope}:${visitorHash}:${uaHash}`;
 
   try {
     const claimed = await redisClient.set(key, "1", {
       NX: true,
       EX: ttlSeconds.clickDedupe,
     });
-    return claimed === "OK";
+    return claimed === null;
   } catch (error) {
     console.error("[analytics] Click dedupe failed, recording click:", error);
-    return true;
+    return false;
   }
 }

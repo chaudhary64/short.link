@@ -1,30 +1,26 @@
-import db, { redisClient } from "../../db/index.js";
+import db from "../../db/index.js";
 import { clicksTable } from "../../models/analytics.schema.js";
 import { getClientInfo } from "../../utils/clientInfo.js";
 import { trackGuestVisit } from "../links/guest.service.js";
-import { claimClickSlot, shouldTrackClick } from "./clickGuard.js";
+import { isDuplicateClick, shouldTrackClick } from "./clickGuard.js";
 
 export async function recordClick(link, code, req) {
   try {
     if (!shouldTrackClick(req)) return;
     const info = getClientInfo(req);
-    const claim = (scope) =>
-      claimClickSlot(
-        redisClient,
-        scope,
-        info.visitor_hash,
-        req.headers?.["user-agent"],
-      );
+    const visitorHash = info.visitor_hash;
+    const userAgent = req.headers?.["user-agent"];
 
     let linkId = link.id;
     if (link.guest) {
-      if (!(await claim(`guest:${link.visitId}`))) return;
+      if (await isDuplicateClick(`guest:${link.visitId}`, visitorHash, userAgent))
+        return;
       // A conversion racing this visit can return the permanent link ID.
       linkId = await trackGuestVisit(code, Date.now(), link.visitId);
       if (!linkId) return;
     }
 
-    if (!(await claim(`link:${linkId}`))) return;
+    if (await isDuplicateClick(`link:${linkId}`, visitorHash, userAgent)) return;
     await db.insert(clicksTable).values({
       link_id: linkId,
       country: info.country || null,
@@ -32,7 +28,7 @@ export async function recordClick(link, code, req) {
       device_type: info.device_type || null,
       browser: info.browser || null,
       os: info.os || null,
-      visitor_hash: info.visitor_hash || null,
+      visitor_hash: visitorHash || null,
     });
   } catch (error) {
     console.error("[analytics] Failed to record click:", error);
