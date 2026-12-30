@@ -1,27 +1,20 @@
 import { pgTable, integer, varchar, timestamp } from "drizzle-orm/pg-core";
+import { identity } from "./columns.js";
 import { usersTable } from "./user.schema.js";
 
 export const sessionsTable = pgTable("sessions", {
-  session_id: integer("session_id").generatedAlwaysAsIdentity().primaryKey(),
-
-  user_id: integer("user_id")
-    .references(() => usersTable.id, {
-      onDelete: "CASCADE",
-    })
+  session_id: identity(),
+  user_id: integer()
+    .references(() => usersTable.id, { onDelete: "CASCADE" })
     .notNull(),
-
-  refresh_token: varchar("refresh_token", { length: 64 }).notNull().unique(),
-
-  user_agent: varchar("user_agent", { length: 255 }).notNull(),
-
-  created_at: timestamp("created_at").defaultNow().notNull(),
-
-  rotated_at: timestamp("rotated_at"),
-  replaced_by: integer("replaced_by"),
-
-  browser: varchar("browser", { length: 64 }),
-  os: varchar("os", { length: 64 }),
-  device_type: varchar("device_type", { length: 16 }),
-  country: varchar("country", { length: 2 }),
-  city: varchar("city", { length: 128 }),
+  refresh_token: varchar({ length: 64 }).notNull().unique(),
+  user_agent: varchar({ length: 255 }).notNull(),
+  created_at: timestamp().defaultNow().notNull(),
+  rotated_at: timestamp(),
+  replaced_by: integer(),
+  browser: varchar({ length: 64 }),
+  os: varchar({ length: 64 }),
+  device_type: varchar({ length: 16 }),
+  country: varchar({ length: 2 }),
+  city: varchar({ length: 128 }),
 });

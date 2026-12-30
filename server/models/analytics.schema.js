@@ -1,41 +1,23 @@
-import {
-  pgTable,
-  bigint,
-  integer,
-  varchar,
-  timestamp,
-  index,
-} from "drizzle-orm/pg-core";
+import { pgTable, bigint, integer, varchar, index } from "drizzle-orm/pg-core";
+import { createdAt } from "./columns.js";
 import { linksTable } from "./links.schema.js";
 
 export const clicksTable = pgTable(
   "clicks",
   {
-    id: bigint("id", { mode: "number" })
+    id: bigint({ mode: "number" })
       .generatedAlwaysAsIdentity()
       .primaryKey(),
-
-    link_id: integer("link_id")
-      .references(() => linksTable.id, {
-        onDelete: "CASCADE",
-      })
+    link_id: integer()
+      .references(() => linksTable.id, { onDelete: "CASCADE" })
       .notNull(),
-
-    clicked_at: timestamp("clicked_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-
-    country: varchar("country", { length: 2 }),
-
-    city: varchar("city", { length: 100 }),
-
-    device_type: varchar("device_type", { length: 20 }),
-
-    browser: varchar("browser", { length: 50 }),
-
-    os: varchar("os", { length: 50 }),
-
-    visitor_hash: varchar("visitor_hash", { length: 64 }),
+    clicked_at: createdAt(),
+    country: varchar({ length: 2 }),
+    city: varchar({ length: 100 }),
+    device_type: varchar({ length: 20 }),
+    browser: varchar({ length: 50 }),
+    os: varchar({ length: 50 }),
+    visitor_hash: varchar({ length: 64 }),
   },
   (table) => [
     index("clicks_link_id_idx").on(table.link_id),

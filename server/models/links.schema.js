@@ -5,41 +5,27 @@ import {
   char,
   text,
   unique,
-  timestamp,
   check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { identity, createdAt, updatedAt } from "./columns.js";
 import { usersTable } from "./user.schema.js";
 
 export const linksTable = pgTable(
   "links",
   {
-    id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
-
-    user_id: integer("user_id")
-      .references(() => usersTable.id, {
-        onDelete: "CASCADE",
-      })
+    id: identity(),
+    user_id: integer()
+      .references(() => usersTable.id, { onDelete: "CASCADE" })
       .notNull(),
-
-    original_url: text("original_url").notNull(),
-
-    url_hash: char("url_hash", { length: 32 })
+    original_url: text().notNull(),
+    url_hash: char({ length: 32 })
       .generatedAlwaysAs(sql`md5(original_url)`)
       .notNull(),
-
-    short_code: varchar("short_code", { length: 21 }).notNull().unique(),
-
-    status: varchar("status", { length: 20 }).default("active").notNull(),
-
-    created_at: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
-
-    updated_at: timestamp("updated_at", { withTimezone: true })
-      .defaultNow()
-      .$onUpdate(() => new Date())
-      .notNull(),
+    short_code: varchar({ length: 21 }).notNull().unique(),
+    status: varchar({ length: 20 }).default("active").notNull(),
+    created_at: createdAt(),
+    updated_at: updatedAt(),
   },
   (table) => [
     unique("user_url_unique").on(table.user_id, table.url_hash),
