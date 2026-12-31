@@ -52,7 +52,7 @@ export default function GapSection() {
     <section className="l-section l-gap" id="gap" aria-labelledby="gap-title">
       <div className="l-wrap l-gap-grid">
         <div className="l-gap-copy">
-          <Reveal id="gap-title" className="l-h2" text={"Print once.\nUpdate anytime."} />
+          <Reveal emphasis="reprinting." id="gap-title" className="l-h2" text={"Change the page.\nSkip reprinting."} />
           <fieldset className="l-gap-picker" aria-label="Link examples">
             {examples.map((item) => (
               <label key={item.id}>

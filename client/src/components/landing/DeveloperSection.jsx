@@ -194,7 +194,7 @@ export default function DeveloperSection({ isAuthenticated }) {
       <div className="l-wrap l-dev-cols">
         <div>
           <Keycaps />
-          <Reveal as="h2" id="dev-title" className="l-h2" text={"Create links from\ncode or chat."} />
+          <Reveal emphasis="chat." as="h2" id="dev-title" className="l-h2" text={"Create links from\ncode or chat."} />
           <p className="l-lead">
             Create links and update destinations with the REST API or MCP. Give your assistant read-only access to list links and check clicks.
           </p>

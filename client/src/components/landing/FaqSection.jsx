@@ -54,7 +54,7 @@ export default function FaqSection({ isAuthenticated }) {
       <div className="l-wrap l-faq">
         <div className="l-faq-aside">
           <img src="/examples/faq.webp" alt="" width="600" height="400" loading="lazy" />
-          <Reveal as="h2" id="faq-title" className="l-h2" text="Questions, answered." />
+          <Reveal emphasis="answered." as="h2" id="faq-title" className="l-h2" text="Questions, answered." />
           <p className="l-lead">How guest links, free accounts and click tracking work.</p>
           <Link to={isAuthenticated ? "/dashboard" : "/signup"} className="l-text-link">
             {isAuthenticated ? "Open dashboard" : "Create a free account"}

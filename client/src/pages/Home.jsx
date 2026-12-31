@@ -61,10 +61,10 @@ const readLiveGuestLink = () => {
 };
 
 /** Shared section header: headline and one sentence. */
-const SectionHead = ({ title, lead, id, wide = false }) => (
+const SectionHead = ({ title, lead, id, emphasis }) => (
   <div className="l-head">
     <div className="l-head-main">
-      <Reveal as="h2" id={id} className={`l-h2 ${wide ? "l-h2--wide" : ""}`} text={title} />
+      <Reveal as="h2" id={id} className="l-h2" emphasis={emphasis} text={title} />
     </div>
     {lead ? (
       <div className="l-head-side">
@@ -400,7 +400,8 @@ const Home = () => {
         <div className="l-wrap">
           <SectionHead
             id="hop-title"
-            title="One redirect to your page."
+            emphasis="hop."
+            title="Your page in one hop."
             lead="One HTTPS redirect takes visitors straight to your site. We cache the destination for repeat visits and record clicks in the background."
           />
           <TraceDemo />
@@ -412,7 +413,8 @@ const Home = () => {
         <div className="l-wrap">
           <SectionHead
             id="data-title"
-            title="See where clicks come from."
+            emphasis="audience."
+            title="Get to know your audience."
             lead="See clicks by country, device and browser. When you change a link's destination, you keep its full click history."
           />
           <AnalyticsDemo />
@@ -430,6 +432,7 @@ const Home = () => {
             <Reveal
               as="h2"
               id="close-title"
+              emphasis="else."
               text={"Keep the code.\nChange everything else."}
               className="l-close-title"
             />

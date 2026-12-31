@@ -1,23 +1,46 @@
 /* Marketing footer */
 .g-foot {
   margin-top: auto;
-  border-top: 1px solid var(--line);
-  background: var(--m-mist-2);
-  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+  --logo-ink: #f6fbff;
+  --logo-teal: #66dfd3;
+  color: #f6fbff;
+  background:
+    radial-gradient(ellipse at 100% 100%, #10505d, transparent 58%),
+    radial-gradient(ellipse at 0 100%, #343849, transparent 45%),
+    #081f34;
+}
+
+.g-foot-waves {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  width: 100%;
+  height: min(40%, 180px);
+  fill: none;
+  stroke: #acf5f21a;
+  pointer-events: none;
+}
+
+.g-foot :focus-visible {
+  outline: 2px solid #77e5dc;
+  outline-offset: 4px;
+  border-radius: 5px;
 }
 
 .g-foot-main {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
   gap: 5%;
-  padding-block: clamp(48px, 5vw, 72px) clamp(36px, 4vw, 56px);
+  padding-block: clamp(56px, 6vw, 88px) clamp(36px, 4vw, 56px);
 }
 
 .g-foot-wordmark {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.15;
@@ -31,7 +54,7 @@
 .g-foot-brand p {
   max-width: 31ch;
   margin: 14px 0 0;
-  color: var(--ink-3);
+  color: #bdced9;
   font-size: var(--text-md);
   line-height: 1.5;
   text-wrap: pretty;
@@ -40,11 +63,11 @@
 /* The perforated paper and the cancellation mark scale together. */
 .g-foot-post {
   position: relative;
-  width: 226px;
+  width: 196px;
   max-width: 100%;
   aspect-ratio: 226 / 96;
   margin-top: 22px;
-  color: var(--ink-3);
+  color: #bdced9;
   filter: drop-shadow(0 3px 3px rgb(12 39 51 / 14%));
 }
 
@@ -81,9 +104,11 @@
 
 .g-foot-col h2 {
   margin: 4px 0 14px;
-  font-size: var(--text-md);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #85e7db;
 }
 
 .g-foot-col ul {
@@ -95,14 +120,15 @@
 .g-foot-col a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  color: var(--ink-3);
+  min-height: 44px;
+  transition: color 160ms;
+  color: #bdced9;
   font-size: 15px;
   line-height: 1.4;
 }
 
 .g-foot-col a:hover {
-  color: var(--accent-ink);
+  color: #85e7db;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -111,9 +137,9 @@
   display: flex;
   align-items: center;
   gap: clamp(20px, 3vw, 40px);
-  border-top: 1px solid var(--line-2);
+  border-top: 1px solid #bceaf128;
   padding-block: 20px;
-  color: var(--ink-3);
+  color: #bdced9;
   font-size: var(--text-base);
 }
 
@@ -128,12 +154,13 @@
   min-height: 44px;
   gap: 8px;
   font-weight: 500;
-  color: var(--ink-2);
+  color: #f6fbff;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .g-foot-bar button:hover {
-  color: var(--accent-ink);
+  color: #85e7db;
 }
 
 .g-foot-top svg {
@@ -141,14 +168,15 @@
   height: 36px;
   padding: 9px;
   border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: #bffaff12;
+  box-shadow: inset 0 0 0 1px #ccffff38;
+  color: #85e7db;
   transition: color 160ms, background-color 160ms;
 }
 
 .g-foot-top:is(:hover, :focus-visible) svg {
-  color: var(--bg);
-  background: var(--accent-ink);
+  color: #081f34;
+  background: #85e7db;
 }
 
 @media (max-width: 959px) {
@@ -175,14 +203,15 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 539px) {
   .g-foot-main {
     padding-block: 40px 24px;
   }
   .g-foot-brand {
-    grid-template-columns: 1fr 40%;
+    grid-template-columns: 1fr 38%;
     gap: 12px;
   }
+  .g-foot-post { grid-row: 1; }
   .g-foot-wordmark {
     font-size: 24px;
     gap: 8px;
@@ -192,6 +221,8 @@
     height: 30px;
   }
   .g-foot-brand p {
+    grid-column: 1 / -1;
+    max-width: 36ch;
     margin: 0;
     font-size: var(--text-base);
   }

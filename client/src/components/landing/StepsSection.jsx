@@ -33,10 +33,10 @@ export default function StepsSection({ isAuthenticated }) {
     <section className="l-section l-section--hair" id="steps" aria-labelledby="steps-title">
       <div className="l-wrap l-steps-grid">
         <div className="l-steps-copy">
-          <Reveal
+          <Reveal emphasis="later."
             id="steps-title"
             className="l-h2"
-            text={"Try it as a guest.\nKeep your link."}
+            text={"Start free.\nSave it later."}
           />
           <p className="l-lead">
             Create one guest link per browser and share it without signing up.

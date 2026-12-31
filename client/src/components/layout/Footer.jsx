@@ -73,6 +73,11 @@ export default function Footer() {
 
   return (
     <footer className="g-foot">
+      <svg className="g-foot-waves" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => (
+          <path key={i} d={`M0 ${16 + i * 11} C380 ${215 - i * 6} 980 ${215 + i * 7} 1440 ${8 + i * 12}`} />
+        ))}
+      </svg>
       <div className={pathname === "/" ? "l-wrap" : "m-wrap"}>
         <div className="g-foot-main">
           <div className="g-foot-brand">
