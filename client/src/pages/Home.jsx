@@ -1,11 +1,11 @@
+import UseCaseLogo from "../components/landing/UseCaseLogo";
 import Spinner from "../components/ui/Spinner.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useReducedMotion } from "motion/react";
 import {
-  LuArrowRight, LuCheck, LuClock3, LuCopy, LuFrame, LuLink2, LuMail,
-  LuMegaphone, LuPackage, LuReceipt, LuTicket, LuUserRound, LuUtensils,
+  LuArrowRight, LuCheck, LuClock3, LuCopy, LuLink2,
 } from "react-icons/lu";
 import PrintExamples from "../components/landing/PrintExamples";
 import FaqSection from "../components/landing/FaqSection";
@@ -27,15 +27,36 @@ import TraceDemo from "../components/landing/TraceDemo";
 import StepsSection from "../components/landing/StepsSection";
 
 const USE_CASES = [
-  [LuUtensils, "Printed menus"],
-  [LuFrame, "Posters & flyers"],
-  [LuMail, "Newsletters"],
-  [LuUserRound, "Bio links"],
-  [LuPackage, "Product packaging"],
-  [LuTicket, "Event invites"],
-  [LuReceipt, "Receipts"],
-  [LuMegaphone, "Launch campaigns"],
+  ["menu", "Printed menus"],
+  ["poster", "Posters & flyers"],
+  ["newsletter", "Newsletters"],
+  ["bio", "Bio links"],
+  ["packaging", "Product packaging"],
+  ["ticket", "Event invites"],
+  ["receipt", "Receipts"],
+  ["campaign", "Launch campaigns"],
 ];
+
+function UseCaseMarquee() {
+  return (
+    <div className="l-strip" role="group" aria-label="Where short links are used">
+      <div className="l-strip-window">
+        <div className="l-strip-track">
+          {[0, 1].map((copy) => (
+            <div className="l-strip-group" key={copy} aria-hidden={copy > 0 || undefined}>
+              {USE_CASES.map(([id, item]) => (
+                <span className="l-strip-item" key={item}>
+                  <UseCaseLogo id={id} />
+                  {item}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const GUEST_LINK_KEY = "guest_link";
 const GUEST_LINK_TTL_MS = 24 * 60 * 60 * 1000;
@@ -374,20 +395,7 @@ const Home = () => {
           )}
 
           <PrintExamples />
-          <div className="l-strip" role="group" aria-label="Where short links are used">
-            <div className="l-strip-track">
-              {[0, 1, 2, 3].map((copy) => (
-                <div className="l-strip-group" key={copy} aria-hidden={copy > 0 || undefined}>
-                  {USE_CASES.map(([Icon, item]) => (
-                    <span className="l-strip-item" key={item}>
-                      <Icon size={19} strokeWidth={1.7} aria-hidden />
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+          <UseCaseMarquee />
         </div>
       </section>
 

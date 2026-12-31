@@ -1,7 +1,8 @@
 import { useState } from "react";
 import {
-  LuUndo2, LuArrowRight, LuQrCode, LuFrame, LuLink2, LuReceipt, LuUserRound, LuUtensils,
+  LuUndo2, LuArrowRight, LuQrCode, LuLink2,
 } from "react-icons/lu";
+import UseCaseLogo from "./UseCaseLogo";
 import Avatar from "../ui/Avatar";
 import { Poster, Receipt, TableCard } from "./PrintExamples";
 import Reveal from "./Reveal";
@@ -22,22 +23,22 @@ function Profile({ link }) {
 
 const examples = [
   {
-    id: "menu", label: "Menu", icon: LuUtensils, artwork: TableCard,
+    id: "menu", label: "Menu", artwork: TableCard,
     link: "short.link/menu", before: "carta.it/spring", after: "carta.it/summer",
     copy: "Swap the spring menu for the summer menu in your dashboard. Guests scan the same QR code at every table.",
   },
   {
-    id: "poster", label: "Poster", icon: LuFrame, artwork: Poster,
+    id: "poster", label: "Poster", artwork: Poster,
     link: "short.link/park", before: "sessions.fm/park", after: "sessions.fm/hall",
     copy: "The concert moved indoors. Point the link on all 500 posters to the new venue’s map.",
   },
   {
-    id: "receipt", label: "Receipt", icon: LuReceipt, artwork: Receipt,
+    id: "receipt", label: "Receipt", artwork: Receipt,
     link: "short.link/2204", before: "linden.cafe/survey", after: "linden.cafe/feedback",
     copy: "Switch survey providers and send customers to the new form, even from last week’s receipts.",
   },
   {
-    id: "bio", label: "Bio", icon: LuUserRound, artwork: Profile,
+    id: "bio", label: "Bio", artwork: Profile,
     link: "short.link/issue", before: "mara.studio/issue-41", after: "mara.studio/issue-42",
     copy: "Publish a new issue every week. Point your profile link to the latest edition of your newsletter.",
   },
@@ -66,7 +67,7 @@ export default function GapSection() {
                     setUpdated(false);
                   }}
                 />
-                <item.icon size={17} aria-hidden />
+                <UseCaseLogo id={item.id} size={21} />
                 {item.label}
               </label>
             ))}
