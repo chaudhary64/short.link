@@ -229,15 +229,24 @@ const Home = () => {
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="l-hero" id="shorten">
-        <div className="l-hero-grid" aria-hidden="true" />
+        <div className="l-hero-sky" aria-hidden="true">
+          <svg viewBox="0 0 1440 700" preserveAspectRatio="none" fill="none">
+            {Array.from({ length: 18 }, (_, i) => (
+              <path
+                key={i}
+                d={`M-120 ${165 + i * 17} C220 ${190 + i * 25} 270 ${680 - i * 9} 740 ${570 + i * 5} S1210 ${125 + i * 24} 1560 ${220 + i * 9}`}
+              />
+            ))}
+          </svg>
+        </div>
         <div className="l-wrap l-hero-center">
-          <Reveal as="h1" id="hero-title" className="l-h1" emphasis="outlives"
-            text="A short link that outlives what it’s printed on." />
+          <Reveal as="h1" id="hero-title" className="l-h1" emphasis="anytime."
+            text={"Shorten once.\nUpdate anytime."} />
 
           <p className="l-lead">
             {isAuthenticated
               ? "Create, manage and track your links from your dashboard."
-              : "Change the destination after you’ve printed, posted or shared your link. The short URL and QR code stay the same."}
+              : "Change where your short link sends people, even after you’ve printed the QR code or shared the URL."}
           </p>
 
           {!isAuthenticated ? (
@@ -258,7 +267,7 @@ const Home = () => {
                     autoCapitalize="off"
                     spellCheck={false}
                     maxLength={2048}
-                    placeholder="Paste your long URL"
+                    placeholder="Paste a long URL here"
                     disabled={mutation.isPending}
                     aria-invalid={formError ? "true" : undefined}
                     aria-describedby={formError ? "land-url-error" : "land-url-note"}
@@ -299,7 +308,7 @@ const Home = () => {
                     ) : !createdLink ? (
                       <>
                         <span><LuClock3 size={14} aria-hidden />Guest links last 24 hours.</span>
-                        <Link to="/signup">Create a free account to keep yours.</Link>
+                        <Link to="/signup">Sign up free to keep yours.</Link>
                       </>
                     ) : null}
                   </div>

@@ -62,13 +62,13 @@ export default function PrintExamples() {
   return (
     <div className="l-samples">
       <img
-        className="l-sample-coffee"
-        src="/examples/linden-coffee.webp"
-        width="480" height="720"
-        alt="Linden coffee bag printed with short.link/brew"
+        className="l-sample-tag"
+        src="/examples/capri.webp"
+        width="480" height="960"
+        alt="Capri luggage tag printed with short.link/capri"
       />
       <Link className="l-sample-ticket" to={demoPath} aria-label="Try changing a printed link’s destination">
-        <img src="/examples/alpine-ticket.webp" width="480" height="792" alt="Alpine Sessions festival ticket" />
+        <img src="/examples/surf.webp" width="480" height="720" alt="Surf Club pass" />
         <span className="l-ticket-stub" aria-hidden="true">
           <QRCode
             value={`${window.location.origin}${demoPath}`}
